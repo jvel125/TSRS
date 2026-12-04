@@ -12,6 +12,7 @@ import trimesh
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 from shapely import affinity
+from badge import badge_geometry
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 SCALE = 25.4 / 16          # 1:16, inches -> mm
@@ -154,6 +155,19 @@ pin = trimesh.creation.cylinder(radius=1.6, height=40, sections=32)
 pin.apply_translation([0, 0, 10])
 bolster = diff(bolster, pin)            # king-pin hole (fits a 3 mm rod / M3 bolt)
 
+# TSRS badge on both side faces of the bolster: raised on +x (prints facing up),
+# recessed on -x (that face is on the bed, so it can't carry raised detail)
+BADGE_W, BADGE_ZC = 35.0, 4.5
+YZX = np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]])   # (X,Y,Z)->(y,z,x)
+bg = affinity.translate(badge_geometry(BADGE_W), 0, BADGE_ZC)
+raised = ext(bg, 0.8 + 0.01)
+raised.apply_transform(YZX)
+raised.apply_translation([BOL_HALF_X - 0.01, 0, 0])
+sunk = ext(affinity.scale(bg, -1, 1, origin=(0, 0)), 0.6 + 0.01)   # mirrored so it reads from -x
+sunk.apply_transform(YZX)
+sunk.apply_translation([-BOL_HALF_X - 0.01, 0, 0])
+bolster = diff(union(bolster, raised), sunk)
+
 # =================================================================
 # WHEEL (local: axis z, back face z=0, flange at back)
 # =================================================================
@@ -210,7 +224,12 @@ rail_prof = unary_union([box(0, 8.1, 4.8, 9.6 + 1.3), box(1.6, 1.3, 3.2, 8.2), b
 rail_prof = rail_prof.buffer(0.3, join_style=1).buffer(-0.3, join_style=1)
 TRACK_L = 190.0
 tie_h, base_t = 4.0, 2.0
-track_parts = [trimesh.creation.box(bounds=[[-TRACK_L / 2, -60, 0], [TRACK_L / 2, 60, base_t]])]
+APRON = 100.0                           # front nameplate apron carrying the badge
+track_parts = [trimesh.creation.box(bounds=[[-TRACK_L / 2, -60, 0], [TRACK_L / 2, 60, base_t]]),
+               trimesh.creation.box(bounds=[[-TRACK_L / 2, -APRON, 0], [TRACK_L / 2, -59, base_t]])]
+plate_badge = ext(affinity.translate(badge_geometry(46.0), 0, -(66 + APRON) / 2), 1.2 + 0.01)
+plate_badge.apply_translation([0, 0, base_t - 0.01])
+track_parts.append(plate_badge)
 for tx in np.arange(-TRACK_L / 2 + 7, TRACK_L / 2 - 6, 14.0):
     track_parts.append(trimesh.creation.box(bounds=[[tx - 4, -66, base_t - 0.01], [tx + 4, 66, base_t + tie_h]]))
 for s in (-1, 1):
@@ -281,6 +300,9 @@ for i, sx in enumerate((-AX, AX)):
     asm[f"adapter_{i}R"] = place(adapter, t=(sx, SF_C, 0))
     asm[f"adapter_{i}L"] = place(adapter, t=(sx, SF_C, 0), mirror=True)
 asm["track"] = place(track, t=(0, 0, RAIL_TOP - TRACK_TOP))
+# gold-coloured copies of the badges, preview only (shows them painted / colour-printed)
+asm["adapter_badge_bolster"] = place(raised, t=(0.02, 0, 0))
+asm["adapter_badge_track"] = place(plate_badge, t=(0, 0, RAIL_TOP - TRACK_TOP + 0.02))
 
 COL = {"side": [60, 62, 66], "bolster": [70, 72, 78], "axle": [150, 150, 150], "wheel": [110, 110, 112],
        "adapter": [200, 151, 42], "track": [120, 85, 60]}
@@ -291,10 +313,9 @@ for k, m in asm.items():
     scene.add_geometry(m, node_name=k, geom_name=k)
 scene.export(os.path.join(OUT, "truck_assembly_preview.3mf"))
 scene.export(os.path.join(OUT, "truck_assembly_preview.glb"))
-trimesh.util.concatenate([m for k, m in asm.items() if k != "track"]).export(os.path.join(OUT, "truck_assembly_preview.stl"))
 
 # interference check between parts that touch
-names = [k for k in asm if k != "track"]
+names = [k for k in asm if k != "track" and "badge" not in k]
 import itertools
 for a, b in itertools.combinations(names, 2):
     A, B = asm[a], asm[b]
