@@ -15,6 +15,12 @@ Source: `seat_hat_rack.scad` (OpenSCAD, parametric). The ready-to-print files ar
 | `side` | `1` puts the flag on the right-hand face, `-1` on the left | 1 |
 | `logo_text` / `logo_svg` | Your branding | "YOUR LOGO" |
 
+## Ready-to-print (Bambu Studio / OrcaSlicer / PrusaSlicer)
+- `SeatHatRack_flag.3mf`: black body plus the flag on filament 2
+- `SeatHatRack_flag_logo.3mf`: the same, with the logo text also on filament 2
+
+Each file is one object with its parts already assigned: body = filament 1 (black), flag/logo = filament 2 (white or grey). Without an AMS, put a filament change at the layer where the flag starts (about 32 mm). Rebuild the files with `make_3mf.py` after changing the `.scad`.
+
 ## Printing
 The part lies on its side with the flag facing up, so it needs no supports. The layers run the length of the arm, which is its strongest direction. It is 219 mm long, so on a 220 mm bed turn it diagonally.
 
