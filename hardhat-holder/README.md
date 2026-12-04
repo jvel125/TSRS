@@ -1,41 +1,37 @@
-# Headrest Hard Hat + Safety Vest Holder
+# Seat Hat Rack: headrest hard hat + vest hanger
 
-A 3D-printable holder that hangs a hard hat and a hi-vis vest from the back of a vehicle seat. It hooks around the two headrest posts.
+![preview](rack_preview.png)
 
-![assembly](assembly_rear.png)
+A single-piece hanger that clips around **one** headrest post. A tapered arm reaches past the seat back and ends in an upturned stop. The hard hat's suspension sits over the arm, and the vest hangs on the arm underneath it. The flag and logo are on the side face.
 
-## Before printing: measure your seat
-Open `hardhat_holder.scad` in [OpenSCAD](https://openscad.org) (free) and set these:
+Source: `seat_hat_rack.scad` (OpenSCAD, parametric). The ready-to-print files are in `stl/`.
 
-| Parameter | What to measure | Default |
+## Measure first
+| Parameter | What | Default |
 |---|---|---|
-| `post_d` | Headrest post diameter (calipers) | 14 mm |
-| `post_spacing` | Post centre to centre | 160 mm |
-| `seat_rear` | Post centre to the rear face of the seat back | 45 mm |
-| `snap` | Snap tightness (set 0 if it's too stiff) | 1.0 mm |
+| `post_d` | Headrest post diameter | 14 mm |
+| `collar_h` | Clip height. You need at least this much post showing with the headrest raised | 45 mm |
+| `reach` | Arm length from the post | 200 mm |
+| `side` | `1` puts the flag on the right-hand face, `-1` on the left | 1 |
+| `logo_text` / `logo_svg` | Your branding | "YOUR LOGO" |
 
-Then export each part: set `part` to `mount`, `plate`, `peg` and `badge` in turn and press F6, then F7. The STLs in this folder use the default sizes.
+## Printing
+The part lies on its side with the flag facing up, so it needs no supports. The layers run the length of the arm, which is its strongest direction. It is 219 mm long, so on a 220 mm bed turn it diagonally.
 
-## Parts and print settings
-| Part | Orientation (already set) | Notes |
-|---|---|---|
-| mount | Bar flat, flange up | 5 walls, 40% gyroid |
-| plate | Seat side down | 4 walls, 25% |
-| peg | Lying on its flat side | 6 walls, 50%+. Layers run along the peg, which makes it strong |
-| badge | Flat | Swap colour at the 1.6 mm layer for two-tone lettering |
+**Material:** black PETG or ASA. Not PLA: it softens in a hot cab. Use 5 walls and 30–40 % infill.
 
-**Material:** PETG or ASA. Do not use PLA. A cab in summer passes 60 °C, and PLA sags at that heat.
+| Look | Files to load |
+|---|---|
+| All black (blackout flag) | `rack_onepiece.stl` |
+| Black + one accent colour | Use `rack_onepiece.stl` and change filament at the layer where the raised flag starts (28 mm), or load `rack_body` + `rack_flag` + `rack_logo` as one multi-part object |
+| Full red/white/blue flag (AMS) | `rack_body` + `rack_flag_red` + `rack_flag_white` + `rack_flag_blue` + `rack_logo`, loaded as one object with a colour per part |
 
-**Hardware:** 4 × M5×14 button-head screws and 4 × M5 hex nuts. The nuts press into the hex traps.
+The stars are about 2.4 mm across, so use a 0.2 mm nozzle if you want them crisp.
 
 ## Install
-1. Raise the headrest.
-2. Slide the mount sideways onto both posts until it snaps on. The clip openings face left.
-3. Lower the headrest.
-4. Optional: run a strap through the two bottom slots and around the seat to stop rattling.
-5. Hang the vest on the bottom hook first, then hang the hard hat on the peg by its suspension.
+Raise the headrest, slide the clip sideways onto a post, and lower the headrest. Run one zip tie or Velcro strap through the two slots so it closes the opening around the post.
 
-## Branding / logo
-The badge is a separate part, so one plate design can carry any customer's branding.
-Set `badge_text`, or set `logo_svg = "yourlogo.svg"` to use artwork.
-**Only use a company logo with that company's written permission.** See the notes in chat.
+## Logos
+The US flag design is public domain. For a company logo, get that company's written permission before you print it on anything you sell.
+
+An earlier two-post back-plate design is in `plate-version/`.

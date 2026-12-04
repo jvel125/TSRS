@@ -6,7 +6,10 @@
 //    part = "mount"  - hooks around both headrest posts, flange drops down
 //    part = "plate"  - back plate: badge pocket, hat peg mount, vest hook
 //    part = "peg"    - hard hat peg (hat suspension hangs over it)
-//    part = "badge"  - swappable logo badge, glues into the plate pocket
+//    part = "badge"  - swappable logo badge, glues into the right pocket
+//    part = "flag"   - US flag badge in raised relief, one colour (blackout look)
+//    part = "flag_white" / "flag_red" / "flag_blue" - the same flag split into
+//                      three flush colour bodies for multi-colour printers (AMS)
 //    part = "assembly" - preview only, everything in place
 //
 //  Hardware: 4x M5x14 button-head screws, 4x M5 hex nuts.
@@ -15,7 +18,7 @@
 //  the seat (away from the person sitting), Z = up.
 // =====================================================================
 
-part = "assembly"; // [assembly, mount, plate, peg, badge]
+part = "assembly"; // [assembly, mount, plate, peg, badge, flag, flag_white, flag_red, flag_blue]
 
 /* [Measure your seat] */
 post_d        = 14;   // headrest post diameter (calipers!)
@@ -35,12 +38,16 @@ peg_len   = 95;
 cap_r     = 21;       // mushroom end that stops the hat sliding off
 
 /* [Badge] */
-badge_w     = 80;
-badge_h     = 34;
+badge_h     = 35;     // both badges share this height
+flag_w      = badge_h * 1.9;   // official 1:1.9 flag proportion
+badge_w     = 46;     // logo badge width
+badge_gap   = 4;
 badge_depth = 1.6;    // pocket depth in plate
-badge_text  = "YOUR LOGO";
+badge_text  = ["YOUR", "LOGO"];  // one string per line
 logo_svg    = "";     // e.g. "logo.svg" - only use artwork you have rights to
-text_size   = 9;
+text_size   = 8;
+
+flag_colours = false;  // preview only: show the red/white/blue version
 
 /* [Hidden] */
 $fn = 72;
@@ -55,7 +62,11 @@ ring_r    = post_r + wall;
 Yp        = seat_rear + flange_t + plate_t;   // plate rear face
 z_top     = bar_t;
 z_peg     = z_top - peg_drop;
-z_fbolt   = bar_t - flange_h/2;               // plate<->flange bolts
+z_fbolt   = bar_t - flange_h + 9;             // plate<->flange bolts (below badges)
+z_badge   = z_top - 5 - badge_h/2;            // badge row centre
+// as seen from behind the seat, the viewer's left is +X: flag left, logo right
+x_flag    =  (flag_w + badge_w + badge_gap)/2 - flag_w/2;
+x_logo    = -(flag_w + badge_w + badge_gap)/2 + badge_w/2;
 x_fbolt   = 52;
 m5        = 5.5;
 nut_d     = 8.4 / cos(30);   // M5 nut across corners (+clearance)
@@ -112,9 +123,10 @@ module plate() {
                 linear_extrude(plate_t) rrect(plate_w, plate_h, 10);
             vest_hook();
         }
-        // badge pocket on the rear face, top of plate (visible above the hat)
-        translate([0, Yp - badge_depth, z_top - 5 - badge_h/2]) rotate([-90, 0, 0])
-            linear_extrude(badge_depth + eps) rrect(badge_w, badge_h, 4);
+        // flag + logo pockets on the rear face, top of plate (visible above the hat)
+        for (b = [[x_flag, flag_w], [x_logo, badge_w]])
+            translate([b[0], Yp - badge_depth, z_badge]) rotate([-90, 0, 0])
+                linear_extrude(badge_depth + eps) rrect(b[1], badge_h, 3);
         // bolts to mount flange
         for (x = [-x_fbolt, x_fbolt]) translate([x, Yp - plate_t - eps, z_fbolt])
             ycyl(m5/2, plate_t + 2*eps, 24);
@@ -170,17 +182,64 @@ module peg() {
 // ---------- BADGE ----------
 module badge() {
     bw = badge_w - 0.6; bh = badge_h - 0.6;
-    linear_extrude(badge_depth) rrect(bw, bh, 3.7);
+    linear_extrude(badge_depth) rrect(bw, bh, 2.7);
     translate([0, 0, badge_depth - eps]) linear_extrude(1.0) {
         if (logo_svg != "")
-            resize([bw - 8, bh - 8], auto = true) import(logo_svg, center = true);
+            resize([bw - 7, bh - 7], auto = true) import(logo_svg, center = true);
         else
-            text(badge_text, size = text_size, font = "Liberation Sans:style=Bold",
-                 halign = "center", valign = "center");
+            for (i = [0 : len(badge_text) - 1])
+                translate([0, (len(badge_text) - 1) * text_size * 0.65 - i * text_size * 1.3])
+                    text(badge_text[i], size = text_size, font = "Liberation Sans:style=Bold",
+                         halign = "center", valign = "center");
+        difference() { rrect(bw - 2, bh - 2, 2); rrect(bw - 4.4, bh - 4.4, 1); }
     }
-    // thin raised border
-    translate([0, 0, badge_depth - eps]) linear_extrude(1.0)
-        difference() { rrect(bw - 2, bh - 2, 3); rrect(bw - 4.4, bh - 4.4, 2); }
+}
+
+// ---------- US FLAG (public domain design, official proportions) ----------
+// All 2-D shapes below are in "hoist" units (flag height = 1) and are scaled
+// to the pocket. Canton top-left as seen from behind the seat.
+fl_A = 1; fl_B = 1.9; fl_C = 7/13; fl_D = 0.76;
+fl_E = 0.054; fl_G = 0.063; fl_K = 0.0616;
+module star2d(d) {
+    polygon([for (i = [0 : 9]) let(r = (i % 2 == 0) ? d/2 : d/2 * 0.382, a = 90 + i * 36)
+             [r * cos(a), r * sin(a)]]);
+}
+module fl_stars() {
+    for (row = [0 : 8]) for (col = [0 : (row % 2 == 0 ? 5 : 4)])
+        translate([fl_G * (row % 2 == 0 ? 1 + 2*col : 2 + 2*col), 1 - fl_E * (row + 1)])
+            star2d(fl_K);
+}
+module fl_red()    { for (i = [0 : 2 : 12]) translate([0, 1 - (i + 1)/13]) square([fl_B, 1/13]);
+                     /* canton covers the top-left red stripes */ }
+module fl_canton() { translate([0, 1 - fl_C]) square([fl_D, fl_C]); }
+module fl_scale()  { s = badge_h - 0.6 - 3;   // 1.5 mm black border around the flag
+                     translate([-s * fl_B / 2, -s / 2]) scale([s, s]) children(); }
+fl_relief = 1.0;
+module flag_border() {
+    bw = flag_w - 0.6; bh = badge_h - 0.6;
+    linear_extrude(badge_depth) rrect(bw, bh, 2.7);
+}
+// single colour, raised relief: red stripes + canton raised, stars cut into canton
+module flag() {
+    flag_border();
+    translate([0, 0, badge_depth - eps]) linear_extrude(fl_relief) fl_scale() {
+        difference() { fl_red(); fl_canton(); }
+        difference() { fl_canton(); fl_stars(); }
+    }
+}
+// colour split: three bodies that fit together flush, load as one object
+module flag_part(c) {
+    if (c == "white") {
+        flag_border();
+        translate([0, 0, badge_depth - eps]) linear_extrude(fl_relief) fl_scale() {
+            difference() { square([fl_B, 1]); fl_red(); fl_canton(); }
+            intersection() { fl_stars(); fl_canton(); }
+        }
+    }
+    if (c == "red")  translate([0, 0, badge_depth]) linear_extrude(fl_relief) fl_scale()
+                         difference() { fl_red(); fl_canton(); }
+    if (c == "blue") translate([0, 0, badge_depth]) linear_extrude(fl_relief) fl_scale()
+                         difference() { fl_canton(); fl_stars(); }
 }
 
 // ---------- OUTPUT ----------
@@ -191,16 +250,26 @@ module ghost_posts() {
 
 if (part == "assembly") {
     ghost_posts();
-    color("dimgray") mount();
-    color("orange") plate();
-    color("gold") peg();
-    // badge reads correctly when standing behind the seat
-    color("white") translate([0, Yp - badge_depth, z_top - 5 - badge_h/2])
-        rotate([90, 0, 180]) badge();
+    color([0.12, 0.12, 0.13]) { mount(); plate(); peg(); }
+    // badges read correctly when standing behind the seat
+    translate([x_logo, Yp - badge_depth, z_badge]) rotate([90, 0, 180])
+        color([0.12, 0.12, 0.13]) badge();
+    translate([x_flag, Yp - badge_depth, z_badge]) rotate([90, 0, 180]) {
+        color([0.12, 0.12, 0.13]) flag_border();
+        if (flag_colours) {
+            color("white") flag_part("white");
+            color([0.70, 0.13, 0.20]) flag_part("red");
+            color([0.24, 0.23, 0.43]) flag_part("blue");
+        } else color([0.12, 0.12, 0.13]) flag();
+    }
 }
 // print orientations
 if (part == "mount") translate([0, 0, bar_t]) rotate([180, 0, 0]) mount();
 if (part == "plate") translate([0, 0, -(Yp - plate_t)]) rotate([90, 0, 0]) plate(); // rear face up
 if (part == "peg")   translate([0, -Yp, -(z_peg + z_flat)]) peg();
 if (part == "badge") badge();
+if (part == "flag")  flag();
+if (part == "flag_white") flag_part("white");
+if (part == "flag_red")   flag_part("red");
+if (part == "flag_blue")  flag_part("blue");
 
