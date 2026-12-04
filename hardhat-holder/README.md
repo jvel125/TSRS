@@ -2,7 +2,7 @@
 
 ![preview](rack_preview.png)
 
-A single-piece hanger that clips around **one** headrest post. A tapered arm reaches past the seat back and ends in an upturned stop. The hard hat's suspension sits over the arm, and the vest hangs on the arm underneath it. The flag and logo are on the side face.
+A single-piece hanger that locks around **one** headrest post with a split twist-lock clip. A tapered arm reaches past the seat back and ends in an upturned stop. The hard hat's suspension sits over the arm, and the vest hangs on the arm underneath it. The flag and logo are on the side face.
 
 Source: `seat_hat_rack.scad` (OpenSCAD, parametric). The ready-to-print files are in `stl/`.
 
@@ -10,7 +10,7 @@ Source: `seat_hat_rack.scad` (OpenSCAD, parametric). The ready-to-print files ar
 | Parameter | What | Default |
 |---|---|---|
 | `post_d` | Headrest post diameter | 14 mm |
-| `collar_h` | Clip height. You need at least this much post showing with the headrest raised | 45 mm |
+| `collar_h` | Clip height. With the headrest raised you need about 55 mm of post showing so you can roll it on | 45 mm |
 | `reach` | Arm length from the post | 200 mm |
 | `side` | `1` puts the flag on the right-hand face, `-1` on the left | 1 |
 | `logo_text` / `logo_svg` | Your branding | "YOUR LOGO" |
@@ -28,8 +28,19 @@ The part lies on its side with the flag facing up, so it needs no supports. The 
 
 The stars are about 2.4 mm across, so use a 0.2 mm nozzle if you want them crisp.
 
-## Install
-Raise the headrest, slide the clip sideways onto a post, and lower the headrest. Run one zip tie or Velcro strap through the two slots so it closes the opening around the post.
+## Install: split twist-lock clip
+![install](install_steps.png)
+
+The lower jaw opens to one side and the upper jaw opens to the other, with a gap between them.
+
+1. Raise the headrest.
+2. Hold the rack rolled onto its side, with the arm still pointing to the back of the seat, and slip the post through the gap.
+3. Roll it upright. The jaws swing around the post from opposite sides, so it can't come off sideways in either direction.
+4. Lower the headrest. To remove it, roll it back onto its side.
+
+The hat's weight pulls straight back and down, which presses the post into the solid walls of both jaws. Nothing pulls the clip open.
+
+If your headrest pops out, you can skip the roll: pull the headrest, slide the rack down the post, and put the headrest back.
 
 ## Logos
 The US flag design is public domain. For a company logo, get that company's written permission before you print it on anything you sell.

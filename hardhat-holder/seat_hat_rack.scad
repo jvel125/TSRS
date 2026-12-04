@@ -16,8 +16,11 @@
 //    part = "logo"       logo / text relief
 //    part = "assembly"   preview on a ghost seat
 //
-//  Retention: one zip tie (or Velcro strap) through the two slots closes
-//  the clip opening around the post.
+//  Retention: split twist-lock clip. The lower jaw opens to one side, the
+//  upper jaw to the other. Install: raise the headrest, hold the rack rolled
+//  onto its side, slip the post through the window between the jaws, roll it
+//  upright. Remove: roll it back. Needs about collar diagonal (~55 mm) of
+//  exposed post to roll; if your headrest pops out, just slide it on instead.
 // =====================================================================
 
 part = "assembly"; // [assembly, onepiece, body, flag, flag_white, flag_red, flag_blue, logo]
@@ -28,7 +31,7 @@ seat_rear = 45;     // post centre to rear face of seat back
 side      = 1;      // 1 = flag on the right-hand face, -1 = left (mirror for the other seat)
 
 /* [Size] */
-width     = 28;     // across the seat
+width     = 32;     // across the seat
 collar_h  = 45;     // height of the clip on the post (needs this much exposed post)
 reach     = 200;    // post centre to end of arm
 end_h     = 24;     // arm height at the tip
@@ -44,12 +47,17 @@ flag_h    = 26;              // flag height (width = 1.9 x height)
 /* [Preview] */
 flag_colours = true;
 show_seat    = true;
+show_post    = false;  // preview only: solid post for close-ups
+
+install_roll = 0;     // preview only: 90 = install position, 0 = locked
 
 /* [Hidden] */
 $fn = 64;
 eps = 0.01;
 post_r  = post_d/2 + 0.25;
 col_y   = 19;                         // collar half-depth (front/back of post)
+window_h = post_d + 4;                // gap between jaws, must exceed post_d
+jaw_h    = (collar_h - window_h) / 2;
 s       = side;
 flag_c  = [42, 26];                   // flag centre (y, z) on the side face
 logo_c  = [122, 31];                  // logo centre (y, z)
@@ -73,18 +81,20 @@ module profile2d() {   // Y-Z side profile
 module body() {
     difference() {
         rotate([90, 0, 90]) translate([0, 0, -width/2]) linear_extrude(width) profile2d();
-        // post hole + side opening (opening on the face away from the flag)
+        // post hole
         translate([0, 0, -eps]) cylinder(r = post_r, h = collar_h + 2*eps);
-        translate([s > 0 ? -(width/2 + 1) : 0, -(post_r - 0.1), -eps])
-            cube([width/2 + 1, 2*post_r - 0.2, collar_h + 2*eps]);
-        // lead-in chamfer on the post hole, both ends
+        // SPLIT TWIST-LOCK CLIP
+        //   lower jaw opens to +X, upper jaw opens to -X, and a through-window
+        //   between them. Hold the rack rolled 90 deg (on its side), pass the
+        //   post through the window, roll it upright: the jaws swing round the
+        //   post from opposite sides and it cannot come out sideways either way.
+        slot_w = 2*post_r - 0.2;
+        translate([0, -slot_w/2, -eps])               cube([width, slot_w, jaw_h + eps]);           // lower -> +X
+        translate([-width/2 - 1, -slot_w/2, jaw_h])   cube([width + 2, slot_w, window_h]);         // window
+        translate([-width, -slot_w/2, jaw_h + window_h - eps]) cube([width, slot_w, collar_h - jaw_h - window_h + 2*eps]); // upper -> -X
+        // lead-in chamfers on the post hole, both ends
         for (z = [-eps, collar_h + eps]) translate([0, 0, z])
             mirror([0, 0, z > 1 ? 1 : 0]) cylinder(r1 = post_r + 1.2, r2 = post_r, h = 1.2);
-        // zip-tie slots either side of the post + recess on both faces
-        for (y = [-12.5, 12.5]) translate([-width/2 - 1, y - 1.5, collar_h/2 - 3])
-            cube([width + 2, 3, 6]);
-        for (x = [-1, 1]) translate([x > 0 ? width/2 - 1.2 : -width/2 - eps, -14, collar_h/2 - 3])
-            cube([1.2, 28, 6]);
     }
 }
 
@@ -134,13 +144,18 @@ if (part == "assembly") {
     // ghost seat back + post
     if (show_seat) %translate([-150, -60, -400]) cube([300, 60 + seat_rear, 400]);
     if (show_seat) %translate([0, 0, -20]) cylinder(d = post_d, h = 140);
+    translate([0, 0, jaw_h + window_h/2]) rotate([0, install_roll, 0]) translate([0, 0, -(jaw_h + window_h/2)]) {
     color(black) body();
+    }
+    if (show_post) color("silver") translate([0, 0, -30]) cylinder(d = post_d, h = 110);
+    translate([0, 0, jaw_h + window_h/2]) rotate([0, install_roll, 0]) translate([0, 0, -(jaw_h + window_h/2)]) {
     if (flag_colours) {
         color("white") flag3d("white");
         color([0.70, 0.13, 0.20]) flag3d("red");
         color([0.24, 0.23, 0.43]) flag3d("blue");
     } else color([0.25, 0.25, 0.27]) flag3d("two");
     color("white") logo3d();
+    }
 }
 if (part == "onepiece")   print_pos() { body(); flag3d("two"); logo3d(); }
 if (part == "body")       print_pos() body();
