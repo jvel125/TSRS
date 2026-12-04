@@ -18,6 +18,11 @@ Source: `seat_hat_rack.scad` (OpenSCAD, parametric). The ready-to-print files ar
 ## Ready-to-print (Bambu Studio / OrcaSlicer / PrusaSlicer)
 - `SeatHatRack_flag.3mf`: black body plus the flag on filament 2
 - `SeatHatRack_flag_logo.3mf`: the same, with the logo text also on filament 2
+- `SeatHatRack_Leopardo.3mf`: black body, with the flag and Leopardo logo on filament 2 (white)
+- `SeatHatRack_Leopardo_fullcolor.3mf`: AMS with four colours. 1 black body, 2 white (stripes, stars, logo), 3 red, 4 blue
+
+The logo artwork is in `logos/leopardo.svg`, traced from the supplied image. To use other artwork, set `logo_svg`.
+The outline is shrunk by `logo_thin` (0.12 mm) so the thin white lines in the icon stay open when printed.
 
 Each file is one object with its parts already assigned: body = filament 1 (black), flag/logo = filament 2 (white or grey). Without an AMS, put a filament change at the layer where the flag starts (about 32 mm). Rebuild the files with `make_3mf.py` after changing the `.scad`.
 

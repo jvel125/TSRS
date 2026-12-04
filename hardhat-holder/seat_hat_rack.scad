@@ -42,6 +42,9 @@ stop_h    = 20;     // upturned stop above the arm
 logo_text = ["YOUR LOGO"];   // one string per line
 logo_svg  = "";              // e.g. "logo.svg" - only artwork you have rights to
 logo_size = 9;
+logo_w    = 99;              // artwork width on the arm (mm)
+logo_max_h = 19;             // artwork height limit (mm)
+logo_thin = 0.12;            // shrink artwork outline so thin gaps stay open (mm)
 relief    = 0.8;             // height of raised flag/logo
 flag_h    = 26;              // flag height (width = 1.9 x height)
 
@@ -62,7 +65,7 @@ window_h = post_d + 4;                // gap between jaws, must exceed post_d
 jaw_h    = (collar_h - window_h) / 2;
 s       = side;
 flag_c  = [42, 26];                   // flag centre (y, z) on the side face
-logo_c  = [122, 31];                  // logo centre (y, z)
+logo_c  = [127, 32];                  // logo centre (y, z)
 black   = [0.11, 0.11, 0.12];
 
 // ---------------- body ----------------
@@ -133,7 +136,7 @@ module flag2d(c) {
 }
 
 module logo2d() {
-    if (logo_svg != "") resize([80, 18], auto = true) import(logo_svg, center = true);
+    if (logo_svg != "") offset(delta = -logo_thin) resize([logo_w, logo_max_h], auto = [true, true]) import(logo_svg, center = true);
     else for (i = [0 : len(logo_text) - 1])
         translate([0, (len(logo_text) - 1) * logo_size * 0.65 - i * logo_size * 1.3])
             text(logo_text[i], size = logo_size, font = "Liberation Sans:style=Bold",
