@@ -37,14 +37,17 @@ The stars are about 2.4 mm across, so use a 0.2 mm nozzle if you want them crisp
 ## Install: split twist-lock clip
 ![install](install_steps.png)
 
-The lower jaw opens to one side and the upper jaw opens to the other, with a gap between them.
+The lower jaw opens to one side and the upper jaw to the other. The gap between them is open at the front.
 
 1. Raise the headrest.
-2. Hold the rack rolled onto its side, with the arm still pointing to the back of the seat, and slip the post through the gap.
-3. Roll it upright. The jaws swing around the post from opposite sides, so it can't come off sideways in either direction.
-4. Lower the headrest. To remove it, roll it back onto its side.
+2. Hold the rack on its side, with the arm still pointing to the back of the seat and the open gap facing the post.
+3. Push it forward so the post slides into the gap.
+4. Roll it upright. The jaws close around the post from opposite sides, so it can't come off forward, backward, left or right.
+5. Lower the headrest. To remove it, roll it back onto its side and pull it off rearward.
 
-The hat's weight pulls straight back and down, which presses the post into the solid walls of both jaws. Nothing pulls the clip open.
+The hat's weight pulls back and down, which presses the post into solid jaw walls.
+
+`check_fit.py` simulates this whole sequence against a fixed post. Run it after any change to the clip.
 
 If your headrest pops out, you can skip the roll: pull the headrest, slide the rack down the post, and put the headrest back.
 

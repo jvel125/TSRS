@@ -17,13 +17,14 @@
 //    part = "assembly"   preview on a ghost seat
 //
 //  Retention: split twist-lock clip. The lower jaw opens to one side, the
-//  upper jaw to the other. Install: raise the headrest, hold the rack rolled
-//  onto its side, slip the post through the window between the jaws, roll it
-//  upright. Remove: roll it back. Needs about collar diagonal (~55 mm) of
+//  upper jaw to the other, and the window between them is open to the front.
+//  Install: raise the headrest, hold the rack rolled onto its side (arm still
+//  pointing back), push it forward so the post slides into the window, roll
+//  it upright. Remove: roll it back and pull it off rearward. Needs about collar diagonal (~55 mm) of
 //  exposed post to roll; if your headrest pops out, just slide it on instead.
 // =====================================================================
 
-part = "assembly"; // [assembly, onepiece, body, flag, flag_white, flag_red, flag_blue, logo]
+part = "assembly"; // [assembly, body_use, onepiece, body, flag, flag_white, flag_red, flag_blue, logo]
 
 /* [Measure your seat] */
 post_d    = 14;     // headrest post diameter
@@ -50,6 +51,7 @@ show_seat    = true;
 show_post    = false;  // preview only: solid post for close-ups
 
 install_roll = 0;     // preview only: 90 = install position, 0 = locked
+install_back = 0;     // preview only: rack pulled back off the post (mm)
 
 /* [Hidden] */
 $fn = 64;
@@ -90,7 +92,12 @@ module body() {
         //   post from opposite sides and it cannot come out sideways either way.
         slot_w = 2*post_r - 0.2;
         translate([0, -slot_w/2, -eps])               cube([width, slot_w, jaw_h + eps]);           // lower -> +X
-        translate([-width/2 - 1, -slot_w/2, jaw_h])   cube([width + 2, slot_w, window_h]);         // window
+        // window between the jaws, open to the FRONT so the post can enter
+        // sideways while the rack is held on its side
+        translate([-width/2 - 1, -col_y - 1, jaw_h])  cube([width + 2, col_y + 1 + slot_w/2, window_h]);
+        // lead-in chamfers on the window mouth
+        for (z = [jaw_h, jaw_h + window_h]) translate([-width/2 - 1, -col_y, z])
+            rotate([45, 0, 0]) cube([width + 2, 2.5, 2.5], center = true);
         translate([-width, -slot_w/2, jaw_h + window_h - eps]) cube([width, slot_w, collar_h - jaw_h - window_h + 2*eps]); // upper -> -X
         // lead-in chamfers on the post hole, both ends
         for (z = [-eps, collar_h + eps]) translate([0, 0, z])
@@ -144,11 +151,11 @@ if (part == "assembly") {
     // ghost seat back + post
     if (show_seat) %translate([-150, -60, -400]) cube([300, 60 + seat_rear, 400]);
     if (show_seat) %translate([0, 0, -20]) cylinder(d = post_d, h = 140);
-    translate([0, 0, jaw_h + window_h/2]) rotate([0, install_roll, 0]) translate([0, 0, -(jaw_h + window_h/2)]) {
+    translate([0, install_back, jaw_h + window_h/2]) rotate([0, install_roll, 0]) translate([0, 0, -(jaw_h + window_h/2)]) {
     color(black) body();
     }
     if (show_post) color("silver") translate([0, 0, -30]) cylinder(d = post_d, h = 110);
-    translate([0, 0, jaw_h + window_h/2]) rotate([0, install_roll, 0]) translate([0, 0, -(jaw_h + window_h/2)]) {
+    translate([0, install_back, jaw_h + window_h/2]) rotate([0, install_roll, 0]) translate([0, 0, -(jaw_h + window_h/2)]) {
     if (flag_colours) {
         color("white") flag3d("white");
         color([0.70, 0.13, 0.20]) flag3d("red");
@@ -157,6 +164,7 @@ if (part == "assembly") {
     color("white") logo3d();
     }
 }
+if (part == "body_use")   body();   // as installed, for checks
 if (part == "onepiece")   print_pos() { body(); flag3d("two"); logo3d(); }
 if (part == "body")       print_pos() body();
 if (part == "flag")       print_pos() flag3d("two");
