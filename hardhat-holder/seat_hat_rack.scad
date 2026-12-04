@@ -52,6 +52,7 @@ flag_h    = 26;              // flag height (width = 1.9 x height)
 flag_colours = true;
 show_seat    = true;
 show_post    = false;  // preview only: solid post for close-ups
+body_colour  = [0.11, 0.11, 0.12];  // preview only
 
 install_roll = 0;     // preview only: 90 = install position, 0 = locked
 install_back = 0;     // preview only: rack pulled back off the post (mm)
@@ -66,7 +67,7 @@ jaw_h    = (collar_h - window_h) / 2;
 s       = side;
 flag_c  = [42, 26];                   // flag centre (y, z) on the side face
 logo_c  = [127, 32];                  // logo centre (y, z)
-black   = [0.11, 0.11, 0.12];
+black   = body_colour;
 
 // ---------------- body ----------------
 module profile2d() {   // Y-Z side profile
