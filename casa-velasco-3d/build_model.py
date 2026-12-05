@@ -5,7 +5,7 @@ Flat back: print face-up with no supports, then frame it like a picture.
 
 Units: mm. x = across the facade, y = depth (the main facade's face is at y=0 and the
 flat back is at y=MAIN_D), z = up.
-Usage:  pip install manifold3d trimesh numpy
+Usage:  pip install manifold3d trimesh numpy fonttools
         python build_model.py [scale] [plaque_width_mm plaque_height_mm]
         default: scale 1.5, plaque sized with an even margin (about 150 x 175 mm).
         Give plaque_width/height to match your frame opening plus its lip, e.g.
@@ -16,6 +16,9 @@ import numpy as np
 import manifold3d
 from manifold3d import Manifold, CrossSection, JoinType
 import trimesh
+import os
+from fontTools.ttLib import TTFont
+from fontTools.pens.basePen import BasePen
 
 SCALE = float(sys.argv[1]) if len(sys.argv) > 1 else 1.5
 PLAQUE_MM = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) > 3 else None
@@ -190,8 +193,55 @@ for x in (10, 30, 50):
 trim.append(base)
 
 # =============================== BACKING PLAQUE =================================
-# Footprint on the facade plane: x -3..79, z from below the house number to the parapet.
-bx0, bx1, bz0, bz1 = -3.0, 79.0, NUM_Z - 2.0, 95.6
+# "Casa Velasco" in script under the number (Dancing Script Bold, SIL OFL - see fonts/OFL.txt)
+class _FlatPen(BasePen):
+    def __init__(self, glyphset, steps=10):
+        super().__init__(glyphset); self.contours, self.cur, self.steps = [], [], steps
+    def _moveTo(self, p): self.cur = [p]
+    def _lineTo(self, p): self.cur.append(p)
+    def _curveToOne(self, p1, p2, p3):
+        p0 = self.cur[-1]
+        for t in np.linspace(0, 1, self.steps + 1)[1:]:
+            u = 1 - t
+            self.cur.append((u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
+                             u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1]))
+    def _qCurveToOne(self, p1, p2):
+        p0 = self.cur[-1]
+        for t in np.linspace(0, 1, self.steps + 1)[1:]:
+            u = 1 - t
+            self.cur.append((u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
+                             u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]))
+    def _closePath(self):
+        if len(self.cur) > 2: self.contours.append(self.cur)
+        self.cur = []
+    _endPath = _closePath
+
+def script_text(text, width):
+    font = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "DancingScript-Bold.ttf"))
+    gs, cmap, hmtx = font.getGlyphSet(), font.getBestCmap(), font["hmtx"]
+    parts, x = [], 0
+    for ch in text:
+        g = cmap[ord(ch)]
+        pen = _FlatPen(gs); gs[g].draw(pen)
+        if pen.contours:
+            parts.append(CrossSection([[(px + x, py) for px, py in c] for c in pen.contours],
+                                      manifold3d.FillRule.NonZero))
+        x += hmtx[g][0]
+    cs = parts[0]
+    for c in parts[1:]:
+        cs = cs + c
+    x0, y0, x1, y1 = cs.bounds()
+    k = width / (x1 - x0)
+    return cs.translate([-x0, -y0]).scale([k, k]), (y1 - y0) * k
+
+SCRIPT_W = 54.0                                   # width of "Casa Velasco"
+script, script_h = script_text("Casa Velasco", SCRIPT_W)
+SCRIPT_TOP = NUM_Z - 2.6
+script_z0 = SCRIPT_TOP - script_h
+detail.append(prism_xz(script.translate([38.0 - SCRIPT_W / 2, script_z0]), MAIN_D - 1.0, MAIN_D + 0.1))
+
+# Footprint on the facade plane: x -3..79, z from below the script to the parapet.
+bx0, bx1, bz0, bz1 = -3.0, 79.0, script_z0 - 2.0, 95.6
 if PLAQUE_MM:
     pw, ph = PLAQUE_MM[0] / SCALE, PLAQUE_MM[1] / SCALE
     if pw < bx1 - bx0 or ph < bz1 - bz0:
