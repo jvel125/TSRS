@@ -4,7 +4,8 @@ A shallow, flat-backed relief of the facade, made to be framed like a picture
 (for example, in a frame built from the building's old flooring).
 
 - `casa_velasco_2044_relief.stl`: ready to print. The building sits on a 3 mm backing plaque,
-  141 × 166 mm overall and 19.5 mm deep, with a 9 mm margin all round for the frame lip.
+  141 × 184 mm overall and 19.5 mm deep, with "2044" raised on the plaque under the
+  building and a 9 mm margin all round for the frame lip.
 - `build_model.py [scale] [plaque_w plaque_h]`: regenerates the STL.
   To fit a frame, pass the plaque size in mm (the opening plus the lip on each side),
   e.g. `python build_model.py 1.5 152.4 177.8` for 6 × 7 in.

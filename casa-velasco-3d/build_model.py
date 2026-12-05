@@ -141,16 +141,18 @@ trim += [box(57.4, 59.0, B - 0.8, B + 0.5, 57.0, 58.8),                 # stone 
          box(67.0, 68.6, B - 0.8, B + 0.5, 57.0, 58.8)]
 trim.append(prism_xz([(63.6, 67.6), (64.9, 70.0), (63.6, 72.4), (62.3, 70.0)], B - 0.8, B + 0.5))
 
-# "2044" (as in the drawing) on a smooth plaque between window and awning
+# "2044" house number: raised digits on the backing plaque, under the building
 def digit(ch, x, z, h=3.8, w=2.3, s=0.6, y=B + 0.4, t=1.2):
     seg = {'T': (x, x + w, z + h - s, z + h), 'M': (x, x + w, z + (h - s) / 2, z + (h + s) / 2),
            'B': (x, x + w, z, z + s), 'UL': (x, x + s, z + h / 2, z + h), 'UR': (x + w - s, x + w, z + h / 2, z + h),
            'LL': (x, x + s, z, z + h / 2), 'LR': (x + w - s, x + w, z, z + h / 2)}
     use = {'2': 'T UR M LL B', '0': 'T UL UR LL LR B', '4': 'UL UR M LR'}[ch].split()
     return [box(a, b, y - t, y + 0.1, c, d) for a, b, c, d in (seg[k] for k in use)]
-cut.append(box(57.6, 68.4, B - 1, B + G_D + 0.05, 34.3, 39.7))
+NUM_H, NUM_W, NUM_S, NUM_GAP = 8.0, 4.8, 1.1, 1.8
+NUM_Z = -13.0                      # baseline of the digits (sidewalk bottom is z=-3)
+num_x0 = 38.0 - (4 * NUM_W + 3 * NUM_GAP) / 2   # centred under the building
 for i, ch in enumerate("2044"):
-    detail += digit(ch, 58.4 + i * 2.65, 35.1)
+    detail += digit(ch, num_x0 + i * (NUM_W + NUM_GAP), NUM_Z, h=NUM_H, w=NUM_W, s=NUM_S, y=MAIN_D, t=1.2)
 
 # door: recessed slab with oval light and lower panel, frame, stone quoins both sides
 cut.append(box(58.8, 67.0, B - 2, B + 1.6, 8.0, 27.2))
@@ -188,8 +190,8 @@ for x in (10, 30, 50):
 trim.append(base)
 
 # =============================== BACKING PLAQUE =================================
-# Building footprint on the facade plane: x -3..79, z -3..95.6 (sidewalk to parapet).
-bx0, bx1, bz0, bz1 = -3.0, 79.0, -3.0, 95.6
+# Footprint on the facade plane: x -3..79, z from below the house number to the parapet.
+bx0, bx1, bz0, bz1 = -3.0, 79.0, NUM_Z - 2.0, 95.6
 if PLAQUE_MM:
     pw, ph = PLAQUE_MM[0] / SCALE, PLAQUE_MM[1] / SCALE
     if pw < bx1 - bx0 or ph < bz1 - bz0:
