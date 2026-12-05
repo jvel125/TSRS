@@ -21,9 +21,9 @@ A shallow, flat-backed relief of the facade, made to be framed like a picture
 | Filament | Used for |
 |---|---|
 | Brick red | brick walls, soldier-brick bands, garden arch, awning |
-| Cream | limestone trim and coping, sills, quoins, steps, sidewalk, door, backing plaque |
+| Cream | limestone trim and coping, sills, quoins, steps, sidewalk, door, "2044", "Casa Velasco" |
 | White | window frames and mullions, door frame, awning stripes and scallops |
-| Charcoal | window glass, door glass, "2044", "Casa Velasco" |
+| Charcoal (black or dark grey) | backing plaque, window glass, door glass |
 
 **Multi-color printer:** open the 3MF (in Bambu Studio / OrcaSlicer / PrusaSlicer), or select all four
 STLs in `color_parts/` and choose "load as a single object with multiple parts". Then assign a

@@ -268,9 +268,9 @@ model = ((union(walls) + union(trim)) - union(cut)) + union(detail)
 # Earlier materials win where volumes overlap; whatever is left is red brick.
 PRIORITY = ["glass", "lettering", "stone", "white", "door", "awning", "concrete", "soldier", "plaque"]
 FILAMENT = {"brick": "red", "soldier": "red", "awning": "red",
-            "stone": "cream", "concrete": "cream", "plaque": "cream", "door": "cream",
+            "stone": "cream", "concrete": "cream", "door": "cream", "lettering": "cream",
             "white": "white",
-            "glass": "charcoal", "lettering": "charcoal"}
+            "glass": "charcoal", "plaque": "charcoal"}
 RGB = {"red": (150, 58, 46), "cream": (226, 214, 186), "white": (246, 246, 242), "charcoal": (52, 54, 58)}
 
 remaining, groups = model, {}
