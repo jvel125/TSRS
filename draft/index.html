@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Truck Systems Rail Services | Inspect. Repair. Deliver.</title>
+  <meta name="description" content="AAR M-1003 and M-214 certified reconditioning, sourcing, and fabrication for freight railcar components. Based in Dayton, Texas, serving rail operators across North America." />
+  <meta property="og:title" content="Truck Systems Rail Services" />
+  <meta property="og:description" content="AAR-certified rail component reconditioning, sourcing, and fabrication from Dayton, Texas." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tsrstx.com/" />
+  <meta property="og:image" content="https://tsrstx.com/images/tsrs-regional-map.png" />
+  <meta name="theme-color" content="#081729" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Truck Systems Rail Services",
+    "url": "https://tsrstx.com/",
+    "telephone": "+1-331-276-3336",
+    "email": "Sales@TSRSTX.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "9335 FM 1960 E",
+      "addressLocality": "Dayton",
+      "addressRegion": "TX",
+      "postalCode": "77535",
+      "addressCountry": "US"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --navy: #0D2240;
+      --navy-light: #132d55;
+      --navy-dark: #081729;
+      --ink: #050f1c;
+      --gold: #C8972A;
+      --gold-light: #e0aa35;
+      --white: #ffffff;
+      --offwhite: #f5f5f7;
+      --gray: #86868b;
+      --text: #1d1d1f;
+      --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --sans: 'Barlow', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --nav-h: 48px;
+      --ease: cubic-bezier(.25,.1,.25,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--sans); color: var(--text); background: var(--white);
+      overflow-x: hidden; -webkit-font-smoothing: antialiased; line-height: 1.47;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    section { position: relative; }
+    h1, h2, h3, h4 { line-height: 1; }
+
+    /* ───────────── Type scale (Apple-like: huge, tight, centered) ───────────── */
+    .eyebrow {
+      font-family: var(--cond); font-weight: 700; text-transform: uppercase;
+      letter-spacing: .18em; font-size: .85rem; color: var(--gold);
+    }
+    .headline {
+      font-family: var(--cond); font-weight: 900; text-transform: uppercase;
+      line-height: .92; letter-spacing: -.005em;
+      font-size: clamp(3rem, 9vw, 8.5rem);
+    }
+    .headline-md {
+      font-family: var(--cond); font-weight: 800; text-transform: uppercase;
+      line-height: .95; font-size: clamp(2.4rem, 6vw, 5rem);
+    }
+    .lede {
+      font-size: clamp(1.15rem, 1.8vw, 1.6rem); font-weight: 400;
+      line-height: 1.38; max-width: 40ch; margin-inline: auto;
+    }
+    .gold { color: var(--gold); }
+    .center { text-align: center; }
+    .wrap { width: min(1120px, 100% - 3rem); margin-inline: auto; }
+
+    /* Apple-style text links with chevrons */
+    .links { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-top: 1.8rem; }
+    .link {
+      font-size: 1.15rem; text-decoration: none; color: var(--gold-light);
+      display: inline-flex; align-items: center; gap: .25rem;
+    }
+    .link::after { content: '›'; font-size: 1.4em; line-height: 0; transform: translateY(-.05em); transition: transform .2s var(--ease); }
+    .link:hover { text-decoration: underline; }
+    .link:hover::after { transform: translate(3px, -.05em); }
+    .on-light .link { color: #0a5bb5; }
+
+    .pill {
+      display: inline-block; text-decoration: none; border-radius: 980px;
+      background: var(--gold); color: var(--ink); font-weight: 600;
+      padding: .7rem 1.4rem; font-size: 1.05rem; border: 0; cursor: pointer;
+      transition: background .2s var(--ease), transform .2s var(--ease);
+    }
+    .pill:hover { background: var(--gold-light); }
+    .pill:active { transform: scale(.98); }
+
+    /* ───────────── Reveal on scroll ───────────── */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: .12s; } .reveal.d2 { transition-delay: .24s; } .reveal.d3 { transition-delay: .36s; }
+
+    /* ───────────── Global nav (frosted, thin) ───────────── */
+    .gnav {
+      position: fixed; inset: 0 0 auto; height: var(--nav-h); z-index: 100;
+      background: rgba(8,23,41,.72);
+      -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .gnav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand {
+      font-family: var(--cond); font-weight: 900; font-size: 1.15rem; letter-spacing: .06em;
+      color: #fff; text-decoration: none; white-space: nowrap;
+    }
+    .brand span { color: var(--gold); }
+    .gnav ul { display: flex; gap: 2.2rem; list-style: none; }
+    .gnav ul a { color: rgba(255,255,255,.8); text-decoration: none; font-size: .8rem; letter-spacing: .02em; transition: color .2s; }
+    .gnav ul a:hover { color: #fff; }
+    .gnav .pill { padding: .3rem .9rem; font-size: .8rem; }
+    .burger { display: none; background: none; border: 0; width: 32px; height: 32px; cursor: pointer; position: relative; }
+    .burger span, .burger::before, .burger::after {
+      content: ''; position: absolute; left: 7px; right: 7px; height: 1.5px; background: #fff; transition: transform .3s var(--ease), opacity .2s;
+    }
+    .burger::before { top: 12px; } .burger::after { top: 19px; } .burger span { display: none; }
+    .gnav.open .burger::before { transform: translateY(3.5px) rotate(45deg); }
+    .gnav.open .burger::after { transform: translateY(-3.5px) rotate(-45deg); }
+
+    /* Sub-nav that sticks under the global nav, like Apple product pages */
+    .subnav {
+      position: sticky; top: var(--nav-h); z-index: 90; height: 52px;
+      background: rgba(245,245,247,.78);
+      -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0,0,0,.08);
+    }
+    .subnav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .subnav strong { font-family: var(--cond); font-weight: 800; font-size: 1.3rem; text-transform: uppercase; letter-spacing: .03em; color: var(--navy); }
+    .subnav nav { display: flex; align-items: center; gap: 1.6rem; }
+    .subnav nav a:not(.pill) { font-size: .8rem; color: var(--text); text-decoration: none; opacity: .8; }
+    .subnav nav a:not(.pill):hover { opacity: 1; color: #0a5bb5; }
+    .subnav nav a.active { opacity: 1; color: var(--navy); font-weight: 600; }
+    .subnav .pill { padding: .28rem .8rem; font-size: .75rem; }
+
+    /* ───────────── Hero ───────────── */
+    .hero {
+      min-height: 100svh; padding: calc(var(--nav-h) + 8vh) 0 6vh;
+      background: radial-gradient(120% 80% at 50% 0%, var(--navy-light) 0%, var(--navy-dark) 55%, var(--ink) 100%);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden; text-align: center;
+    }
+    .hero .eyebrow { margin-bottom: 1.2rem; }
+    .hero .headline span { display: block; }
+    .hero .lede { color: rgba(255,255,255,.75); margin-top: 1.6rem; }
+    .hero-rail {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 32vh; pointer-events: none;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 58px, rgba(200,151,42,.35) 58px 62px) bottom / 100% 14px no-repeat,
+        linear-gradient(transparent 0 calc(100% - 26px), rgba(200,151,42,.55) calc(100% - 26px) calc(100% - 23px), transparent calc(100% - 23px) calc(100% - 10px), rgba(200,151,42,.55) calc(100% - 10px) calc(100% - 7px), transparent calc(100% - 7px));
+      -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+              mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+      opacity: .7;
+    }
+    .hero-glow {
+      position: absolute; width: 70vmax; height: 70vmax; left: 50%; top: 55%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(200,151,42,.18), transparent 60%);
+      pointer-events: none;
+    }
+    .hero > *:not(.hero-rail):not(.hero-glow) { position: relative; }
+    .scroll-cue {
+      margin-top: 6vh; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.45);
+      display: flex; flex-direction: column; align-items: center; gap: .6rem;
+    }
+    .scroll-cue i { width: 1px; height: 40px; background: linear-gradient(var(--gold), transparent); animation: cue 2s var(--ease) infinite; transform-origin: top; }
+    @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+    /* ───────────── Scroll-highlight statement ───────────── */
+    .statement { background: var(--ink); color: #fff; padding: 22vh 0; }
+    .statement p {
+      font-family: var(--cond); font-weight: 800; text-transform: uppercase;
+      font-size: clamp(2.1rem, 5.2vw, 4.6rem); line-height: 1.02; max-width: 18ch; margin-inline: auto; text-align: center;
+    }
+    .statement .w { color: rgba(255,255,255,.16); transition: color .35s var(--ease); }
+    .statement .w.lit { color: #fff; }
+    .statement .w.lit.g { color: var(--gold); }
+
+    /* ───────────── Stats strip ───────────── */
+    .stats { background: var(--offwhite); padding: 16vh 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 4.5rem; }
+    .stat { text-align: center; }
+    .stat b { display: block; font-family: var(--cond); font-weight: 900; font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1; color: var(--navy); }
+    .stat b em { font-style: normal; color: var(--gold); }
+    .stat span { display: block; margin-top: .6rem; font-size: 1.05rem; color: var(--gray); }
+
+    /* ───────────── Why TSRS: tall sticky scroller ───────────── */
+    .why { background: var(--white); padding: 18vh 0 6vh; }
+    .why .headline-md { color: var(--navy); }
+    .why .lede { color: var(--gray); margin-top: 1.4rem; }
+    .pillars { margin-top: 10vh; }
+    .pillar {
+      min-height: 72vh; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+      border-top: 1px solid rgba(0,0,0,.08);
+    }
+    .pillar .num {
+      font-family: var(--cond); font-weight: 900; font-size: clamp(8rem, 22vw, 18rem); line-height: .8;
+      color: transparent; -webkit-text-stroke: 2px var(--gold); text-align: center;
+    }
+    .pillar h3 { font-family: var(--cond); font-weight: 900; text-transform: uppercase; font-size: clamp(2.6rem, 5vw, 4.4rem); color: var(--navy); line-height: .95; }
+    .pillar p { font-size: clamp(1.15rem, 1.6vw, 1.45rem); color: #424245; margin-top: 1.2rem; max-width: 30ch; }
+    .pillar:nth-child(even) .num { order: 2; }
+
+    /* ───────────── Map: scale-on-scroll ───────────── */
+    .map-sec { background: var(--navy-dark); color: #fff; height: 220vh; }
+    .map-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding-top: var(--nav-h); }
+    .map-copy { text-align: center; position: absolute; top: calc(var(--nav-h) + 9vh); left: 0; right: 0; padding: 0 1.5rem; transition: opacity .2s linear; }
+    .map-copy .lede { color: rgba(255,255,255,.7); margin-top: 1rem; }
+    .map-frame {
+      width: min(72vh, 86vw); aspect-ratio: 1; border-radius: 28px; overflow: hidden;
+      box-shadow: 0 40px 120px rgba(0,0,0,.55), 0 0 0 1px rgba(200,151,42,.25);
+      transform: translateY(var(--y, 30vh)) scale(var(--s, .55)); transform-origin: center;
+      will-change: transform;
+    }
+    .map-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .map-cap { position: absolute; bottom: 6vh; left: 0; right: 0; text-align: center; font-size: .95rem; color: rgba(255,255,255,.6); padding: 0 1.5rem; opacity: var(--cap, 0); }
+
+    /* ───────────── Services: horizontal card gallery ───────────── */
+    .services { background: var(--offwhite); padding: 16vh 0 14vh; overflow: hidden; }
+    .services-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
+    .services-head .headline-md { color: var(--navy); }
+    .services-head p { color: var(--gray); font-size: 1.15rem; max-width: 34ch; }
+    .gallery {
+      display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
+      padding: 3.5rem max(1.5rem, calc((100vw - 1120px) / 2)) 2rem;
+      scrollbar-width: none; overscroll-behavior-x: contain;
+    }
+    .gallery::-webkit-scrollbar { display: none; }
+    .card {
+      flex: 0 0 min(400px, 82vw); min-height: 520px; scroll-snap-align: center;
+      border-radius: 28px; padding: 2.2rem; display: flex; flex-direction: column;
+      background: #fff; box-shadow: 0 4px 30px rgba(0,0,0,.05);
+      transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+      position: relative; overflow: hidden;
+    }
+    .card:hover { transform: scale(1.015); box-shadow: 0 10px 50px rgba(0,0,0,.09); }
+    .card.dark { background: linear-gradient(160deg, var(--navy-light), var(--navy-dark)); color: #fff; }
+    .card .div { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+    .card h3 { font-family: var(--cond); font-weight: 900; text-transform: uppercase; font-size: 2.3rem; line-height: .95; margin-top: .8rem; color: var(--navy); }
+    .card.dark h3 { color: #fff; }
+    .card p { margin-top: 1rem; font-size: 1.05rem; color: #515154; }
+    .card.dark p { color: rgba(255,255,255,.75); }
+    .card .big {
+      margin-top: auto; align-self: flex-end;
+      font-family: var(--cond); font-weight: 900; font-size: 9rem; line-height: .75;
+      color: transparent; -webkit-text-stroke: 1.5px rgba(200,151,42,.55);
+    }
+    .gallery-ctrl { display: flex; justify-content: flex-end; gap: .8rem; }
+    .gallery-ctrl button {
+      width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+      background: rgba(0,0,0,.08); color: var(--text); font-size: 1.4rem; line-height: 1;
+      transition: background .2s, opacity .2s;
+    }
+    .gallery-ctrl button:hover { background: rgba(0,0,0,.14); }
+    .gallery-ctrl button:disabled { opacity: .35; cursor: default; }
+
+    /* ───────────── Certifications: bento grid ───────────── */
+    .certs { background: var(--ink); color: #fff; padding: 18vh 0; }
+    .certs .lede { color: rgba(255,255,255,.65); margin-top: 1.2rem; }
+    .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.25rem; margin-top: 5rem; }
+    .tile {
+      border-radius: 28px; padding: 2.4rem; background: #0e1b2e; overflow: hidden; position: relative;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    .tile.t-cert { grid-column: span 4; grid-row: span 2; display: flex; flex-direction: column; background: linear-gradient(170deg, #13243c, #0a1626); }
+    .tile.t-cert img { margin-top: auto; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.5); border: 3px solid var(--gold); }
+    .tile.t-sm { grid-column: span 2; }
+    .tile.t-wide { grid-column: span 3; }
+    .tile .mark { font-family: var(--cond); font-weight: 900; font-size: clamp(3rem, 5vw, 4.4rem); line-height: .9; color: var(--gold); }
+    .tile .mark small { display: block; font-size: .42em; color: #fff; letter-spacing: .06em; }
+    .tile h3 { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 1.6rem; margin-top: 1rem; }
+    .tile p { color: rgba(255,255,255,.62); margin-top: .5rem; font-size: 1rem; }
+    .tile.t-cert h3 { font-size: 2.4rem; margin-top: .4rem; }
+    .quote {
+      margin-top: 1.25rem; border-radius: 28px; padding: clamp(2.4rem, 6vw, 5rem);
+      background: linear-gradient(120deg, var(--gold), #a87a1c); color: var(--ink); text-align: center;
+    }
+    .quote blockquote { font-family: var(--cond); font-weight: 900; text-transform: uppercase; font-size: clamp(2rem, 4.6vw, 3.8rem); line-height: .98; max-width: 20ch; margin-inline: auto; }
+    .quote p { margin: 1.4rem auto 0; max-width: 60ch; font-size: 1.1rem; color: rgba(5,15,28,.78); }
+
+    /* ───────────── Industries: segmented control ───────────── */
+    .industries { background: var(--white); padding: 18vh 0; }
+    .industries .headline-md { color: var(--navy); }
+    .seg {
+      display: inline-flex; margin: 3rem auto 0; padding: 4px; border-radius: 980px; background: #e8e8ed;
+      position: relative; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    }
+    .seg::-webkit-scrollbar { display: none; }
+    .seg button {
+      position: relative; z-index: 1; border: 0; background: none; cursor: pointer; white-space: nowrap;
+      font: 500 .95rem var(--sans); color: var(--text); padding: .6rem 1.2rem; border-radius: 980px; transition: color .25s;
+    }
+    .seg button[aria-selected="true"] { color: #fff; }
+    .seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 980px; background: var(--navy); transition: transform .45s var(--ease), width .45s var(--ease); }
+    .seg-wrap { text-align: center; }
+    .panels { position: relative; margin-top: 3.5rem; min-height: 340px; }
+    .panel {
+      position: absolute; inset: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center;
+      opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .5s var(--ease), transform .5s var(--ease);
+    }
+    .panel.active { opacity: 1; transform: none; pointer-events: auto; position: relative; }
+    .panel-visual {
+      border-radius: 28px; aspect-ratio: 4/3; display: grid; place-items: center;
+      background: linear-gradient(150deg, var(--navy-light), var(--navy-dark)); color: var(--gold);
+      font-family: var(--cond); font-weight: 900; font-size: clamp(4rem, 10vw, 8rem); text-transform: uppercase; line-height: .85; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .panel-visual::after {
+      content: ''; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(200,151,42,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(200,151,42,.07) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .panel h3 { font-family: var(--cond); font-weight: 900; text-transform: uppercase; font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: .95; color: var(--navy); }
+    .panel p { font-size: 1.2rem; color: #424245; margin-top: 1rem; }
+    .panel .tag { display: inline-block; margin-top: 1.4rem; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--gold); }
+
+    /* ───────────── Contact ───────────── */
+    .contact { background: var(--offwhite); padding: 18vh 0 14vh; }
+    .contact .headline { color: var(--navy); }
+    .contact .lede { color: var(--gray); margin-top: 1.2rem; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.25rem; margin-top: 5rem; }
+    .info { border-radius: 28px; background: var(--navy-dark); color: #fff; padding: 2.6rem; display: flex; flex-direction: column; gap: 2rem; }
+    .info h3 { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 1.6rem; }
+    .info dt { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+    .info dd { font-size: 1.15rem; margin-top: .35rem; }
+    .info dd a { text-decoration: none; }
+    .info dd a:hover { color: var(--gold-light); }
+    .info dl { display: grid; gap: 1.6rem; }
+    .info .code { margin-top: auto; font-size: .9rem; color: rgba(255,255,255,.5); }
+    form.quote-form { border-radius: 28px; background: #fff; padding: 2.6rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    form.quote-form h3 { grid-column: 1 / -1; font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 1.6rem; color: var(--navy); margin-bottom: .4rem; }
+    .field { position: relative; }
+    .field.full { grid-column: 1 / -1; }
+    .field input, .field select, .field textarea {
+      width: 100%; font: 400 1.05rem var(--sans); color: var(--text);
+      border: 1px solid #d2d2d7; border-radius: 12px; background: #fff;
+      padding: 1.55rem 1rem .55rem; transition: border-color .2s, box-shadow .2s; appearance: none;
+    }
+    .field textarea { min-height: 140px; resize: vertical; }
+    .field select { background-image: linear-gradient(45deg, transparent 50%, #86868b 50%), linear-gradient(135deg, #86868b 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 15px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+    .field label { position: absolute; left: 1rem; top: 1.05rem; font-size: 1.05rem; color: var(--gray); pointer-events: none; transition: all .2s var(--ease); }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(200,151,42,.2); }
+    .field input:focus + label, .field input:not(:placeholder-shown) + label,
+    .field textarea:focus + label, .field textarea:not(:placeholder-shown) + label,
+    .field select + label { top: .45rem; font-size: .75rem; }
+    form.quote-form .pill { grid-column: 1 / -1; justify-self: start; margin-top: .6rem; padding: .85rem 2rem; }
+    .form-note { grid-column: 1 / -1; font-size: .85rem; color: var(--gray); }
+
+    /* ───────────── Footer (Apple-style fine print) ───────────── */
+    footer { background: var(--offwhite); font-size: .78rem; color: #6e6e73; padding-bottom: 2.5rem; }
+    footer .wrap { border-top: 1px solid #d2d2d7; padding-top: 1.2rem; }
+    .fcols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; padding: 1.4rem 0 2rem; border-bottom: 1px solid #d2d2d7; }
+    .fcols h4 { font-weight: 600; color: var(--text); margin-bottom: .6rem; font-size: .78rem; }
+    .fcols a { display: block; text-decoration: none; padding: .2rem 0; }
+    .fcols a:hover { text-decoration: underline; color: var(--text); }
+    .fine { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .8rem; padding-top: 1.2rem; }
+    .fine .brand { color: var(--navy); font-size: .95rem; }
+
+    /* ───────────── Responsive ───────────── */
+    @media (max-width: 900px) {
+      .gnav ul, .gnav .wrap > .pill { display: none; }
+      .burger { display: block; }
+      .gnav.open { height: 100svh; background: rgba(8,23,41,.97); }
+      .gnav.open .wrap { height: var(--nav-h); }
+      .gnav.open ul {
+        display: flex; flex-direction: column; gap: 0; position: absolute; top: var(--nav-h); left: 0; right: 0; padding: 1.5rem 2rem;
+      }
+      .gnav.open ul a { display: block; font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 2rem; padding: .5rem 0; color: #fff; }
+      .subnav nav a:not(.pill) { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); row-gap: 3.5rem; }
+      .pillar { grid-template-columns: 1fr; gap: 1rem; min-height: auto; padding: 10vh 0; text-align: center; }
+      .pillar p { margin-inline: auto; }
+      .pillar:nth-child(even) .num { order: 0; }
+      .services-head { flex-direction: column; align-items: start; }
+      .bento { grid-template-columns: 1fr 1fr; }
+      .tile.t-cert, .tile.t-wide { grid-column: 1 / -1; grid-row: auto; }
+      .tile.t-sm { grid-column: span 1; }
+      .panel { grid-template-columns: 1fr; gap: 2rem; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .fcols { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .bento { grid-template-columns: 1fr; }
+      .tile.t-sm { grid-column: 1 / -1; }
+      form.quote-form { grid-template-columns: 1fr; padding: 1.8rem; }
+      .info { padding: 1.8rem; }
+      .tile { padding: 1.8rem; }
+      .gallery-ctrl { display: none; }
+      .card { min-height: 460px; }
+      .card .big { font-size: 7rem; }
+      .seg button { font-size: .8rem; padding: .55rem .6rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1; transform: none; }
+      .statement .w { color: #fff; }
+      .statement .w.g { color: var(--gold); }
+      .map-sec { height: auto; }
+      .map-sticky { position: relative; height: auto; padding: 16vh 0; gap: 3rem; }
+      .map-copy, .map-cap { position: static; opacity: 1; }
+      .map-frame { transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═════════ Global nav ═════════ -->
+  <header class="gnav" id="gnav">
+    <div class="wrap">
+      <a href="#top" class="brand">TSRS <span>TX</span></a>
+      <ul id="gnav-links">
+        <li><a href="#why">Why TSRS</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#certifications">Certifications</a></li>
+        <li><a href="#industries">Industries</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a href="#contact" class="pill">Get a Quote</a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="gnav-links"><span></span></button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ═════════ Hero ═════════ -->
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <p class="eyebrow reveal">Truck Systems Rail Services</p>
+      <h1 class="headline reveal d1">
+        <span>Keeping your</span>
+        <span>equipment</span>
+        <span class="gold">on track.</span>
+      </h1>
+      <p class="lede reveal d2">AAR-certified reconditioning, sourcing, and fabrication for freight railcar components. Delivered from Dayton, Texas to operations across North America.</p>
+      <div class="links reveal d3">
+        <a href="#contact" class="link">Request a quote</a>
+        <a href="#services" class="link">Explore services</a>
+      </div>
+      <div class="scroll-cue reveal d3"><i></i></div>
+      <div class="hero-rail" aria-hidden="true"></div>
+    </section>
+
+    <!-- ═════════ Sticky product-style subnav ═════════ -->
+    <div class="subnav">
+      <div class="wrap">
+        <strong>TSRS</strong>
+        <nav aria-label="Sections">
+          <a href="#why">Overview</a>
+          <a href="#services">Services</a>
+          <a href="#certifications">Certified</a>
+          <a href="#industries">Industries</a>
+          <a href="#contact" class="pill">Quote</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ═════════ Scroll-lit statement ═════════ -->
+    <section class="statement" aria-label="Our promise">
+      <p id="statement">Inspect. Repair. Deliver. *Reliable, *responsive, and *capable of meeting on‑time delivery.</p>
+    </section>
+
+    <!-- ═════════ Stats ═════════ -->
+    <section class="stats on-light">
+      <div class="wrap center">
+        <p class="eyebrow reveal">Gulf Coast Rail Component Solutions</p>
+        <h2 class="headline-md reveal d1" style="color:var(--navy);margin-top:.8rem">Certified. Connected.<br/>Close to the coast.</h2>
+        <div class="stats-grid">
+          <div class="stat reveal"><b>M&#8209;<em>1003</em></b><span>AAR quality assurance certified</span></div>
+          <div class="stat reveal d1"><b>M&#8209;<em>214</em></b><span>AAR casting reconditioning</span></div>
+          <div class="stat reveal d2"><b><em>9001</em></b><span>ISO 9001:2015 select partners</span></div>
+          <div class="stat reveal d3"><b><em>TSTX</em></b><span>AAR activity code</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ Why TSRS ═════════ -->
+    <section class="why on-light" id="why">
+      <div class="wrap center">
+        <p class="eyebrow reveal">Why choose TSRS</p>
+        <h2 class="headline-md reveal d1">A trusted rail<br/>industry partner.</h2>
+        <p class="lede reveal d2">A specialized provider of rail component sourcing, fabrication, and reconditioning based in Dayton, Texas. We connect freight rail operators and OEM manufacturers to global manufacturing networks.</p>
+      </div>
+      <div class="wrap pillars">
+        <article class="pillar">
+          <div class="num reveal" aria-hidden="true">1</div>
+          <div class="reveal d1">
+            <h3>Reliable.</h3>
+            <p>Consistent quality backed by AAR M-1003 certification and rigorous supplier vetting. Every component meets standards, no exceptions.</p>
+          </div>
+        </article>
+        <article class="pillar">
+          <div class="num reveal" aria-hidden="true">2</div>
+          <div class="reveal d1">
+            <h3>Responsive.</h3>
+            <p>Fast turnaround and direct communication. We understand that downtime costs money, and we act accordingly.</p>
+          </div>
+        </article>
+        <article class="pillar">
+          <div class="num reveal" aria-hidden="true">3</div>
+          <div class="reveal d1">
+            <h3>Capable.</h3>
+            <p>From single-part sourcing to large-scale reconditioning, TSRS scales to meet your operational demands.</p>
+          </div>
+        </article>
+        <article class="pillar">
+          <div class="num reveal" aria-hidden="true">4</div>
+          <div class="reveal d1">
+            <h3>Global reach.</h3>
+            <p>International manufacturing and foundry access means we can source and produce what others can't.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════ Map zoom ═════════ -->
+    <section class="map-sec" id="map" aria-label="Service region">
+      <div class="map-sticky">
+        <div class="map-copy" id="map-copy">
+          <p class="eyebrow">Dayton, TX</p>
+          <h2 class="headline-md" style="margin-top:.6rem">The hub of the<br/>Gulf Coast.</h2>
+          <p class="lede">Positioned to serve rail operators across the Gulf Coast and greater South Central region.</p>
+        </div>
+        <div class="map-frame" id="map-frame">
+          <img src="../images/tsrs-regional-map.png" alt="Map showing Dayton, TX as a regional connection hub serving Houston, Austin, Dallas, Oklahoma City, Little Rock, New Orleans, and Albuquerque" loading="lazy" />
+        </div>
+        <p class="map-cap" id="map-cap">Houston · Austin · Dallas · Oklahoma City · Little Rock · New Orleans · Albuquerque</p>
+      </div>
+    </section>
+
+    <!-- ═════════ Services gallery ═════════ -->
+    <section class="services on-light" id="services">
+      <div class="wrap services-head">
+        <div>
+          <p class="eyebrow reveal">What we do</p>
+          <h2 class="headline-md reveal d1" style="margin-top:.6rem">Capabilities<br/>&amp; services.</h2>
+        </div>
+        <p class="reveal d2">End-to-end rail component solutions, from sourcing and fabrication to certified reconditioning, all under one roof in Dayton, Texas.</p>
+      </div>
+      <div class="gallery" id="gallery" tabindex="0" aria-label="Services, scroll horizontally">
+        <article class="card">
+          <span class="div">Sourcing &amp; Fabrication</span>
+          <h3>Material Sourcing</h3>
+          <p>AAR Voluntary (VOL) coded for Distribution of Components &amp; Parts. OEM and aftermarket sourcing of interchange-compliant components, domestic and international.</p>
+          <span class="big" aria-hidden="true">01</span>
+        </article>
+        <article class="card dark">
+          <span class="div">Sourcing &amp; Fabrication</span>
+          <h3>Sourcing &amp; Component Fabrication</h3>
+          <p>Major and minor rail subassemblies from global suppliers meeting AAR quality standards. Custom weldments and fabrication to exact customer specifications.</p>
+          <span class="big" aria-hidden="true">02</span>
+        </article>
+        <article class="card">
+          <span class="div">Reconditioning &amp; Repair</span>
+          <h3>Truck Bolster &amp; Side Frame Reconditioning</h3>
+          <p>Full reconditioning to AAR M-214 standards, restoring gibs, liners, wear plates, and bowls on castings returned to interchange service. Extends asset life and reduces capital spend.</p>
+          <span class="big" aria-hidden="true">03</span>
+        </article>
+        <article class="card dark">
+          <span class="div">Reconditioning &amp; Repair</span>
+          <h3>Air Brake Cylinders</h3>
+          <p>Clean, lube, and pressure/leak testing of truck-mounted and body-mounted air brake pistons and cylinders, with full documentation and traceability to AAR and FRA standards.</p>
+          <span class="big" aria-hidden="true">04</span>
+        </article>
+        <article class="card">
+          <span class="div">Quality &amp; Training</span>
+          <h3>Quality / Consulting Compliance</h3>
+          <p>QA/Operating Procedure creation, SOP development, process and mechanical audits, and corrective and preventive action (CAPA) support.</p>
+          <span class="big" aria-hidden="true">05</span>
+        </article>
+        <article class="card dark">
+          <span class="div">Quality &amp; Training</span>
+          <h3>Training</h3>
+          <p>Hands-on shop-floor training, AAR Field Manual instruction, and billing, inspection, and gauging training for your team.</p>
+          <span class="big" aria-hidden="true">06</span>
+        </article>
+      </div>
+      <div class="wrap gallery-ctrl">
+        <button id="g-prev" aria-label="Previous service">‹</button>
+        <button id="g-next" aria-label="Next service">›</button>
+      </div>
+    </section>
+
+    <!-- ═════════ Certifications bento ═════════ -->
+    <section class="certs" id="certifications">
+      <div class="wrap center">
+        <p class="eyebrow reveal">Compliance &amp; quality</p>
+        <h2 class="headline reveal d1">Certified to the<br/><span class="gold">highest standard.</span></h2>
+        <p class="lede reveal d2">Vetted, audited, and approved to meet the rail industry's most demanding standards.</p>
+      </div>
+      <div class="wrap">
+        <div class="bento">
+          <div class="tile t-cert reveal">
+            <span class="eyebrow">AAR M-1003</span>
+            <h3>Quality assurance, certified.</h3>
+            <p>The gold standard for quality management in the rail industry. Every reconditioned component meets M-1003 requirements.</p>
+            <img src="../images/aar-m1003-certificate.jpg" alt="AAR M-1003 Quality Assurance Program Certification, Truck Systems Rail Services LLC" loading="lazy" style="margin-top:2rem" />
+          </div>
+          <div class="tile t-sm reveal d1">
+            <div class="mark">AAR<small>M-214</small></div>
+            <h3>Castings restored</h3>
+            <p>Restoring castings in accordance with OEM recommendations for components in interchange service.</p>
+          </div>
+          <div class="tile t-sm reveal d2">
+            <div class="mark">ISO<small>9001:2015</small></div>
+            <h3>Partner network</h3>
+            <p>Select manufacturing and foundry partners carry ISO 9001:2015, extending quality across the supply chain.</p>
+          </div>
+          <div class="tile t-wide reveal">
+            <div class="mark">QA<small>Management</small></div>
+            <h3>Quality drives safety</h3>
+            <p>A leadership team who believes Quality drives Safety and Productivity. Built from day one around certification compliance and continuous improvement.</p>
+          </div>
+          <div class="tile t-wide reveal d1">
+            <div class="mark">TSTX<small>AAR Activity Code</small></div>
+            <h3>On record</h3>
+            <p>Registered with the AAR, VOL coded for distribution of components and parts.</p>
+          </div>
+        </div>
+        <div class="quote reveal">
+          <blockquote>“AAR M-1003 isn't a checkbox. It's the foundation of every component we return to service.”</blockquote>
+          <p>When you source from us or send components for reconditioning, you're working with a facility that's been vetted, audited, and approved.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ Industries segmented ═════════ -->
+    <section class="industries on-light" id="industries">
+      <div class="wrap center">
+        <p class="eyebrow reveal">Who we serve</p>
+        <h2 class="headline-md reveal d1" style="margin-top:.6rem">Built for every<br/>part of the rail.</h2>
+      </div>
+      <div class="wrap">
+        <div class="seg-wrap reveal d2">
+          <div class="seg" role="tablist" id="seg">
+            <span class="thumb" id="seg-thumb"></span>
+            <button role="tab" aria-selected="true" aria-controls="p-rail" id="t-rail">Railroads</button>
+            <button role="tab" aria-selected="false" aria-controls="p-shop" id="t-shop" tabindex="-1">Repair Shops</button>
+            <button role="tab" aria-selected="false" aria-controls="p-oem" id="t-oem" tabindex="-1">OEMs</button>
+            <button role="tab" aria-selected="false" aria-controls="p-dist" id="t-dist" tabindex="-1">Distributors</button>
+          </div>
+        </div>
+        <div class="panels">
+          <div class="panel active" role="tabpanel" id="p-rail" aria-labelledby="t-rail">
+            <div class="panel-visual" aria-hidden="true">Class I<br/>to short line</div>
+            <div>
+              <h3>Railroads &amp; Short Lines</h3>
+              <p>From Class I procurement down to short line operations, everyone needs the same thing at a different scale: volume capability, certified quality, fair pricing, and the documentation for approved vendor compliance, without large-fleet minimums.</p>
+              <span class="tag">→ Any scale, ready</span>
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="p-shop" aria-labelledby="t-shop" hidden>
+            <div class="panel-visual" aria-hidden="true">Keep<br/>moving</div>
+            <div>
+              <h3>Railcar Repair Shops</h3>
+              <p>A reliable component partner for repair facilities, supplying reconditioned parts or sourcing new ones so your shop keeps moving without delays.</p>
+              <span class="tag">→ Component partner</span>
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="p-oem" aria-labelledby="t-oem" hidden>
+            <div class="panel-visual" aria-hidden="true">Built<br/>to spec</div>
+            <div>
+              <h3>Freight Railcar Manufacturers</h3>
+              <p>OEM-quality components delivered to spec. Whether you need castings, subassemblies, or custom fabricated parts, TSRS connects manufacturing demand to global supply.</p>
+              <span class="tag">→ OEM supply</span>
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="p-dist" aria-labelledby="t-dist" hidden>
+            <div class="panel-visual" aria-hidden="true">Foundry<br/>access</div>
+            <div>
+              <h3>Component Distributors</h3>
+              <p>Looking for a Gulf Coast supply partner with foundry access? TSRS can source, qualify, and fulfill orders for distributors who need consistent, certified inventory.</p>
+              <span class="tag">→ Sourcing partner</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ Contact ═════════ -->
+    <section class="contact on-light" id="contact">
+      <div class="wrap center">
+        <p class="eyebrow reveal">Get in touch</p>
+        <h2 class="headline reveal d1">Let's build a<br/><span class="gold">partnership.</span></h2>
+        <p class="lede reveal d2">Tell us what you need. We'll get back to you fast.</p>
+      </div>
+      <div class="wrap contact-grid">
+        <aside class="info reveal">
+          <h3>Truck Systems Rail Services</h3>
+          <dl>
+            <div><dt>Location</dt><dd>9335 FM 1960 E<br/>Dayton, TX 77535</dd></div>
+            <div><dt>Phone</dt><dd><a href="tel:+13312763336">(331) 276-3336</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:Sales@TSRSTX.com">Sales@TSRSTX.com</a></dd></div>
+          </dl>
+          <p class="code">AAR Activity Code: TSTX</p>
+        </aside>
+        <form class="quote-form reveal d1" id="quoteForm" action="https://api.web3forms.com/submit" method="POST">
+          <h3>Request a quote</h3>
+          <input type="hidden" name="access_key" value="a92cb937-038e-4b83-9aa1-7c1825f211c1" />
+          <input type="hidden" name="subject" value="New Quote Request from TSRSTX.com" />
+          <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+          <div class="field"><input id="fname" name="First Name" placeholder=" " required autocomplete="given-name" /><label for="fname">First name</label></div>
+          <div class="field"><input id="lname" name="Last Name" placeholder=" " required autocomplete="family-name" /><label for="lname">Last name</label></div>
+          <div class="field"><input id="company" name="Company" placeholder=" " required autocomplete="organization" /><label for="company">Company</label></div>
+          <div class="field"><input id="phone" type="tel" name="Phone" placeholder=" " autocomplete="tel" /><label for="phone">Phone (optional)</label></div>
+          <div class="field full"><input id="email" type="email" name="Email" placeholder=" " required autocomplete="email" /><label for="email">Email</label></div>
+          <div class="field full">
+            <select id="service" name="Service Needed" required>
+              <option value="" disabled selected>Select a service…</option>
+              <option>Material Sourcing</option>
+              <option>Sourcing &amp; Component Fabrication</option>
+              <option>Truck Bolster &amp; Side Frame Reconditioning</option>
+              <option>Air Brake Cylinders</option>
+              <option>Quality / Consulting Compliance</option>
+              <option>Training</option>
+              <option>Other / General Inquiry</option>
+            </select>
+            <label for="service">Service needed</label>
+          </div>
+          <div class="field full"><textarea id="message" name="Message" placeholder=" "></textarea><label for="message">Component needs, quantities, or timeline</label></div>
+          <button type="submit" class="pill">Submit request</button>
+          <p class="form-note" id="form-note" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═════════ Footer ═════════ -->
+  <footer>
+    <div class="wrap">
+      <div class="fcols">
+        <div><h4>Services</h4><a href="#services">Material Sourcing</a><a href="#services">Component Fabrication</a><a href="#services">Bolster &amp; Side Frame</a><a href="#services">Air Brake Cylinders</a></div>
+        <div><h4>Quality</h4><a href="#certifications">AAR M-1003</a><a href="#certifications">AAR M-214</a><a href="#certifications">ISO 9001 Partners</a><a href="#services">Training</a></div>
+        <div><h4>Industries</h4><a href="#industries">Railroads &amp; Short Lines</a><a href="#industries">Repair Shops</a><a href="#industries">Manufacturers</a><a href="#industries">Distributors</a></div>
+        <div><h4>Contact</h4><a href="tel:+13312763336">(331) 276-3336</a><a href="mailto:Sales@TSRSTX.com">Sales@TSRSTX.com</a><a href="#contact">9335 FM 1960 E, Dayton, TX</a><a href="#contact">Request a Quote</a></div>
+      </div>
+      <div class="fine">
+        <span>Copyright © 2026 Truck Systems Rail Services LLC. All rights reserved.</span>
+        <span class="brand">Inspect. Repair. <span>Deliver.</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Mobile menu */
+    const gnav = document.getElementById('gnav'), burger = document.getElementById('burger');
+    burger.addEventListener('click', () => {
+      const open = gnav.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+    gnav.querySelectorAll('ul a').forEach(a => a.addEventListener('click', () => {
+      gnav.classList.remove('open'); burger.setAttribute('aria-expanded', false); document.body.style.overflow = '';
+    }));
+
+    /* Reveal on scroll */
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: .15, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* Statement: split into words; words starting with * are gold */
+    const st = document.getElementById('statement');
+    st.innerHTML = st.textContent.trim().split(/\s+/).map(w =>
+      w.startsWith('*') ? `<span class="w g">${w.slice(1)}</span>` : `<span class="w">${w}</span>`
+    ).join(' ');
+    const words = [...st.querySelectorAll('.w')];
+
+    /* Subnav active state */
+    const subLinks = [...document.querySelectorAll('.subnav nav a:not(.pill)')];
+    const secs = subLinks.map(a => document.querySelector(a.getAttribute('href')));
+
+    const mapSec = document.getElementById('map'), frame = document.getElementById('map-frame'),
+          copy = document.getElementById('map-copy'), cap = document.getElementById('map-cap');
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+    let ticking = false;
+    function onScroll() {
+      const vh = innerHeight;
+
+      if (!reduce) {
+        /* Statement words light up as the paragraph crosses the viewport */
+        const r = st.getBoundingClientRect();
+        const p = clamp((vh * .85 - r.top) / (r.height + vh * .35));
+        const n = Math.round(p * words.length);
+        words.forEach((w, i) => w.classList.toggle('lit', i < n));
+
+        /* Map: grows from small to full as you scroll through its tall section */
+        const m = mapSec.getBoundingClientRect();
+        const mp = clamp(-m.top / (m.height - vh));
+        const s = .55 + .45 * clamp(mp / .7);
+        const y = 30 * (1 - clamp(mp / .7));  /* vh */
+        frame.style.setProperty('--s', s.toFixed(3));
+        frame.style.setProperty('--y', y.toFixed(2) + 'vh');
+        copy.style.opacity = (1 - clamp(mp / .22)).toFixed(3);
+        cap.style.setProperty('--cap', clamp((mp - .6) / .25).toFixed(3));
+      }
+
+      let cur = -1;
+      secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .4) cur = i; });
+      subLinks.forEach((a, i) => a.classList.toggle('active', i === cur));
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+
+    /* Services gallery arrows */
+    const g = document.getElementById('gallery'), prev = document.getElementById('g-prev'), next = document.getElementById('g-next');
+    const step = () => g.querySelector('.card').offsetWidth + 20;
+    prev.onclick = () => g.scrollBy({ left: -step(), behavior: 'smooth' });
+    next.onclick = () => g.scrollBy({ left: step(), behavior: 'smooth' });
+    const upd = () => { prev.disabled = g.scrollLeft < 8; next.disabled = g.scrollLeft + g.clientWidth > g.scrollWidth - 8; };
+    g.addEventListener('scroll', upd, { passive: true }); upd();
+
+    /* Industries segmented control */
+    const tabs = [...document.querySelectorAll('#seg button')], thumb = document.getElementById('seg-thumb');
+    function moveThumb(t) { thumb.style.width = t.offsetWidth + 'px'; thumb.style.transform = `translateX(${t.offsetLeft}px)`; }
+    function select(t) {
+      tabs.forEach(b => {
+        const on = b === t;
+        b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+        const p = document.getElementById(b.getAttribute('aria-controls'));
+        p.hidden = !on; requestAnimationFrame(() => p.classList.toggle('active', on));
+      });
+      moveThumb(t);
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const nt = tabs[(i + d + tabs.length) % tabs.length]; nt.focus(); select(nt); }
+      });
+    });
+    const fit = () => moveThumb(tabs.find(t => t.getAttribute('aria-selected') === 'true'));
+    addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit); fit();
+
+    /* Quote form: submit without leaving the page */
+    const form = document.getElementById('quoteForm'), note = document.getElementById('form-note');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = 'Sending…'; note.textContent = '';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+        form.reset(); note.textContent = 'Thanks. Your request is in, and we will be in touch shortly.';
+      } catch {
+        note.textContent = 'Something went wrong. Please email Sales@TSRSTX.com or call (331) 276-3336.';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Submit request';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
