@@ -57,6 +57,10 @@ def coping(outline, z_min, y0, y1):
     return prism_xz(shell ^ clip, y0, y1)
 
 trim, cut, detail = [], [], []
+paint = {}   # material -> list of volumes; used to split the solid into one body per color
+def tag(material, m):
+    paint.setdefault(material, []).append(m)
+    return m
 
 # =============================== WALLS ==========================================
 main_outline = CrossSection([[
@@ -83,23 +87,23 @@ for z in np.arange(1.6, 81.5, G_P):
 bay -= union(bg)
 
 walls = [main, bay,
-         coping(main_outline, 87.5, -0.5, MAIN_D),
-         coping(bay_outline, 81.0, BAY_Y - 0.5, MAIN_D)]
+         tag("stone", coping(main_outline, 87.5, -0.5, MAIN_D)),
+         tag("stone", coping(bay_outline, 81.0, BAY_Y - 0.5, MAIN_D))]
 
 # =============================== MAIN FACADE TRIM ===============================
 F = 0.0
 def scored_band(x0, x1, z0, z1, proud=0.6, pitch=1.0):
-    trim.append(box(x0, x1, F - proud, F + 0.5, z0, z1))
+    trim.append(tag("soldier", box(x0, x1, F - proud, F + 0.5, z0, z1)))
     for x in np.arange(x0 + 0.4, x1 - 0.2, pitch):
         cut.append(box(x, x + 0.25, F - proud - 1, F - proud + 0.3, z0, z1))
 
 scored_band(-0.2, MAIN_W + 0.2, 76.6, 79.0)                   # parapet soldier band (below the cartouche)
 for x in (16.0, 31.0):                                        # stone squares in the band
-    trim.append(box(x, x + 1.8, F - 1.0, F + 0.5, 76.9, 78.7))
+    trim.append(tag("stone", box(x, x + 1.8, F - 1.0, F + 0.5, 76.9, 78.7)))
 shield = CrossSection.circle(1.0, 48).scale([1.7, 3.6]).translate([26.0, 83.6])
-trim.append(prism_xz(shield, F - 1.1, F + 0.5))               # centre cartouche
-trim.append(prism_xz(CrossSection.circle(1.0, 48).scale([1.0, 2.6]).translate([26.0, 83.6]),
-                     F - 1.4, F + 0.5))
+trim.append(tag("stone", prism_xz(shield, F - 1.1, F + 0.5)))               # centre cartouche
+trim.append(tag("stone", prism_xz(CrossSection.circle(1.0, 48).scale([1.0, 2.6]).translate([26.0, 83.6]),
+                     F - 1.4, F + 0.5)))
 
 def window_group(x0, x1, z0, z1, n, face):
     w = (x1 - x0) / n
@@ -108,41 +112,43 @@ def window_group(x0, x1, z0, z1, n, face):
         a, b = x0 + i * w, x0 + (i + 1) * w
         cut.append(box(a + FRAME, b - FRAME, face - 2, face + RECESS, zm + FRAME / 2, z1 - FRAME))
         cut.append(box(a + FRAME, b - FRAME, face - 2, face + RECESS, z0 + FRAME, zm - FRAME / 2))
+    tag("glass", box(x0 + 0.3, x1 - 0.3, face + RECESS - 0.01, face + RECESS + 0.6, z0 + 0.3, z1 - 0.3))  # one slab under the panes
+    tag("white", box(x0 - 0.5, x1 + 0.5, face - 1, face + RECESS, z0 - 0.2, z1 + 0.2))
     trim.append(box(x0 - 0.5, x1 + 0.5, face - 0.45, face + 0.5, z0 - 0.2, z1 + 0.2)
                 - box(x0, x1, face - 1, face + 1, z0, z1))     # white frame
     cut.append(box(x0, x1, face - 1, face + G_D + 0.05, z0, z1))  # smooth inside the frame
 
 # upper flat
 window_group(8.6, 40.4, 54.5, 73.1, 4, F)
-trim.append(box(-0.3, MAIN_W + 0.3, F - 0.7, F + 0.5, 73.3, 74.3))      # stone course
-trim.append(box(7.6, 41.4, F - 1.3, F + 0.5, 53.6, 54.5))               # stone sill
+trim.append(tag("stone", box(-0.3, MAIN_W + 0.3, F - 0.7, F + 0.5, 73.3, 74.3)))      # stone course
+trim.append(tag("stone", box(7.6, 41.4, F - 1.3, F + 0.5, 53.6, 54.5)))               # stone sill
 # lower flat
 window_group(8.6, 40.4, 24.0, 40.0, 4, F)
 scored_band(8.1, 40.9, 40.4, 42.8)                                      # soldier lintel
-trim.append(box(-0.4, MAIN_W + 0.4, F - 1.1, F + 0.5, 22.4, 23.9))      # stone belt course
+trim.append(tag("stone", box(-0.4, MAIN_W + 0.4, F - 1.1, F + 0.5, 22.4, 23.9)))      # stone belt course
 # stone accents beside the windows
 for x in (3.3, 43.9):
-    trim.append(box(x, x + 1.6, F - 0.8, F + 0.5, 66.4, 70.2))
-    trim.append(box(x, x + 1.6, F - 0.8, F + 0.5, 25.8, 29.2))
+    trim.append(tag("stone", box(x, x + 1.6, F - 0.8, F + 0.5, 66.4, 70.2)))
+    trim.append(tag("stone", box(x, x + 1.6, F - 0.8, F + 0.5, 25.8, 29.2)))
 
 # garden-level window, brick segmental arch, stone keystone and corner blocks
 window_group(12.9, 35.5, 3.1, 10.4, 2, F)
-trim.append(box(12.3, 36.1, F - 1.2, F + 0.5, 2.3, 3.1))
-outer = [(24.2 + 12.4 * np.cos(t), 10.45 + 3.75 * np.sin(t)) for t in np.linspace(0, np.pi, 40)]
-inner = [(24.2 + 11.3 * np.cos(t), 10.45 + 1.55 * np.sin(t)) for t in np.linspace(np.pi, 0, 40)]
-trim.append(prism_xz(outer + inner, F - 0.7, F + 0.5))
-trim += [box(10.4, 12.6, F - 0.9, F + 0.5, 9.8, 12.6),
-         box(35.8, 38.0, F - 0.9, F + 0.5, 9.8, 12.6),
-         box(23.1, 25.3, F - 1.1, F + 0.5, 12.4, 15.0)]
-trim.append(box(-0.4, MAIN_W + 0.4, F - 0.4, F + 0.5, 0, 1.0))          # water table
+trim.append(tag("stone", box(12.3, 36.1, F - 1.2, F + 0.5, 2.3, 3.1)))
+outer = [(24.2 + 12.4 * np.cos(t), 10.55 + 3.65 * np.sin(t)) for t in np.linspace(0, np.pi, 40)]
+inner = [(24.2 + 11.3 * np.cos(t), 10.55 + 1.45 * np.sin(t)) for t in np.linspace(np.pi, 0, 40)]
+trim.append(tag("soldier", prism_xz(outer + inner, F - 0.7, F + 0.4)))
+trim += [tag("stone", box(10.4, 12.6, F - 0.9, F + 0.5, 9.8, 12.6)),
+         tag("stone", box(35.8, 38.0, F - 0.9, F + 0.5, 9.8, 12.6)),
+         tag("stone", box(23.1, 25.3, F - 1.1, F + 0.5, 12.4, 15.0))]
+trim.append(tag("stone", box(-0.4, MAIN_W + 0.4, F - 0.4, F + 0.5, 0, 1.0)))          # water table
 
 # =============================== ENTRY BAY TRIM =================================
 B = BAY_Y
 window_group(58.1, 67.9, 42.4, 56.8, 1, B)
-trim.append(box(57.4, 68.6, B - 1.2, B + 0.5, 41.3, 42.4))              # sill
-trim += [box(57.4, 59.0, B - 0.8, B + 0.5, 57.0, 58.8),                 # stone corner blocks
-         box(67.0, 68.6, B - 0.8, B + 0.5, 57.0, 58.8)]
-trim.append(prism_xz([(63.6, 67.6), (64.9, 70.0), (63.6, 72.4), (62.3, 70.0)], B - 0.8, B + 0.5))
+trim.append(tag("stone", box(57.4, 68.6, B - 1.2, B + 0.5, 41.3, 42.4)))              # sill
+trim += [tag("stone", box(57.4, 59.0, B - 0.8, B + 0.5, 57.0, 58.8)),   # stone corner blocks
+         tag("stone", box(67.0, 68.6, B - 0.8, B + 0.5, 57.0, 58.8))]
+trim.append(tag("stone", prism_xz([(63.6, 67.6), (64.9, 70.0), (63.6, 72.4), (62.3, 70.0)], B - 0.8, B + 0.5)))
 
 # "2044" house number: raised digits on the backing plaque, above the building
 NUM_H = 8.0                        # height of the house-number digits
@@ -154,34 +160,36 @@ door = box(58.8, 67.0, B + 0.5, B + 2.0, 8.0, 27.2)
 door -= prism_xz(CrossSection.circle(1.0, 48).scale([1.8, 3.4]).translate([62.9, 22.0]), B, B + 1.0)
 door -= box(60.3, 65.5, B, B + 0.8, 10.0, 15.6) - box(60.9, 64.9, B - 1, B + 2, 10.6, 15.0)
 detail.append(door)
-detail.append(box(58.2, 67.6, B - 0.4, B + 0.6, 8.0, 27.8) - box(58.8, 67.0, B - 1, B + 1, 8.0, 27.2))
+tag("glass", prism_xz(CrossSection.circle(1.0, 48).scale([1.8, 3.4]).translate([62.9, 22.0]), B + 0.95, B + 1.6))
+tag("door", box(58.8, 67.0, B - 1, B + 2.0, 8.0, 27.2))
+detail.append(tag("white", box(58.2, 67.6, B - 0.4, B + 0.6, 8.0, 27.8) - box(58.8, 67.0, B - 1, B + 1, 8.0, 27.2)))
 for k, z in enumerate(np.arange(8.4, 26.0, 2.4)):
     ext = 1.6 if k % 2 == 0 else 0.9
-    trim.append(box(58.2 - ext, 58.2, B - 0.7, B + 0.5, z, z + 2.0))
-    trim.append(box(67.6, 67.6 + ext, B - 0.7, B + 0.5, z, z + 2.0))
+    trim.append(tag("stone", box(58.2 - ext, 58.2, B - 0.7, B + 0.5, z, z + 2.0)))
+    trim.append(tag("stone", box(67.6, 67.6 + ext, B - 0.7, B + 0.5, z, z + 2.0)))
 
 # awning: solid wedge (prints fine face-up), standing-seam ribs, scalloped valance
-trim.append(prism_yz([(B + 0.7, 27.4), (B + 0.7, 33.0), (B - 4.6, 29.4),
-                      (B - 4.6, 28.2), (B - 4.0, 28.2)], 54.8, 70.6))
-for x in np.arange(55.6, 70.2, 1.6):
-    detail.append(prism_yz([(B + 0.7, 32.7), (B + 0.7, 33.4), (B - 4.6, 29.8), (B - 4.6, 29.1)], x, x + 0.4))
-for x in np.arange(55.4, 70.2, 1.3):
-    detail.append(Manifold.cylinder(0.6, 0.55, 0.55, 16).rotate([90, 0, 0])
-                  .translate([x + 0.3, B - 4.0, 28.45]))
+trim.append(tag("awning", prism_yz([(B + 0.7, 28.0), (B + 0.7, 33.3), (B - 4.6, 29.7),
+                      (B - 4.6, 28.5), (B - 3.8, 28.5)], 54.8, 70.6)))
+for x in np.arange(55.7, 70.2, 1.6):
+    detail.append(tag("white", prism_yz([(B + 0.7, 33.0), (B + 0.7, 33.7), (B - 4.6, 30.1), (B - 4.6, 29.4)], x, x + 0.4)))
+for x in np.arange(55.45, 70.0, 1.3):   # scalloped valance under the front edge
+    disc = CrossSection.circle(0.55, 24).translate([x + 0.55, 28.4])
+    detail.append(tag("white", prism_xz(disc, B - 4.45, B - 4.0)))
 
 # stoop: three steps in the recess, low brick wall with stone cap on the right
 for zt, yf in ((2.2, B - 4.6), (4.4, B - 3.0), (6.6, B - 1.4)):
-    trim.append(box(MAIN_W - 0.2, 71.0, yf, B + 0.5, 0, zt))
+    trim.append(tag("concrete", box(MAIN_W - 0.2, 71.0, yf, B + 0.5, 0, zt)))
 trim.append(box(71.0, BAY_X1, -3.5, MAIN_D, 0, 12.0) -
             union([box(70, 77, -4.5, -3.5 + G_D, z, z + G_H) for z in np.arange(1.6, 11.5, G_P)] +
                   [box(BAY_X1 - G_D, 77, -3.5, B, z, z + G_H) for z in np.arange(1.6, 11.5, G_P)]))
-trim.append(box(70.6, BAY_X1 + 0.4, -3.9, MAIN_D, 12.0, 12.8))
+trim.append(tag("stone", box(70.6, BAY_X1 + 0.4, -3.9, MAIN_D, 12.0, 12.8)))
 
 # =============================== SIDEWALK STRIP =================================
 base = box(-3, 79, -4.5, MAIN_D, -3.0, 0.0)
 for x in (10, 30, 50):
     base -= box(x, x + 0.6, -5.5, -1.5, -0.5, 0.1)
-trim.append(base)
+trim.append(tag("concrete", base))
 
 # =============================== BACKING PLAQUE =================================
 # "Casa Velasco" in script under the number (Dancing Script Bold, SIL OFL - see fonts/OFL-DancingScript.txt)
@@ -231,11 +239,11 @@ script, script_h = script_text("Casa Velasco", SCRIPT_W)
 # house number in Libre Baskerville Bold (SIL OFL - see fonts/OFL-LibreBaskerville.txt)
 number, _ = script_text("2044", height=NUM_H, font_file="LibreBaskerville-Bold.ttf")
 nx0, _, nx1, _ = number.bounds()
-detail.append(prism_xz(number.translate([38.0 - (nx1 - nx0) / 2, NUM_Z]), MAIN_D - 1.2, MAIN_D + 0.1))
+detail.append(tag("lettering", prism_xz(number.translate([38.0 - (nx1 - nx0) / 2, NUM_Z]), MAIN_D - 1.2, MAIN_D + 0.1)))
 
 SCRIPT_TOP = -3.0 - 2.6            # just under the sidewalk strip
 script_z0 = SCRIPT_TOP - script_h
-detail.append(prism_xz(script.translate([38.0 - SCRIPT_W / 2, script_z0]), MAIN_D - 1.0, MAIN_D + 0.1))
+detail.append(tag("lettering", prism_xz(script.translate([38.0 - SCRIPT_W / 2, script_z0]), MAIN_D - 1.0, MAIN_D + 0.1)))
 
 # Footprint on the facade plane: x -3..79, z from below the script to above the number.
 bx0, bx1, bz0, bz1 = -3.0, 79.0, script_z0 - 2.0, NUM_Z + NUM_H + 2.0
@@ -251,18 +259,90 @@ else:
     m = PLAQUE_MARGIN
     px0, px1, pz0, pz1 = bx0 - m, bx1 + m, bz0 - m, bz1 + m
 plaque = box(px0, px1, MAIN_D - 0.01, MAIN_D + PLAQUE_T, pz0, pz1)
-trim.append(plaque)
+trim.append(tag("plaque", plaque))
 
 model = ((union(walls) + union(trim)) - union(cut)) + union(detail)
-if SCALE != 1.0:
-    model = model.scale([SCALE] * 3)
 
-mesh = model.to_mesh()
-tm = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3],
-                     faces=np.asarray(mesh.tri_verts), process=False)
-tm.merge_vertices(digits_vertex=6)
-tm.apply_translation(-tm.bounds[0])
+# =============================== COLOR SPLIT ====================================
+# Each material maps to a filament. Edit FILAMENT to use more or fewer colors.
+# Earlier materials win where volumes overlap; whatever is left is red brick.
+PRIORITY = ["glass", "lettering", "stone", "white", "door", "awning", "concrete", "soldier", "plaque"]
+FILAMENT = {"brick": "red", "soldier": "red", "awning": "red",
+            "stone": "cream", "concrete": "cream", "plaque": "cream", "door": "cream",
+            "white": "white",
+            "glass": "charcoal", "lettering": "charcoal"}
+RGB = {"red": (150, 58, 46), "cream": (226, 214, 186), "white": (246, 246, 242), "charcoal": (52, 54, 58)}
+
+remaining, groups = model, {}
+for mat in PRIORITY:
+    region = union(paint.get(mat, []))
+    part = remaining ^ region
+    remaining = remaining - region
+    groups.setdefault(FILAMENT[mat], []).append(part)
+groups.setdefault(FILAMENT["brick"], []).append(remaining)
+
+def to_trimesh(m):
+    # drop zero-volume slivers that boolean splitting can leave behind
+    m = Manifold.compose([c for c in m.decompose() if c.volume() > 1e-6])
+    if SCALE != 1.0:
+        m = m.scale([SCALE] * 3)
+    mm = m.to_mesh()
+    t = trimesh.Trimesh(vertices=np.asarray(mm.vert_properties)[:, :3],
+                        faces=np.asarray(mm.tri_verts), process=False)
+    t.merge_vertices(digits_vertex=6)
+    return t
+
+tm = to_trimesh(model)
+shift = -tm.bounds[0]            # one shared offset so the color parts line up
+tm.apply_translation(shift)
 out = "casa_velasco_2044_relief.stl"
 tm.export(out)
 print(out, "watertight:", tm.is_watertight, "bodies:", len(tm.split(only_watertight=False)),
       "triangles:", len(tm.faces), "size mm (W, D, H):", np.round(tm.extents, 1))
+
+os.makedirs("color_parts", exist_ok=True)
+color_meshes = []
+for color, parts in groups.items():
+    t = to_trimesh(union(parts))
+    t.apply_translation(shift)
+    path = os.path.join("color_parts", f"casa_velasco_{color}.stl")
+    t.export(path)
+    color_meshes.append((color, t))
+    print(f"  {path}: {len(t.faces)} triangles, {t.volume / 1000:.1f} cm3")
+
+
+def export_3mf(path, named_meshes):
+    """One object built from colored parts (3MF core basematerials), for multi-color slicers."""
+    import zipfile
+    mats = "".join(f'<base name="{n}" displaycolor="#{RGB[n][0]:02X}{RGB[n][1]:02X}{RGB[n][2]:02X}FF"/>'
+                   for n, _ in named_meshes)
+    objs, comps = [], []
+    for i, (n, t) in enumerate(named_meshes):
+        oid = i + 2
+        v = "".join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in t.vertices)
+        f = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in t.faces)
+        objs.append(f'<object id="{oid}" name="{n}" type="model" pid="1" pindex="{i}">'
+                    f'<mesh><vertices>{v}</vertices><triangles>{f}</triangles></mesh></object>')
+        comps.append(f'<component objectid="{oid}"/>')
+    asm = len(named_meshes) + 2
+    model = ('<?xml version="1.0" encoding="UTF-8"?>'
+             '<model unit="millimeter" xml:lang="en-US" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             f'<resources><basematerials id="1">{mats}</basematerials>{"".join(objs)}'
+             f'<object id="{asm}" name="Casa Velasco" type="model"><components>{"".join(comps)}</components></object>'
+             f'</resources><build><item objectid="{asm}"/></build></model>')
+    types = ('<?xml version="1.0" encoding="UTF-8"?>'
+             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+             '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
+            'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", types)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("3D/3dmodel.model", model)
+
+export_3mf("casa_velasco_2044_color.3mf", color_meshes)
+print("  casa_velasco_2044_color.3mf")
