@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VV Floral Studio</title>
+<meta name="description" content="VV Floral Studio — wedding and event florals in Milwaukee, Wisconsin. Bridal bouquets, centerpieces, head tables and seasonal designs.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: tender, elegant, unhurried, a studio's own site
+   IDEA the studio's letterpress wedding stationery: ivory card, gold hairline frame, blush and sage sprigs
+   PICTURE the burgundy-and-blush centerpiece photo, full-bleed, framed in a gold hairline like the logo
+   COLOUR ivory ground, champagne gold lines, deep burgundy from the arrangements as the one accent, sage support
+   TYPE Cormorant Garamond (echoes the logo's serif) + Jost
+   LAYOUT laptop: photo fills the hero with the name on an ivory card in its quiet corner; phone: name, photo, button */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7f1,#17120f);
+--card:light-dark(#fffdf9,#211a16);
+--ink:light-dark(#2b211c,#f3ebe1);
+--soft:light-dark(#6c5d53,#c4b5a7);
+--gold:light-dark(#a8843f,#d1ae6a);
+--line:light-dark(#dcc9a4,#5a4a35);
+--wine:light-dark(#7a1f2b,#e08a93);
+--wine-bg:light-dark(#6e1a25,#4a1219);
+--sage:light-dark(#e7ecdf,#232a20);
+--blush:light-dark(#f6e6e0,#2c1f1d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.65 Jost,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-weight:500;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,4.4vw,50px)}
+h3{font-size:26px;font-weight:600}
+p{margin:0 0 1em}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.lede{font-size:19px;color:var(--soft);max-width:62ch}
+.sprig{display:block;width:84px;height:22px;color:var(--gold);margin:14px 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;border-radius:999px;background:var(--wine-bg);color:#fff8f1;font:500 15px/1 Jost,sans-serif;letter-spacing:.02em;text-decoration:none;border:0;cursor:pointer;transition:background .2s}
+.btn:hover{background:color-mix(in srgb,var(--wine-bg) 82%,#000)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--gold)}
+.btn.ghost:hover{background:var(--blush)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
+.brand img{width:46px;height:46px;border-radius:50%}
+.brand span{font:600 21px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.04em}
+.links{display:flex;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0;font-size:15px}
+.links a{text-decoration:none;padding:12px 0;display:inline-block}
+.links a:hover{color:var(--wine)}
+
+/* hero */
+.hero{position:relative;padding:max(2.4vw,16px) max(2.4vw,16px) 0}
+.photo{position:relative;border-radius:4px;overflow:hidden;height:min(78svh,720px);min-height:460px}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.photo::after{content:"";position:absolute;inset:14px;border:1px solid rgba(255,240,210,.75);border-radius:2px;pointer-events:none}
+.namecard{position:absolute;left:clamp(32px,6vw,90px);bottom:clamp(32px,5vw,70px);width:min(440px,calc(100% - 64px));background:var(--card);padding:34px 36px 30px;border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(40,20,10,.45)}
+.namecard::before{content:"";position:absolute;inset:7px;border:1px solid var(--line);pointer-events:none}
+.namecard h1{font-size:clamp(40px,5vw,58px)}
+.namecard .sub{font:400 13px/1.4 Jost,sans-serif;letter-spacing:.32em;color:var(--gold);margin:12px 0 0}
+.namecard p.t{color:var(--soft);margin:18px 0 22px}
+.namecard .row{display:flex;gap:12px;flex-wrap:wrap}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:center}
+.about figure{margin:0;position:relative}
+.about figure img{aspect-ratio:4/5;object-fit:cover;width:100%;border-radius:200px 200px 4px 4px}
+.about figure::after{content:"";position:absolute;inset:-12px;border:1px solid var(--line);border-radius:212px 212px 8px 8px;pointer-events:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:18px;margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.facts b{display:block;font:500 24px/1.1 "Cormorant Garamond",serif;color:var(--wine)}
+.facts span{font-size:15px;color:var(--soft)}
+
+/* services */
+.services{background:var(--sage)}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.svc article{background:var(--card);border:1px solid var(--line);padding:30px 28px 26px;border-radius:2px}
+.svc svg{width:46px;height:46px;color:var(--gold);margin-bottom:16px}
+.svc h3{margin-bottom:10px}
+.svc p{color:var(--soft);font-size:16px;margin:0}
+.svc ul{margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.svc li{padding:6px 0;border-top:1px dashed var(--line)}
+
+/* portfolio */
+.phead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.ctrl{display:flex;gap:10px}
+.ctrl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.ctrl button:hover{background:var(--blush)}
+.reel{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:34px;padding-bottom:14px;scrollbar-width:thin}
+.reel figure{flex:0 0 min(420px,82%);scroll-snap-align:start;margin:0;background:var(--card);border:1px solid var(--line);padding:12px 12px 20px}
+.reel img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.reel figcaption{padding:16px 6px 0}
+.reel figcaption b{display:block;font:600 23px/1.15 "Cormorant Garamond",serif;margin-bottom:6px}
+.reel figcaption span{font-size:15px;color:var(--soft)}
+.ig{margin-top:22px;font-size:15px;color:var(--soft)}
+.ig a{color:var(--wine)}
+
+/* quote band */
+.words{background:var(--wine-bg);color:#fbf1e6;text-align:center}
+.words blockquote{margin:0 auto;max-width:860px;font:italic 400 clamp(28px,3.6vw,42px)/1.25 "Cormorant Garamond",serif}
+.words cite{display:block;margin-top:20px;font:400 14px/1 Jost,sans-serif;letter-spacing:.2em;font-style:normal;color:#e8c98f}
+
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:44px;border-top:1px solid var(--line)}
+.steps div{padding:28px 24px 8px 0}
+.steps div+div{padding-left:24px;border-left:1px solid var(--line)}
+.steps em{display:block;font:italic 500 20px/1 "Cormorant Garamond",serif;color:var(--gold);margin-bottom:12px}
+.steps p{color:var(--soft);font-size:16px}
+
+/* inquiry */
+.inquire{background:var(--blush)}
+.iq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(32px,6vw,80px)}
+.iq aside dl{margin:28px 0 0}
+.iq aside dt{font-size:14px;color:var(--gold);letter-spacing:.06em}
+.iq aside dd{margin:2px 0 18px;font-size:18px}
+form{background:var(--card);border:1px solid var(--line);padding:clamp(22px,3vw,36px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.w{grid-column:1/-1}
+label{font-size:14px;font-weight:400;color:var(--soft)}
+input,select,textarea{font:16px/1.4 Jost,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px}
+.chips input{width:16px;height:16px;min-height:0;accent-color:var(--wine-bg)}
+.chips label:has(input:checked){border-color:var(--wine);background:var(--blush)}
+.err{color:var(--wine);font-size:14px;min-height:1em}
+.note{font-size:13px;color:var(--soft);margin:0}
+.done{grid-column:1/-1;text-align:center;padding:30px 10px}
+.done h3{margin-bottom:10px}
+
+footer{border-top:1px solid var(--line);text-align:center}
+footer img{width:110px;height:110px;margin:0 auto 14px;border-radius:50%}
+footer p{color:var(--soft);font-size:15px;margin:4px 0}
+footer .sm{font-size:13px;margin-top:18px}
+
+@media(max-width:900px){
+.svc{grid-template-columns:minmax(0,1fr)}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.steps div:nth-child(3){padding-left:0;border-left:0}
+.iq{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+.about{grid-template-columns:minmax(0,1fr)}
+.about figure{max-width:380px;margin:12px auto 0}
+.links{gap:16px;font-size:14px}
+}
+@media(max-width:600px){
+.brand span{display:none}
+.hero{padding:0}
+.photo{height:62svh;min-height:380px;border-radius:0}
+.namecard{position:relative;left:auto;bottom:auto;width:auto;margin:-60px 16px 0;padding:28px 24px 24px}
+.steps{grid-template-columns:minmax(0,1fr)}
+.steps div,.steps div+div{padding:22px 0 4px;border-left:0;border-bottom:1px solid var(--line)}
+form{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){
+.photo img{animation:drift 18s ease-out both}
+@keyframes drift{from{transform:scale(1.07)}to{transform:scale(1)}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sprig" viewBox="0 0 84 22"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M4 16 C24 12 50 10 80 6"/><path d="M22 13 c-3-6 2-10 7-9 c-1 5-3 8-7 9z" fill="currentColor" fill-opacity=".25"/><path d="M38 11 c3-6 9-6 11-3 c-3 3-7 4-11 3z" fill="currentColor" fill-opacity=".25"/><path d="M52 9 c-2-6 3-9 8-7 c-1 4-4 6-8 7z" fill="currentColor" fill-opacity=".25"/><path d="M30 13 c4 4 9 5 12 3 c-3-3-7-4-12-3z" fill="currentColor" fill-opacity=".25"/><path d="M62 8 c4 3 8 3 11 1 c-3-2-7-3-11-1z" fill="currentColor" fill-opacity=".25"/></g></symbol>
+</svg>
+
+<header>
+  <nav aria-label="Main">
+    <a class="brand" href="#top"><img src="img/logo.png" alt="VV Floral Studio logo"><span>VV Floral Studio</span></a>
+    <ul class="links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#work">Our work</a></li>
+      <li><a href="#inquire">Inquire</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="Welcome">
+    <div class="photo"><img src="img/centerpiece.jpg" alt="Centerpiece of burgundy roses, dahlias, blush roses, white anemones and cedar in a gold footed vase"></div>
+    <div class="namecard">
+      <h1>VV Floral Studio</h1>
+      <p class="sub">WEDDINGS &amp; EVENTS</p>
+      <p class="t">Romantic, hand-arranged florals for weddings and celebrations in Milwaukee and across southeastern Wisconsin.</p>
+      <div class="row"><a class="btn" href="#inquire">Check your date</a><a class="btn ghost" href="#work">See our work</a></div>
+    </div>
+  </section>
+
+  <section class="band" id="about">
+    <div class="wrap about">
+      <figure><img src="img/garden-roses.jpg" alt="Creamy garden roses with seeded eucalyptus in a small glass bottle vase"></figure>
+      <div>
+        <h2>A little romance in every detail</h2>
+        <svg class="sprig" aria-hidden="true"><use href="#sprig"/></svg>
+        <p class="lede">One of my favorite parts of creating wedding flowers is knowing that these little details become part of someone’s biggest day.</p>
+        <p>VV Floral Studio is a small, detail-minded floral studio based in Milwaukee. Every arrangement is designed around you: your palette, your venue, the season, and the feeling you want guests to remember. From a single bud vase to a full head table, each piece is made by hand with the same care.</p>
+        <p>Sometimes it’s the smallest details that leave the biggest impression, so nothing here is an afterthought.</p>
+        <div class="facts">
+          <div><b>Milwaukee, WI</b><span>Studio home and service area</span></div>
+          <div><b>Weddings</b><span>Bouquets to reception tables</span></div>
+          <div><b>Events</b><span>Showers, holidays, celebrations</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band services" id="services">
+    <div class="wrap">
+      <h2>Florals for every part of the day</h2>
+      <svg class="sprig" aria-hidden="true"><use href="#sprig"/></svg>
+      <p class="lede">Choose a single piece or let us design the whole celebration. Every order begins with a conversation about your vision.</p>
+      <div class="svc">
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="18" cy="16" r="7"/><circle cx="30" cy="14" r="6"/><circle cx="25" cy="24" r="6"/><path d="M22 30 L20 44 M25 30 v14 M28 30 l2 14 M17 36 h14"/></g></svg>
+          <h3>Personal flowers</h3>
+          <p>Flowers you wear and carry, made to photograph beautifully.</p>
+          <ul><li>Bridal and bridesmaid bouquets</li><li>Boutonnieres and corsages</li><li>Flower crowns and hair pieces</li></ul>
+        </article>
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 30 H44"/><path d="M8 30 c4-10 10-14 16-14 s12 4 16 14"/><circle cx="24" cy="18" r="5"/><circle cx="16" cy="22" r="4"/><circle cx="32" cy="22" r="4"/><path d="M8 30 v12 M40 30 v12"/></g></svg>
+          <h3>Reception design</h3>
+          <p>Tables that feel generous, warm and full of life.</p>
+          <ul><li>Centerpieces and bud vases</li><li>Head and sweetheart tables</li><li>Cake flowers and accents</li></ul>
+        </article>
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 6 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M12 42 c2-8 6-12 12-12 s10 4 12 12"/><path d="M8 36 c6 0 8 2 10 6 M40 36 c-6 0-8 2-10 6"/></g></svg>
+          <h3>Events &amp; seasonal</h3>
+          <p>Showers, holiday parties and celebrations, styled to the season.</p>
+          <ul><li>Holiday and winter arrangements</li><li>Shower and party florals</li><li>Custom gift arrangements</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="work">
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Recent work</h2>
+          <svg class="sprig" aria-hidden="true"><use href="#sprig"/></svg>
+        </div>
+        <div class="ctrl"><button type="button" id="prev" aria-label="Previous photo">‹</button><button type="button" id="next" aria-label="Next photo">›</button></div>
+      </div>
+      <div class="reel" id="reel" tabindex="0" aria-label="Portfolio photos">
+        <figure><img src="img/centerpiece.jpg" alt="Burgundy and blush centerpiece in a gold vase" loading="lazy"><figcaption><b>Winter wedding centerpiece</b><span>Burgundy roses and dahlias, blush roses, white anemones, hypericum berries and cedar, for a couple’s special day in Milwaukee.</span></figcaption></figure>
+        <figure><img src="img/head-table.jpg" alt="Long low head table arrangement of red and white roses with cascading cedar" loading="lazy"><figcaption><b>Head table garland</b><span>A long, low design of red dahlias and ivory spray roses over trailing cedar, made for the couple’s table.</span></figcaption></figure>
+        <figure><img src="img/garden-roses.jpg" alt="Ivory garden roses in a glass bottle" loading="lazy"><figcaption><b>Garden rose bud vase</b><span>Soft ivory roses with seeded eucalyptus. A small detail that leaves a big impression.</span></figcaption></figure>
+      </div>
+      <p class="ig">More arrangements and behind-the-scenes on Instagram: <a href="https://www.instagram.com/vvfloralstudio/" rel="noopener">@vvfloralstudio</a></p>
+    </div>
+  </section>
+
+  <section class="band words" aria-label="From the studio">
+    <blockquote>“Sometimes, it’s the smallest details that leave the biggest impression.”<cite>VV FLORAL STUDIO</cite></blockquote>
+  </section>
+
+  <section class="band" id="process">
+    <div class="wrap">
+      <h2>How we work together</h2>
+      <div class="steps">
+        <div><em>Say hello</em><h3>Inquiry</h3><p>Send your date, venue and a few words about your style. We’ll confirm availability.</p></div>
+        <div><em>Dream a little</em><h3>Consultation</h3><p>We talk colors, flowers, inspiration photos and budget, then shape a plan together.</p></div>
+        <div><em>See it come together</em><h3>Proposal</h3><p>You receive a detailed floral proposal. A deposit reserves your date on our calendar.</p></div>
+        <div><em>The big day</em><h3>Delivery &amp; setup</h3><p>Fresh florals arrive and are placed with care, so you can simply enjoy the day.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band inquire" id="inquire">
+    <div class="wrap iq">
+      <aside>
+        <h2>Let’s create something beautiful</h2>
+        <svg class="sprig" aria-hidden="true"><use href="#sprig"/></svg>
+        <p class="lede">Dates fill up quickly, especially in spring, summer and the holidays. Tell us a little about your celebration and we’ll be in touch.</p>
+        <dl>
+          <dt>Based in</dt><dd>Milwaukee, Wisconsin</dd>
+          <dt>Instagram</dt><dd><a href="https://www.instagram.com/vvfloralstudio/" rel="noopener">@vvfloralstudio</a></dd>
+          <dt>Specializing in</dt><dd>Weddings &amp; events</dd>
+        </dl>
+      </aside>
+      <form id="form" novalidate>
+        <div class="f"><label for="fname">Your name</label><input id="fname" name="name" autocomplete="name" required></div>
+        <div class="f"><label for="femail">Email</label><input id="femail" name="email" type="email" autocomplete="email" required></div>
+        <div class="f"><label for="ftype">Occasion</label><select id="ftype" name="type"><option>Wedding</option><option>Engagement or shower</option><option>Holiday event</option><option>Corporate event</option><option>Other celebration</option></select></div>
+        <div class="f"><label for="fdate">Event date</label><input id="fdate" name="date" type="date"></div>
+        <div class="f w"><label for="fvenue">Venue or city</label><input id="fvenue" name="venue" placeholder="e.g. Milwaukee"></div>
+        <div class="f w"><span id="needlbl" style="font-size:14px;color:var(--soft)">What are you dreaming of?</span>
+          <div class="chips" role="group" aria-labelledby="needlbl">
+            <label><input type="checkbox" name="need" value="Bouquets">Bouquets</label>
+            <label><input type="checkbox" name="need" value="Boutonnieres">Boutonnieres</label>
+            <label><input type="checkbox" name="need" value="Centerpieces">Centerpieces</label>
+            <label><input type="checkbox" name="need" value="Head table">Head table</label>
+            <label><input type="checkbox" name="need" value="Ceremony">Ceremony</label>
+          </div>
+        </div>
+        <div class="f w"><label for="fmsg">Colors, flowers and inspiration</label><textarea id="fmsg" name="message" placeholder="Burgundy and blush, garden roses, lots of greenery…"></textarea></div>
+        <div class="f w"><p class="err" id="err" role="alert"></p><button class="btn" type="submit">Send inquiry</button><p class="note">This form is a preview and doesn’t send yet. Connect it to an email or form service before going live.</p></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <img src="img/logo.png" alt="VV Floral Studio, Weddings and Events">
+  <p>Wedding &amp; event florals · Milwaukee, Wisconsin</p>
+  <p><a href="https://www.instagram.com/vvfloralstudio/" rel="noopener">Instagram @vvfloralstudio</a></p>
+  <p class="sm">© <span id="yr"></span> VV Floral Studio</p>
+</footer>
+
+<script>
+{
+  const reel = document.getElementById('reel');
+  const step = dir => {
+    const items = [...reel.children];
+    const left = reel.scrollLeft;
+    let i = items.findIndex(el => el.offsetLeft - reel.offsetLeft >= left - 4);
+    if (i < 0) i = 0;
+    const t = Math.max(0, Math.min(items.length - 1, i + dir));
+    reel.scrollTo({ left: items[t].offsetLeft - reel.offsetLeft, behavior: 'smooth' });
+  };
+  document.getElementById('prev').addEventListener('click', () => step(-1));
+  document.getElementById('next').addEventListener('click', () => step(1));
+  reel.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  });
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const form = document.getElementById('form');
+  const err = document.getElementById('err');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = form.elements.namedItem('name').value.trim();
+    const email = document.getElementById('femail').value.trim();
+    if (!name) { err.textContent = 'Please add your name.'; document.getElementById('fname').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please add a valid email address.'; document.getElementById('femail').focus(); return; }
+    err.textContent = '';
+    const first = name.split(' ')[0];
+    form.innerHTML = '<div class="done"><h3></h3><p>Your inquiry is ready. Once this form is connected to an email service, it will go straight to the studio.</p></div>';
+    form.querySelector('h3').textContent = 'Thank you, ' + first + '!';
+  });
+}
+</script>
+</body>
+</html>
