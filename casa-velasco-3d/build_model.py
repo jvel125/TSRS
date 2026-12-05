@@ -93,9 +93,9 @@ def scored_band(x0, x1, z0, z1, proud=0.6, pitch=1.0):
     for x in np.arange(x0 + 0.4, x1 - 0.2, pitch):
         cut.append(box(x, x + 0.25, F - proud - 1, F - proud + 0.3, z0, z1))
 
-scored_band(-0.2, MAIN_W + 0.2, 80.2, 82.6)                   # parapet soldier band
+scored_band(-0.2, MAIN_W + 0.2, 76.6, 79.0)                   # parapet soldier band (below the cartouche)
 for x in (16.0, 31.0):                                        # stone squares in the band
-    trim.append(box(x, x + 1.8, F - 1.0, F + 0.5, 80.5, 82.3))
+    trim.append(box(x, x + 1.8, F - 1.0, F + 0.5, 76.9, 78.7))
 shield = CrossSection.circle(1.0, 48).scale([1.7, 3.6]).translate([26.0, 83.6])
 trim.append(prism_xz(shield, F - 1.1, F + 0.5))               # centre cartouche
 trim.append(prism_xz(CrossSection.circle(1.0, 48).scale([1.0, 2.6]).translate([26.0, 83.6]),
@@ -145,17 +145,8 @@ trim += [box(57.4, 59.0, B - 0.8, B + 0.5, 57.0, 58.8),                 # stone 
 trim.append(prism_xz([(63.6, 67.6), (64.9, 70.0), (63.6, 72.4), (62.3, 70.0)], B - 0.8, B + 0.5))
 
 # "2044" house number: raised digits on the backing plaque, under the building
-def digit(ch, x, z, h=3.8, w=2.3, s=0.6, y=B + 0.4, t=1.2):
-    seg = {'T': (x, x + w, z + h - s, z + h), 'M': (x, x + w, z + (h - s) / 2, z + (h + s) / 2),
-           'B': (x, x + w, z, z + s), 'UL': (x, x + s, z + h / 2, z + h), 'UR': (x + w - s, x + w, z + h / 2, z + h),
-           'LL': (x, x + s, z, z + h / 2), 'LR': (x + w - s, x + w, z, z + h / 2)}
-    use = {'2': 'T UR M LL B', '0': 'T UL UR LL LR B', '4': 'UL UR M LR'}[ch].split()
-    return [box(a, b, y - t, y + 0.1, c, d) for a, b, c, d in (seg[k] for k in use)]
-NUM_H, NUM_W, NUM_S, NUM_GAP = 8.0, 4.8, 1.1, 1.8
-NUM_Z = -13.0                      # baseline of the digits (sidewalk bottom is z=-3)
-num_x0 = 38.0 - (4 * NUM_W + 3 * NUM_GAP) / 2   # centred under the building
-for i, ch in enumerate("2044"):
-    detail += digit(ch, num_x0 + i * (NUM_W + NUM_GAP), NUM_Z, h=NUM_H, w=NUM_W, s=NUM_S, y=MAIN_D, t=1.2)
+NUM_H = 8.0                        # height of the house-number digits
+NUM_Z = -13.0                      # bottom of the digits (sidewalk bottom is z=-3)
 
 # door: recessed slab with oval light and lower panel, frame, stone quoins both sides
 cut.append(box(58.8, 67.0, B - 2, B + 1.6, 8.0, 27.2))
@@ -193,7 +184,7 @@ for x in (10, 30, 50):
 trim.append(base)
 
 # =============================== BACKING PLAQUE =================================
-# "Casa Velasco" in script under the number (Dancing Script Bold, SIL OFL - see fonts/OFL.txt)
+# "Casa Velasco" in script under the number (Dancing Script Bold, SIL OFL - see fonts/OFL-DancingScript.txt)
 class _FlatPen(BasePen):
     def __init__(self, glyphset, steps=10):
         super().__init__(glyphset); self.contours, self.cur, self.steps = [], [], steps
@@ -216,8 +207,9 @@ class _FlatPen(BasePen):
         self.cur = []
     _endPath = _closePath
 
-def script_text(text, width):
-    font = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "DancingScript-Bold.ttf"))
+def script_text(text, width=None, height=None, font_file="DancingScript-Bold.ttf"):
+    """Text outline as a CrossSection at the origin, scaled to the given width or height."""
+    font = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", font_file))
     gs, cmap, hmtx = font.getGlyphSet(), font.getBestCmap(), font["hmtx"]
     parts, x = [], 0
     for ch in text:
@@ -231,11 +223,16 @@ def script_text(text, width):
     for c in parts[1:]:
         cs = cs + c
     x0, y0, x1, y1 = cs.bounds()
-    k = width / (x1 - x0)
+    k = width / (x1 - x0) if width else height / (y1 - y0)
     return cs.translate([-x0, -y0]).scale([k, k]), (y1 - y0) * k
 
 SCRIPT_W = 54.0                                   # width of "Casa Velasco"
 script, script_h = script_text("Casa Velasco", SCRIPT_W)
+# house number in Libre Baskerville Bold (SIL OFL - see fonts/OFL-LibreBaskerville.txt)
+number, _ = script_text("2044", height=NUM_H, font_file="LibreBaskerville-Bold.ttf")
+nx0, _, nx1, _ = number.bounds()
+detail.append(prism_xz(number.translate([38.0 - (nx1 - nx0) / 2, NUM_Z]), MAIN_D - 1.2, MAIN_D + 0.1))
+
 SCRIPT_TOP = NUM_Z - 2.6
 script_z0 = SCRIPT_TOP - script_h
 detail.append(prism_xz(script.translate([38.0 - SCRIPT_W / 2, script_z0]), MAIN_D - 1.0, MAIN_D + 0.1))

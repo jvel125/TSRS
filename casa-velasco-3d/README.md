@@ -15,4 +15,4 @@ A shallow, flat-backed relief of the facade, made to be framed like a picture
 **Printing:** lay it face-up with the flat back on the bed. No supports are needed.
 A 0.2 mm layer height and a 0.4 mm nozzle keep the brick lines and the "2044" crisp.
 
-The script lettering uses Dancing Script Bold (`fonts/`), licensed under the SIL Open Font License (`fonts/OFL.txt`).
+The script lettering uses Dancing Script Bold (`fonts/`), and the house number uses Libre Baskerville Bold, both under the SIL Open Font License (see `fonts/`).
