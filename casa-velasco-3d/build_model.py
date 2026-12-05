@@ -6,7 +6,10 @@ Flat back: print face-up with no supports, then frame it like a picture.
 Units: mm. x = across the facade, y = depth (the main facade's face is at y=0 and the
 flat back is at y=MAIN_D), z = up.
 Usage:  pip install manifold3d trimesh numpy
-        python build_model.py [scale]      (default 1.5 -> about 120 x 148 mm)
+        python build_model.py [scale] [plaque_width_mm plaque_height_mm]
+        default: scale 1.5, plaque sized with an even margin (about 150 x 175 mm).
+        Give plaque_width/height to match your frame opening plus its lip, e.g.
+        python build_model.py 1.5 152.4 177.8     (6 x 7 in)
 """
 import sys
 import numpy as np
@@ -15,6 +18,9 @@ from manifold3d import Manifold, CrossSection, JoinType
 import trimesh
 
 SCALE = float(sys.argv[1]) if len(sys.argv) > 1 else 1.5
+PLAQUE_MM = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) > 3 else None
+PLAQUE_T = 3.0 / SCALE      # plaque thickness: 3 mm in the printed size
+PLAQUE_MARGIN = 9.0 / SCALE # default margin around the building: 9 mm printed
 
 MAIN_W = 52.0      # projecting front block (the 4-window block)
 MAIN_D = 6.5       # back plane of the relief
@@ -180,6 +186,23 @@ base = box(-3, 79, -4.5, MAIN_D, -3.0, 0.0)
 for x in (10, 30, 50):
     base -= box(x, x + 0.6, -5.5, -1.5, -0.5, 0.1)
 trim.append(base)
+
+# =============================== BACKING PLAQUE =================================
+# Building footprint on the facade plane: x -3..79, z -3..95.6 (sidewalk to parapet).
+bx0, bx1, bz0, bz1 = -3.0, 79.0, -3.0, 95.6
+if PLAQUE_MM:
+    pw, ph = PLAQUE_MM[0] / SCALE, PLAQUE_MM[1] / SCALE
+    if pw < bx1 - bx0 or ph < bz1 - bz0:
+        sys.exit(f"Plaque too small: building needs at least {(bx1-bx0)*SCALE:.0f} x {(bz1-bz0)*SCALE:.0f} mm")
+    cx = (bx0 + bx1) / 2
+    px0, px1 = cx - pw / 2, cx + pw / 2
+    pz0 = bz0 - (ph - (bz1 - bz0)) * 0.45   # a little more room above than below
+    pz1 = pz0 + ph
+else:
+    m = PLAQUE_MARGIN
+    px0, px1, pz0, pz1 = bx0 - m, bx1 + m, bz0 - m, bz1 + m
+plaque = box(px0, px1, MAIN_D - 0.01, MAIN_D + PLAQUE_T, pz0, pz1)
+trim.append(plaque)
 
 model = ((union(walls) + union(trim)) - union(cut)) + union(detail)
 if SCALE != 1.0:

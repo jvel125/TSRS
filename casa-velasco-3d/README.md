@@ -3,8 +3,11 @@
 A shallow, flat-backed relief of the facade, made to be framed like a picture
 (for example, in a frame built from the building's old flooring).
 
-- `casa_velasco_2044_relief.stl`: ready to print. 123 × 147 mm, 16.5 mm deep (entry bay recessed 2.5 mm × scale behind the main facade).
-- `build_model.py [scale]`: regenerates the STL. `python build_model.py 2.0` gives about 164 × 196 mm.
+- `casa_velasco_2044_relief.stl`: ready to print. The building sits on a 3 mm backing plaque,
+  141 × 166 mm overall and 19.5 mm deep, with a 9 mm margin all round for the frame lip.
+- `build_model.py [scale] [plaque_w plaque_h]`: regenerates the STL.
+  To fit a frame, pass the plaque size in mm (the opening plus the lip on each side),
+  e.g. `python build_model.py 1.5 152.4 177.8` for 6 × 7 in.
   Needs `pip install manifold3d trimesh numpy`.
 - `render_preview.py`: makes the preview PNGs.
 
