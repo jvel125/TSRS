@@ -11,6 +11,8 @@ os.makedirs(out, exist_ok=True)
 WIDTH_MM = 120.0   # overall plaque width
 BASE_H = 3.0       # green plate thickness
 RELIEF_H = 1.0     # raised white/gold detail height
+HOLE_D = 3.6       # screw clearance hole (fits #6 or M3 screws)
+CSINK_D = 7.0      # countersink top diameter (90 deg, flat-head screw); 0 = plain hole
 
 im = np.array(Image.open(src).convert('RGB')).astype(float)
 r, g, b = im[..., 0], im[..., 1], im[..., 2]
@@ -70,7 +72,27 @@ plate_g = mask_to_geom(plate)
 white_g = mask_to_geom(white).intersection(plate_g)
 gold_g = mask_to_geom(gold).intersection(plate_g).difference(white_g)
 
+# the two small gold dots become screw holes; the gold line stays
+gold_parts = list(gold_g.geoms) if isinstance(gold_g, MultiPolygon) else [gold_g]
+dots = [p for p in gold_parts if p.area < 10]
+gold_g = unary_union([p for p in gold_parts if p.area >= 10])
+hole_xy = [(p.centroid.x, p.centroid.y) for p in dots]
+print('screw holes at', [(round(x, 2), round(y, 2)) for x, y in hole_xy])
+
 base = extrude(plate_g, BASE_H, 0)
+cutters = []
+for x, y in hole_xy:
+    c = trimesh.creation.cylinder(radius=HOLE_D / 2, height=BASE_H + 2, sections=64)
+    c.apply_translation([x, y, BASE_H / 2])
+    cutters.append(c)
+    if CSINK_D > HOLE_D:
+        r = CSINK_D / 2 + 0.5  # extends 0.5 mm above the top face so the cut is clean
+        cone = trimesh.creation.cone(radius=r, height=r, sections=64)
+        cone.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [1, 0, 0]))
+        cone.apply_translation([x, y, BASE_H + 0.5])
+        cutters.append(cone)
+if cutters:
+    base = trimesh.boolean.difference([base] + cutters, engine='manifold')
 whit = extrude(white_g, RELIEF_H, BASE_H)
 gld = extrude(gold_g, RELIEF_H, BASE_H)
 
