@@ -144,9 +144,9 @@ trim += [box(57.4, 59.0, B - 0.8, B + 0.5, 57.0, 58.8),                 # stone 
          box(67.0, 68.6, B - 0.8, B + 0.5, 57.0, 58.8)]
 trim.append(prism_xz([(63.6, 67.6), (64.9, 70.0), (63.6, 72.4), (62.3, 70.0)], B - 0.8, B + 0.5))
 
-# "2044" house number: raised digits on the backing plaque, under the building
+# "2044" house number: raised digits on the backing plaque, above the building
 NUM_H = 8.0                        # height of the house-number digits
-NUM_Z = -13.0                      # bottom of the digits (sidewalk bottom is z=-3)
+NUM_Z = 98.8                       # bottom of the digits (parapet top is z=95.6)
 
 # door: recessed slab with oval light and lower panel, frame, stone quoins both sides
 cut.append(box(58.8, 67.0, B - 2, B + 1.6, 8.0, 27.2))
@@ -233,19 +233,19 @@ number, _ = script_text("2044", height=NUM_H, font_file="LibreBaskerville-Bold.t
 nx0, _, nx1, _ = number.bounds()
 detail.append(prism_xz(number.translate([38.0 - (nx1 - nx0) / 2, NUM_Z]), MAIN_D - 1.2, MAIN_D + 0.1))
 
-SCRIPT_TOP = NUM_Z - 2.6
+SCRIPT_TOP = -3.0 - 2.6            # just under the sidewalk strip
 script_z0 = SCRIPT_TOP - script_h
 detail.append(prism_xz(script.translate([38.0 - SCRIPT_W / 2, script_z0]), MAIN_D - 1.0, MAIN_D + 0.1))
 
-# Footprint on the facade plane: x -3..79, z from below the script to the parapet.
-bx0, bx1, bz0, bz1 = -3.0, 79.0, script_z0 - 2.0, 95.6
+# Footprint on the facade plane: x -3..79, z from below the script to above the number.
+bx0, bx1, bz0, bz1 = -3.0, 79.0, script_z0 - 2.0, NUM_Z + NUM_H + 2.0
 if PLAQUE_MM:
     pw, ph = PLAQUE_MM[0] / SCALE, PLAQUE_MM[1] / SCALE
     if pw < bx1 - bx0 or ph < bz1 - bz0:
         sys.exit(f"Plaque too small: building needs at least {(bx1-bx0)*SCALE:.0f} x {(bz1-bz0)*SCALE:.0f} mm")
     cx = (bx0 + bx1) / 2
     px0, px1 = cx - pw / 2, cx + pw / 2
-    pz0 = bz0 - (ph - (bz1 - bz0)) * 0.45   # a little more room above than below
+    pz0 = bz0 - (ph - (bz1 - bz0)) * 0.5    # even margins top and bottom
     pz1 = pz0 + ph
 else:
     m = PLAQUE_MARGIN
