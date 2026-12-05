@@ -1,75 +1,68 @@
+"""Bull vs bear desk sculpture: bull rearing over a bear on its back, rocky ground, tall plinth.
+Low-poly style, built from convex hulls; union with manifold3d. Units: mm. Run: python3 generate.py"""
 import numpy as np, trimesh
 from trimesh.transformations import rotation_matrix
 OUT="/home/user/TSRS/desk-bull-bear/"
-BASE_H=8.0
-def ell(c,r,sub=1,rot=None):
+rng=np.random.default_rng(7)
+def ell(c,r,sub=1,rot=()):
     m=trimesh.creation.icosphere(subdivisions=sub); m.apply_scale(r)
-    if rot is not None:
-        for ax,a in rot: m.apply_transform(rotation_matrix(np.radians(a),ax))
+    for ax,a in rot: m.apply_transform(rotation_matrix(np.radians(a),ax))
     m.apply_translation(c); return m
 def hull(*ms): return trimesh.util.concatenate(ms).convex_hull
-def limb(pts,rads,sub=1):
-    parts=[]
-    for (a,ra),(b,rb) in zip(zip(pts,rads),zip(pts[1:],rads[1:])):
-        parts.append(hull(ell(a,[ra]*3,sub),ell(b,[rb]*3,sub)))
-    return parts
-def mir(p): return [(x,-y,z) for x,y,z in p]
-def plinth(L,W):
-    # chamfered low-poly plinth
-    lo=trimesh.creation.box([L,W,1]); lo.apply_translation([0,0,0.5])
-    hi=trimesh.creation.box([L-6,W-6,1]); hi.apply_translation([0,0,BASE_H-0.5])
-    mid=trimesh.creation.box([L,W,1]); mid.apply_translation([0,0,BASE_H-3.5])
-    return hull(lo,mid,hi)
-def finish(parts,L,W,name,xoff=0):
-    a=trimesh.boolean.union(parts,engine="manifold")
-    a.apply_translation([xoff,0,BASE_H-2.5])   # sink feet 2.5mm into base
-    m=trimesh.boolean.union([a,plinth(L,W)],engine="manifold")
-    m.export(OUT+name); print(name,m.is_watertight,m.extents.round(1),len(m.faces)); return m
+def limb(pts,rads):
+    return [hull(ell(a,[ra]*3),ell(b,[rb]*3)) for a,ra,b,rb in zip(pts,rads,pts[1:],rads[1:])]
+def rock(c,r):
+    pts=rng.normal(size=(14,3)); pts/=np.linalg.norm(pts,axis=1)[:,None]
+    pts*=np.array(r)*rng.uniform(0.75,1.1,(14,1)); return trimesh.convex.convex_hull(pts+np.array(c))
 
-# ---------------- BULL: head down, charging, tail whipped up
-B=[]
-B.append(hull(ell((20,0,48),(34,27,34)),ell((30,0,68),(24,20,16)),ell((-40,0,52),(22,18,19)),ell((-10,0,40),(20,17,14))))
-B.append(hull(ell((44,0,54),(20,17,18)),ell((62,0,34),(13,11,13))))           # thick neck, head dropped
-B.append(hull(ell((63,0,32),(13,11,13)),ell((73,0,15),(9,9,9))))              # head+muzzle
+P=[]
+# ---------------- BULL (faces +x), reared up, head down at the bear
+P.append(hull(ell((12,0,84),(30,26,30)),ell((24,0,102),(22,18,14)),         # chest + hump
+              ell((-40,0,64),(22,19,20)),ell((-12,0,68),(22,19,16))))      # hips + belly
+P.append(ell((16,0,74),(24,22,26)))                                         # deep chest
+for s in (1,-1): P.append(ell((20,14*s,86),(16,9,16),rot=[((0,1,0),-30)])) # shoulder muscle
+P.append(hull(ell((36,0,94),(18,16,18)),ell((52,0,76),(13,11,13))))         # neck
+P.append(hull(ell((53,0,74),(13,11,13)),ell((63,0,57),(9,9,9))))            # head + muzzle
 for s in (1,-1):
-    B+=limb([(63,9*s,40),(68,24*s,44),(80,30*s,52),(92,26*s,60)],[5.5,4.2,3,1.4])  # horns
-    B.append(ell((56,15*s,40),(5,3,3),rot=[((0,0,1),30*s)]))                       # ears
-    B+=limb([(36,12*s,36),(46,13*s,18),(58,13*s,3)],[9,5.5,4.5])                   # front legs braced forward
-    B+=limb([(-38,11*s,40),(-30,12*s,24),(-50,12*s,14),(-58,12*s,3)],[11,7,5,4.5]) # hind legs driving
-    B.append(ell((-36,13*s,36),(16,6,16)))                                          # thigh mass
-B+=limb([(-58,0,56),(-70,0,64),(-74,0,80),(-66,0,92),(-58,0,94)],[3.5,3,2.6,2.2,3])  # tail
-bull=trimesh.boolean.union(B,engine="manifold")
-
-# ---------------- BEAR: low head, heavy shoulder hump, mid-stride
-R=[]
-R.append(hull(ell((14,0,52),(32,28,32)),ell((-30,0,48),(31,28,28)),ell((22,0,64),(18,16,14))))
-R.append(hull(ell((42,0,48),(20,18,18)),ell((58,0,40),(17,15,15))))          # neck->head
-R.append(hull(ell((58,0,40),(17,15,15)),ell((73,0,34),(9,8,7)),ell((78,0,35),(4,4,4))))  # short snout
+    P+=limb([(52,9*s,82),(58,22*s,86),(70,27*s,92),(80,22*s,100)],[5,4,3,1.3])   # horns
+    P.append(ell((46,15*s,80),(5,3,3),rot=[((0,0,1),25*s)]))                     # ears
+    P.append(ell((-38,13*s,58),(18,8,20)))                                        # thighs
+P+=limb([(26,12,72),(46,14,62),(40,15,46),(44,15,40)],[8,5.5,4.5,4.5])          # front leg, pawing (folded)
+P+=limb([(24,-12,70),(44,-13,54),(64,-12,40)],[8,5.5,4.5])                      # front leg, pinning the bear
+P+=limb([(-42,12,58),(-34,13,40),(-54,13,32),(-52,13,22)],[12,8.5,6,5.5])         # hind leg on the rock
+P+=limb([(-42,-12,58),(-34,-13,38),(-56,-13,22),(-56,-13,6)],[12,8.5,6,5.5])      # hind leg on the ground
+P+=limb([(-58,0,70),(-70,3,66),(-78,6,56),(-78,8,46)],[3.5,3,2.6,2.4]); P.append(ell((-78,8,43),(4,4,6)))  # tail
+# ---------------- BEAR on its back, clawing up at the bull
+P.append(hull(ell((82,4,22),(34,29,19)),ell((102,2,30),(22,25,18))))        # body lying down
+P.append(hull(ell((116,0,36),(17,16,15)),ell((108,-2,52),(8,8,7)),ell((105,-3,57),(4,4,4))))  # head, snout up
 for s in (1,-1):
-    R.append(ell((54,11*s,54),(5,3,5)))                                        # ears
-    R.append(ell((-34,14*s,40),(18,10,18)))                                    # hind thigh
-    R+=limb([(-36,15*s,30),(-40,16*s,6)],[11,8])
-    R.append(ell((-38,16*s,4),(12,8,4.5)))
-R+=limb([(32,15,36),(48,17,16),(54,17,6)],[11,9,8]); R.append(ell((57,17,4),(12,8,4.5)))   # front leg stepping
-R+=limb([(30,-15,36),(26,-16,16),(24,-16,6)],[11,9,8]); R.append(ell((27,-16,4),(12,8,4.5)))
-R.append(ell((-58,0,52),(6,5,6)))                                              # stubby tail
-bear=trimesh.boolean.union(R,engine="manifold")
-# face-off: bear turned around, muzzles ~4mm apart, bull's horns flanking the bear's head
-bear.apply_transform(rotation_matrix(np.pi,(0,0,1)))
-GAP=4.0
-bull.apply_translation([-(bull.bounds[1][0]-10)/1,0,0])   # placeholder, fixed below
-
-# recompute placement precisely: bull muzzle front vs bear nose front (both near y=0)
-def front_x_near_center(m,sign):
-    v=m.vertices[np.abs(m.vertices[:,1])<10]
-    return v[:,0].max() if sign>0 else v[:,0].min()
-bull.apply_translation([-front_x_near_center(bull,1)-GAP/2,0,0])
-bear.apply_translation([-front_x_near_center(bear,-1)+GAP/2,0,0])
-duo=trimesh.boolean.union([bull,bear],engine="manifold")
-cx=duo.bounds[:,0].mean(); duo.apply_translation([-cx,0,BASE_H-2.5])
-L=duo.extents[0]+16; W=duo.extents[1]+14
-full=trimesh.boolean.union([duo,plinth(L,W)],engine="manifold")
+    P.append(ell((122,11*s,47),(5,3.5,6)))                                         # ears
+    P+=limb([(102,13*s,32),(92,16*s,48),(80,15*s,56)],[9,7,6])                   # forelegs reaching up
+    P.append(ell((78,15*s,58),(7,6,5)))                                          # front paws
+    P+=limb([(60,12*s,26),(54,16*s,40),(48,16*s,46)],[10,8,7])                   # hind legs kicking
+    P.append(ell((46,16*s,48),(6,7,8)))                                          # hind paws
+# ---------------- rocky ground
+P.append(rock((-52,14,10),(19,16,24))); P.append(rock((-40,22,4),(12,10,12)))                                          # rock under raised hoof
+P.append(rock((-30,22,3),(14,10,8))); P.append(rock((-70,-14,3),(12,10,7)))
+P.append(rock((40,-22,3),(12,9,6)));  P.append(rock((10,24,3),(16,10,6)))
+P.append(rock((125,-18,3),(12,10,7))); P.append(rock((70,28,2),(14,8,5)))
+for _ in range(26):                                                             # scattered rocky ground
+    x,y=rng.uniform(-85,135),rng.uniform(-32,32)
+    P.append(rock((x,y,0),(rng.uniform(8,18),rng.uniform(7,14),rng.uniform(3,7))))
+P.append(ell((25,0,0),(110,40,2.5),sub=2))                                     # ground slab tying it together
+fig=trimesh.boolean.union(P,engine="manifold")
+clip=trimesh.creation.box([1000,1000,500]); clip.apply_translation([0,0,250])
+fig=trimesh.boolean.intersection([fig,clip],engine="manifold")       # flat bottom
+# ---------------- tall rounded plinth
+H=20; ext=fig.extents; cx,cy=fig.bounds.mean(0)[:2]
+L,W=ext[0]+10,max(ext[1],70)+12; R=14
+corners=[(cx+sx*(L/2-R),cy+sy*(W/2-R)) for sx in(1,-1) for sy in(1,-1)]
+cyl=lambda x,y,r,z0,z1:trimesh.creation.cylinder(radius=r,segments=24,segment=[[x,y,z0],[x,y,z1]])
+plinth=hull(*[cyl(x,y,R,0,H-3) for x,y in corners],*[cyl(x,y,R-3,H-3,H) for x,y in corners])
+fig.apply_translation([0,0,H-0.5])
+full=trimesh.boolean.union([fig,plinth],engine="manifold")
 full.apply_translation(-np.r_[full.bounds.mean(0)[:2],full.bounds[0][2]])
-full.export(OUT+"bull-vs-bear_full-size.stl"); print("full",full.is_watertight,full.extents.round(1))
-k=240/full.extents[0]; fit=full.copy(); fit.apply_scale(k)
-fit.export(OUT+"bull-vs-bear_240mm.stl"); print("fit",fit.is_watertight,fit.extents.round(1),round(k,3),round(fit.volume/1000,1),"cm3")
+print("full",full.is_watertight,full.extents.round(1))
+full.export(OUT+"bull-vs-bear_full-size.stl")
+fit=full.copy(); fit.apply_scale(200/full.extents[0])
+fit.export(OUT+"bull-vs-bear_200mm.stl"); print("200mm",fit.extents.round(1),round(fit.volume/1000),"cm3")
