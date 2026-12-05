@@ -4,8 +4,8 @@ A shallow, flat-backed relief of the facade, made to be framed like a picture
 (for example, in a frame built from the building's old flooring).
 
 - `casa_velasco_2044_relief.stl`: ready to print. The building sits on a 3 mm backing plaque,
-  141 × 206 mm overall and 19.5 mm deep, with "2044" raised on the plaque above the
-  building and "Casa Velasco" (in script) below it and a 9 mm margin all round for the frame lip.
+  141 × 215 mm overall and 19.5 mm deep, with "2044" raised on the plaque above the
+  building and "Casa Velasco" (in script) and "Est. 1983" below it and a 9 mm margin all round for the frame lip.
 - `build_model.py [scale] [plaque_w plaque_h]`: regenerates the STL.
   To fit a frame, pass the plaque size in mm (the opening plus the lip on each side),
   e.g. `python build_model.py 1.5 152.4 177.8` for 6 × 7 in.
@@ -21,7 +21,7 @@ A shallow, flat-backed relief of the facade, made to be framed like a picture
 | Filament | Used for |
 |---|---|
 | Brick red | brick walls, soldier-brick bands, garden arch, awning |
-| Cream | limestone trim and coping, sills, quoins, steps, sidewalk, door, "2044", "Casa Velasco" |
+| Cream | limestone trim and coping, sills, quoins, steps, sidewalk, door, "2044", "Casa Velasco", "Est. 1983" |
 | White | window frames and mullions, door frame, awning stripes and scallops |
 | Charcoal (black or dark grey) | backing plaque, window glass, door glass |
 

@@ -245,8 +245,15 @@ SCRIPT_TOP = -3.0 - 2.6            # just under the sidewalk strip
 script_z0 = SCRIPT_TOP - script_h
 detail.append(tag("lettering", prism_xz(script.translate([38.0 - SCRIPT_W / 2, script_z0]), MAIN_D - 1.0, MAIN_D + 0.1)))
 
-# Footprint on the facade plane: x -3..79, z from below the script to above the number.
-bx0, bx1, bz0, bz1 = -3.0, 79.0, script_z0 - 2.0, NUM_Z + NUM_H + 2.0
+# "Est. 1983" in small serif under the script
+EST_H = 3.6                        # height of the line (capital E / figures)
+est, _ = script_text("Est. 1983", height=EST_H, font_file="LibreBaskerville-Bold.ttf")
+ex0, _, ex1, _ = est.bounds()
+est_z0 = script_z0 - 2.4 - EST_H
+detail.append(tag("lettering", prism_xz(est.translate([38.0 - (ex1 - ex0) / 2, est_z0]), MAIN_D - 1.0, MAIN_D + 0.1)))
+
+# Footprint on the facade plane: x -3..79, z from below "Est. 1983" to above the number.
+bx0, bx1, bz0, bz1 = -3.0, 79.0, est_z0 - 2.0, NUM_Z + NUM_H + 2.0
 if PLAQUE_MM:
     pw, ph = PLAQUE_MM[0] / SCALE, PLAQUE_MM[1] / SCALE
     if pw < bx1 - bx0 or ph < bz1 - bz0:
