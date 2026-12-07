@@ -138,7 +138,8 @@ bx = (365, 720, 665, 1000)
 from bear import trace_bear
 b_core_px, b_orange_px = trace_bear(im, bx)
 P = lambda m: clean(to_mm(mask_to_poly(m)), 0.06)
-c_orange_p = P(c_orange)
+C_SHIFT_Y = 4.0   # mm, moves the C logo up
+c_orange_p = affinity.translate(P(c_orange), 0, C_SHIFT_Y)
 c_inner_p = clean(c_orange_p.buffer(0.9, join_style=1))
 c_foot_p = clean(c_orange_p.buffer(1.9, join_style=1))
 def sm(g, r): return g.buffer(r, join_style=1).buffer(-2*r, join_style=1).buffer(r, join_style=1)
