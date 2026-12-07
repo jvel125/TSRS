@@ -55,14 +55,18 @@ inner = box(-SIZE/2 + RIM + 2, -SIZE/2 + RIM + 2, SIZE/2 - RIM - 2, SIZE/2 - RIM
 rim = plate.difference(inner)
 
 # Background = Leopardo mark, traced from the reference logo (490 x 490 px icon).
-# The two middle panels are white; the outer triangles and the Z-shaped gaps stay black.
+# All four panels are black (the base shows through); the lines between them are a white inlay.
 ICON = 489.0
 panel_upper = [(174, 0), (485, 0), (369, 335), (217, 335), (288, 130), (129, 129)]
 panel_lower = [(123, 148), (261, 148), (190, 354), (362, 355), (316, 489), (4, 489)]
 HALF = SIZE / 2 - RIM
 def icon_mm(pts):
     return Polygon([(-HALF + x / ICON * 2 * HALF, HALF - y / ICON * 2 * HALF) for x, y in pts])
-band = unary_union([icon_mm(panel_upper), icon_mm(panel_lower)]).intersection(inner)
+panel_left = [(0, -20), (153 + 0.346 * 20, -20), (0, 442)]          # extended past the edge, clipped below
+panel_right = [(489 + 20, 48 - 20 * 2.9), (509, 509), (337 - 7, 509)]
+panels = unary_union([icon_mm(p) for p in (panel_upper, panel_lower, panel_left, panel_right)])
+# black panels, white lines (like the logo): the white inlay is everything between the panels
+band = clean(inner.difference(panels))
 
 # ---------------- text ----------------
 font = FontProperties(fname='/usr/share/fonts/opentype/inter/Inter-Black.otf')
@@ -148,7 +152,7 @@ b_navy_p = b_navy_p.intersection(b_foot_p); b_orange_p = b_orange_p.intersection
 Z_BASE, Z_BAND, Z_RIM = 3.0, 3.6, 4.6
 Z1, Z2, Z3 = 4.2, 4.8, 5.6      # raised element steps
 raised_foot = unary_union([text_orange, c_foot_p, b_foot_p])
-band = band.difference(raised_foot)
+band = clean(band.difference(raised_foot.buffer(0.05)))
 
 import manifold3d as mf
 def ext(g, z0, z1):
