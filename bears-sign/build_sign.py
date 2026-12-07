@@ -172,9 +172,9 @@ def ext(g, z0, z1):
 bodies = {
     'black':  [ext(plate, 0, Z_BASE), ext(rim, Z_BASE, Z_RIM)],
     'white':  [ext(band, Z_BASE, Z_BAND), ext(b_foot_p, Z_BASE, Z1),
-               ext(c_inner_p, Z1, Z2), ext(text_white, Z2, Z3)],
+               ext(c_foot_p, Z_BASE, Z1), ext(text_white, Z2, Z3)],
     'orange': [ext(text_orange, Z_BASE, Z1), ext(c_orange_p, Z2, Z3), ext(b_orange_p, Z2, Z3)],
-    'navy':   [ext(text_navy, Z1, Z2), ext(c_foot_p, Z_BASE, Z1), ext(b_navy_p, Z1, Z2)],
+    'navy':   [ext(text_navy, Z1, Z2), ext(c_inner_p, Z1, Z2), ext(b_navy_p, Z1, Z2)],
 }
 colors = {'black': [20, 20, 20, 255], 'white': [240, 240, 235, 255],
           'orange': [235, 90, 20, 255], 'navy': [15, 28, 60, 255]}
@@ -207,8 +207,8 @@ def draw(g, col):
         def pts(c): return (np.array(c.coords) * [R, -R] + W / 2).astype(np.int32)
         cv2.fillPoly(img, [pts(p.exterior)], col[::-1], lineType=cv2.LINE_AA)
         for h in p.interiors: cv2.fillPoly(img, [pts(h)], (0, 0, 0), lineType=cv2.LINE_AA)
-order = [(plate, 'black'), (band, 'white'), (text_orange, 'orange'), (c_foot_p, 'navy'), (b_foot_p, 'white'),
-         (text_navy, 'navy'), (c_inner_p, 'white'), (b_navy_p, 'navy'), (text_white, 'white'),
+order = [(plate, 'black'), (band, 'white'), (text_orange, 'orange'), (c_foot_p, 'white'), (b_foot_p, 'white'),
+         (text_navy, 'navy'), (c_inner_p, 'navy'), (b_navy_p, 'navy'), (text_white, 'white'),
          (c_orange_p, 'orange'), (b_orange_p, 'orange')]
 for g, c in order:
     # holes in later layers reveal what's below, so draw holes by re-drawing layer below: simple approach
