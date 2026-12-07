@@ -54,17 +54,15 @@ RIM = 6.5
 inner = box(-SIZE/2 + RIM + 2, -SIZE/2 + RIM + 2, SIZE/2 - RIM - 2, SIZE/2 - RIM - 2).buffer(2, resolution=16)
 rim = plate.difference(inner)
 
-# white diagonal band (edges measured from photo; slope -0.345 px/px)
-def edge_x(x100, y): return x100 - 0.3455 * (y - 100)
-band_px = Polygon([(edge_x(344, -50), -50), (edge_x(966, -50), -50),
-                   (edge_x(966, 1100), 1100), (edge_x(344, 1100), 1100)])
-# black "7" slash inside the band
-slash_px = unary_union([
-    Polygon([(200, 315), (edge_x(566 + 0.3455*215, 315), 315), (edge_x(566 + 0.3455*215, 336), 336), (200, 336)]),
-    Polygon([(edge_x(537 + 0.3455*240, 315), 315), (edge_x(561 + 0.3455*240, 315), 315),
-             (edge_x(561 + 0.3455*240, 722), 722), (edge_x(537 + 0.3455*240, 722), 722)]),
-])
-band = to_mm(band_px.difference(slash_px)).intersection(inner)
+# Background = Leopardo mark, traced from the reference logo (490 x 490 px icon).
+# The two middle panels are white; the outer triangles and the Z-shaped gaps stay black.
+ICON = 489.0
+panel_upper = [(174, 0), (485, 0), (369, 335), (217, 335), (288, 130), (129, 129)]
+panel_lower = [(123, 148), (261, 148), (190, 354), (362, 355), (316, 489), (4, 489)]
+HALF = SIZE / 2 - RIM
+def icon_mm(pts):
+    return Polygon([(-HALF + x / ICON * 2 * HALF, HALF - y / ICON * 2 * HALF) for x, y in pts])
+band = unary_union([icon_mm(panel_upper), icon_mm(panel_lower)]).intersection(inner)
 
 # ---------------- text ----------------
 font = FontProperties(fname='/usr/share/fonts/opentype/inter/Inter-Black.otf')
