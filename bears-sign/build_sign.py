@@ -1,4 +1,4 @@
-import sys, json
+import sys, json, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2, trimesh
 from shapely.geometry import Polygon, MultiPolygon, box
 from shapely.ops import unary_union
@@ -132,22 +132,17 @@ c_inner = cv2.dilate(c_orange.astype(np.uint8), cv2.getStructuringElement(cv2.MO
 c_inner &= c_foot
 
 # Bear head: white outline -> navy -> orange
-bx = (385, 735, 640, 985)
-b_on = smooth(roi(orange_m | dark_m, *bx), 1.2)
-b_on = cv2.morphologyEx(b_on.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
-b_core = fill(b_on)
-b_core = cv2.morphologyEx(b_core.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0
-b_core = fill(b_core)
-b_foot = cv2.dilate(b_core.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) > 0
-b_orange = smooth(roi(orange_m, *bx), 1.6) & b_core
-b_whitedet = smooth(roi(white_m, *bx), 1.0) & b_core & ~b_orange
-b_navy = b_core & ~b_whitedet
-
+bx = (365, 720, 665, 1000)
+from bear import trace_bear
+b_core_px, b_orange_px = trace_bear(im, bx)
 P = lambda m: clean(to_mm(mask_to_poly(m)), 0.06)
 c_orange_p = P(c_orange)
 c_inner_p = clean(c_orange_p.buffer(0.9, join_style=1))
 c_foot_p = clean(c_orange_p.buffer(1.9, join_style=1))
-b_foot_p, b_navy_p, b_orange_p = P(b_foot), P(b_navy), P(b_orange)
+def sm(g, r): return g.buffer(r, join_style=1).buffer(-2*r, join_style=1).buffer(r, join_style=1)
+b_navy_p = clean(sm(to_mm(b_core_px), 0.15), 0.03)
+b_orange_p = clean(sm(to_mm(b_orange_px), 0.12), 0.03)
+b_foot_p = clean(sm(b_navy_p.buffer(1.6, join_style=1), 0.8), 0.03)
 c_inner_p = c_inner_p.intersection(c_foot_p); c_orange_p = c_orange_p.intersection(c_inner_p)
 b_navy_p = b_navy_p.intersection(b_foot_p); b_orange_p = b_orange_p.intersection(b_navy_p)
 
