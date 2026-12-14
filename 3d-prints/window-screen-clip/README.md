@@ -5,6 +5,7 @@ A swivel clip for holding a window screen in place. You screw it to the frame ne
 - `window_screen_clip.stl`: ready to slice. It's already flipped so the flat top face sits on the bed, which means it needs no supports.
 - `window_screen_clip.scad`: the parametric source. Open it in OpenSCAD, change the values in the Customizer, and export a new STL.
 - `preview.png`: renders of the clip as installed and as printed.
+- `dimensions.png`: dimensioned top and side views at the default size. To redraw it, run `python3 tools/make_dimension_drawing.py` (it has its own copy of the default values).
 
 ## Default size
 - 50 × 16 × 7 mm overall (42 mm from the screw centre to the tip)
