@@ -529,9 +529,48 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
+    /* ── BOARD SEARCH ── */
+    .board-search-wrap {
+      padding: 0 max(20px, env(safe-area-inset-left, 0px)) 0.5rem;
+    }
+    .board-search {
+      position: relative; width: 100%; max-width: 420px;
+    }
+    .board-search input {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 0.52rem 2.2rem 0.52rem 2.4rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.84rem; color: var(--txt);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .board-search input::placeholder { color: var(--txt-3); }
+    .board-search input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 15%, transparent);
+    }
+    .board-search-icon {
+      position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);
+      color: var(--txt-3); pointer-events: none; display: flex;
+    }
+    .board-search-clear {
+      position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--txt-3); font-size: 0.85rem; padding: 2px 4px;
+      border-radius: 4px; display: none;
+      transition: color 0.15s;
+    }
+    .board-search-clear:hover { color: var(--txt); }
+    .board-search input:not(:placeholder-shown) + .board-search-clear { display: block; }
+
     @media (max-width: 600px) {
       .frow { flex-direction: column; }
       .nav-search { display: none; }
+      .board-search { max-width: 100%; }
     }
   </style>
 </head>
@@ -571,6 +610,17 @@
     <button class="pill" onclick="setFilter('truck',this)">Truck</button>
     <button class="pill" onclick="setFilter('fleet',this)">Fleet</button>
     <button class="pill warn" onclick="setFilter('overdue',this)">Overdue</button>
+  </div>
+</div>
+
+<!-- BOARD SEARCH -->
+<div class="board-search-wrap">
+  <div class="board-search">
+    <span class="board-search-icon">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </span>
+    <input type="text" id="boardSearch" placeholder="Search by company or contact…" oninput="renderBoard()"/>
+    <button class="board-search-clear" id="searchClear" onclick="clearSearch()">&#x2715;</button>
   </div>
 </div>
 
@@ -721,8 +771,8 @@ function setFilter(f,btn){
 }
 
 function matchFilter(l){
-  const q = (document.getElementById('searchInput')||{}).value||'';
-  if(q){
+  const q = ((document.getElementById('boardSearch')||{}).value||(document.getElementById('searchInput')||{}).value||'').trim();
+  if(q){  
     const qlo = q.toLowerCase();
     if(!l.company.toLowerCase().includes(qlo) && !(l.contact||'').toLowerCase().includes(qlo)) return false;
   }
@@ -932,6 +982,11 @@ function saveLead(){
       created:new Date().toISOString().slice(0,10),actions});
   }
   save(); closeModal(); renderBoard(); toast(eid?'Lead updated':'Lead added');
+}
+
+function clearSearch(){
+  const el=document.getElementById('boardSearch'); if(el){el.value='';renderBoard();el.focus();}
+  const cl=document.getElementById('searchClear'); if(cl) cl.style.display='none';
 }
 
 let _toastT;
