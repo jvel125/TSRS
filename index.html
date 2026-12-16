@@ -194,6 +194,7 @@
     .region img { border-radius: var(--r); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
     .cities { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.8rem; list-style: none; }
     .cities li { font-size: .88rem; padding: .35rem .8rem; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: rgba(255,255,255,.85); }
+    .cities li.us { border-color: var(--gold); color: var(--gold-light, #e0aa35); font-weight: 600; }
 
     /* ── Industries ── */
     .ind-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
@@ -455,11 +456,11 @@
     <section class="band dark">
       <div class="wrap region">
         <div class="reveal">
-          <span class="eyebrow">Dayton, TX</span>
-          <h2 class="h2">Your Gulf Coast connection hub.</h2>
-          <p class="intro">Positioned in Dayton, TX to serve rail operators across the Gulf Coast and greater South Central region, with international manufacturing and foundry access behind us.</p>
+          <span class="eyebrow">Regional Connection Hub &middot; Dayton, TX</span>
+          <h2 class="h2">Rooted on the Gulf Coast. Serving the whole US.</h2>
+          <p class="intro">Our Dayton, TX hub connects rail operators throughout the Gulf Coast and South Central region, and we serve customers across the United States, with international manufacturing and foundry access behind us.</p>
           <ul class="cities">
-            <li>Houston</li><li>Austin</li><li>Dallas</li><li>Oklahoma City</li><li>Little Rock</li><li>New Orleans</li><li>Albuquerque</li>
+            <li>Houston</li><li>Austin</li><li>Dallas</li><li>Oklahoma City</li><li>Little Rock</li><li>New Orleans</li><li>Albuquerque</li><li class="us">+ Across the US</li>
           </ul>
         </div>
         <img class="reveal" src="images/tsrs-regional-map.png" alt="Map showing Dayton, TX as a regional connection hub serving Houston, Austin, Dallas, Oklahoma City, Little Rock, New Orleans, and Albuquerque" loading="lazy" />
