@@ -102,10 +102,6 @@
     .ph svg { width: 34px; height: 34px; stroke: var(--gold); fill: none; stroke-width: 1.6; }
     .ph b { font: 600 .72rem var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
     .ph span { font-size: .92rem; max-width: 28ch; line-height: 1.4; }
-    /* Logo panel used where a photo isn't available */
-    .ph.brand { background: var(--navy-dark); border-style: solid; border-color: var(--gold); gap: 0; }
-    .ph.brand { container-type: inline-size; }
-    .ph.brand .logo { font-size: clamp(1rem, 10cqi, 2.1rem); white-space: nowrap; text-align: center; }
 
     /* ── Nav ── */
     .nav { position: fixed; inset: 0 0 auto; height: var(--nav-h); z-index: 50; background: var(--navy-dark); border-bottom: 2px solid var(--gold); }
@@ -208,6 +204,16 @@
     .ind h3 { font-size: 1.3rem; color: var(--navy); }
     .ind p { font-size: .95rem; color: var(--gray); margin-top: .55rem; }
     .ind.wide { grid-column: 1 / -1; grid-template-columns: 52% 1fr; }
+    /* Cards without a picture */
+    .ind.text { grid-template-columns: 1fr; border-top: 3px solid var(--gold); }
+    .svc.text { border-top: 3px solid var(--gold); }
+    @media (min-width: 981px) { .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .svc > img { aspect-ratio: 16/9; } }
+    .svc.text .body { padding-top: 1.9rem; }
+    /* Shop floor band without video */
+    .vband.plain { height: auto; padding: clamp(4.5rem, 9vw, 7rem) 0; background: var(--navy-dark); }
+    .vband.plain::after { content: none; }
+    .vband.plain .wrap { padding-bottom: 0; }
+    @media (min-width: 981px) { .why-solo .pillars { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .ind.wide > img { min-height: 320px; max-height: 420px; }
     .ind.wide .body { padding: 2.2rem; justify-content: center; }
     .ind.wide h3 { font-size: 1.6rem; }
@@ -341,7 +347,7 @@
 
     <!-- Why TSRS -->
     <section class="band" id="why">
-      <div class="wrap why-grid">
+      <div class="wrap why-solo">
         <div class="reveal">
           <span class="eyebrow">Why Choose TSRS</span>
           <h2 class="h2">A trusted rail industry partner.</h2>
@@ -352,14 +358,6 @@
             <div class="pillar"><h3>Capable</h3><p>From single-part sourcing to large-scale reconditioning, TSRS scales to meet your operational demands.</p></div>
             <div class="pillar"><h3>Global Reach</h3><p>International manufacturing and foundry access means we can source and produce what others can't.</p></div>
           </div>
-        </div>
-        <div class="reveal">
-          <div class="media-frame tall zoom">
-            <video class="inview" autoplay muted loop playsinline preload="auto" poster="images/poster-reel-center-bowl.jpg" aria-label="Templates checking a bolster center bowl">
-              <source src="media/reel-center-bowl.mp4" type="video/mp4" />
-            </video>
-          </div>
-          <p class="media-cap">Checking a bolster center bowl in our Dayton, TX shop</p>
         </div>
       </div>
     </section>
@@ -375,39 +373,32 @@
           <p class="intro">TSRS delivers end-to-end rail component solutions, from sourcing and fabrication to certified reconditioning, all under one roof in Dayton, Texas.</p>
         </div>
         <div class="svc-grid">
-          <article class="svc zoom reveal">
-            <img src="images/photo-parts-inventory.jpg" alt="Shelf of stocked rail components: brake cylinders, hoses, wear plates, and liners" loading="lazy" />
+          <article class="svc text reveal">
             <div class="body"><span class="div">Sourcing &amp; Fabrication</span><h3>Material Sourcing</h3><p>AAR Voluntary (VOL) coded for Distribution of Components &amp; Parts. OEM and aftermarket sourcing of interchange-compliant components, domestic and international.</p></div>
           </article>
-          <article class="svc reveal">
-            <div class="ph brand" role="img" aria-label="Truck Systems Rail Services logo"><span class="logo" aria-hidden="true">Truck Systems<span>Rail Services</span></span></div>
+          <article class="svc text reveal">
             <div class="body"><span class="div">Sourcing &amp; Fabrication</span><h3>Sourcing &amp; Component Fabrication</h3><p>Major and minor rail subassemblies from global suppliers meeting AAR quality standards. Custom weldments and fabrication to exact customer specifications.</p></div>
           </article>
           <article class="svc zoom reveal">
-            <img src="images/photo-side-frame-gauge.jpg" alt="Side frame casting being gauged for reconditioning" loading="lazy" />
+            <img src="images/photo-bolster-gauge.jpg" alt="Truck bolster casting being gauged against specification" loading="lazy" />
             <div class="body"><span class="div">Reconditioning &amp; Repair</span><h3>Truck Bolster &amp; Side Frame Reconditioning</h3><p>Full reconditioning to AAR M-214 standards, restoring gibs, liners, wear plates, and bowls on castings returned to interchange service. Brings worn components back to spec, extending asset life and reducing capital spend.</p></div>
           </article>
           <article class="svc zoom reveal">
             <img src="images/photo-air-brake-cylinder.jpg" alt="Reconditioned truck-mounted air brake cylinder on a shop bench" loading="lazy" />
             <div class="body"><span class="div">Reconditioning &amp; Repair</span><h3>Air Brake Cylinders</h3><p>Clean, lube, and pressure/leak testing of truck-mounted and body-mounted air brake pistons and cylinders, with full documentation and traceability to AAR and FRA standards.</p></div>
           </article>
-          <article class="svc zoom reveal">
-            <img src="images/photo-gauge-closeup.jpg" alt="Close-up of a gauge seated against a side frame casting" loading="lazy" />
+          <article class="svc text reveal">
             <div class="body"><span class="div">Quality &amp; Training</span><h3>Quality / Consulting Compliance</h3><p>QA/Operating Procedure creation, SOP development, process and mechanical audits, and corrective and preventive action (CAPA) support.</p></div>
           </article>
-          <article class="svc zoom reveal">
-            <img src="images/photo-ceiling-wear-gauge.jpg" alt="Gloved hand holding a ceiling wear gauge on a casting" loading="lazy" />
+          <article class="svc text reveal">
             <div class="body"><span class="div">Quality &amp; Training</span><h3>Training</h3><p>Hands-on shop-floor training, AAR Field Manual instruction, and billing, inspection, and gauging training for your team.</p></div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Shop floor: one full-width looping clip -->
-    <section class="vband zoom" id="shop" aria-label="On the shop floor">
-      <video class="inview" autoplay muted loop playsinline preload="auto" poster="images/poster-gauging-side-frame.jpg" aria-label="Technician gauging a side frame casting">
-        <source src="media/gauging-side-frame.mp4" type="video/mp4" />
-      </video>
+    <!-- Shop floor -->
+    <section class="vband plain" id="shop" aria-label="On the shop floor">
       <div class="wrap reveal">
         <span class="eyebrow">On the Shop Floor</span>
         <h2 class="h2">Every casting, gauged to spec.</h2>
@@ -490,12 +481,10 @@
             <img src="images/photo-railcars-yard.jpg" alt="Walking the yard alongside covered hopper cars outside the shop" loading="lazy" style="object-position: 70% 40%" />
             <div class="body"><h3>Railroads, Short Lines &amp; Repair Shops</h3><p>From Class I procurement down to short line operations and the repair facilities that keep their fleets rolling, everyone needs the same thing at a different scale: volume capability, certified quality, fair pricing, and the documentation for approved vendor compliance, without large-fleet minimums.</p><p>We're a reliable component partner, supplying reconditioned parts or sourcing new ones so your shop keeps moving without delays.</p><span class="tag">→ Any scale, ready</span></div>
           </article>
-          <article class="ind zoom reveal">
-            <img src="images/photo-bolster-gauge.jpg" alt="Truck bolster casting being gauged against specification" loading="lazy" />
+          <article class="ind text reveal">
             <div class="body"><h3>Freight Railcar Manufacturers</h3><p>OEM-quality components delivered to spec. Whether you need castings, subassemblies, or custom fabricated parts, TSRS connects manufacturing demand to global supply.</p><span class="tag">→ OEM supply</span></div>
           </article>
-          <article class="ind reveal">
-            <div class="ph brand" role="img" aria-label="Truck Systems Rail Services logo"><span class="logo" aria-hidden="true">Truck Systems<span>Rail Services</span></span></div>
+          <article class="ind text reveal">
             <div class="body"><h3>Component Distributors</h3><p>Looking for a Gulf Coast supply partner with foundry access? TSRS can source, qualify, and fulfill orders for distributors who need consistent, certified inventory.</p><span class="tag">→ Sourcing partner</span></div>
           </article>
         </div>
