@@ -3,1002 +3,719 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <meta name="claude:viewport-fit-sides" content="cover"/>
-  <title>TSRS Partner Pipeline</title>
-  <meta name="claude:search" content="TSRS lead pipeline CRM kanban board for partner review. Tracks sales leads through stages from prospect to closed won. Shows action items, deal values, assignees. Drag and drop cards between columns. Similar to Pipedrive pipeline view."/>
+  <meta name="theme-color" content="#0D2240"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <title>TSRS Partner Portal</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet"/>
   <style>
-    /* ── TOKENS ── */
     :root {
       --navy:     #0D2240;
       --navy-mid: #1a3a6b;
       --gold:     #C8972A;
       --gold-lt:  #DDA83A;
-
       --bg:       #F0F2F5;
       --surface:  #ffffff;
       --border:   #E2E6EC;
       --border-lt:#EEF1F5;
-
       --txt:      #0F1923;
       --txt-2:    #4A5568;
       --txt-3:    #8A96A8;
-
       --danger:   #D63031;
       --warn:     #E17A2A;
       --success:  #219653;
-
       --stage-prospect:    #5B8DEF;
       --stage-qualified:   #3A70D4;
       --stage-proposal:    #C8972A;
       --stage-negotiation: #E17A2A;
       --stage-won:         #219653;
       --stage-lost:        #D63031;
-
-      --radius:   10px;
-      --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+      --stage-backlog:     #8A96A8;
+      --stage-inprog:      #5B8DEF;
+      --stage-blocked:     #D63031;
+      --stage-review:      #C8972A;
+      --stage-done:        #219653;
+      --radius: 10px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
       --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
       --shadow-lg: 0 12px 40px rgba(0,0,0,.14), 0 2px 8px rgba(0,0,0,.06);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg:       #0C1420;
-        --surface:  #131E2E;
-        --border:   #1E2D45;
-        --border-lt:#182440;
-        --txt:      #E8EDF5;
-        --txt-2:    #8A9BB8;
-        --txt-3:    #4A5D7A;
-        color-scheme: dark;
+        --bg: #0C1420; --surface: #131E2E; --border: #1E2D45; --border-lt: #182440;
+        --txt: #E8EDF5; --txt-2: #8A9BB8; --txt-3: #4A5D7A; color-scheme: dark;
       }
     }
     :root[data-theme="dark"] {
-      --bg:       #0C1420;
-      --surface:  #131E2E;
-      --border:   #1E2D45;
-      --border-lt:#182440;
-      --txt:      #E8EDF5;
-      --txt-2:    #8A9BB8;
-      --txt-3:    #4A5D7A;
-      color-scheme: dark;
+      --bg: #0C1420; --surface: #131E2E; --border: #1E2D45; --border-lt: #182440;
+      --txt: #E8EDF5; --txt-2: #8A9BB8; --txt-3: #4A5D7A; color-scheme: dark;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--txt);
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--txt); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
 
-    /* ── NAV ── */
-    .nav {
-      position: sticky; top: env(safe-area-inset-top, 0px); z-index: 100;
-      height: 56px;
-      background: var(--navy);
-      border-bottom: 1px solid rgba(200,151,42,.25);
-      display: flex; align-items: center;
-      padding-left: max(20px, env(safe-area-inset-left, 0px));
-      padding-right: max(20px, env(safe-area-inset-right, 0px));
-      gap: 1.5rem;
-    }
-    body::before {
-      content: ""; position: fixed; inset: 0 0 auto;
-      height: env(safe-area-inset-top, 0px); z-index: 101;
-      background: var(--navy);
-    }
-    .nav-brand {
-      display: flex; align-items: center; gap: 10px;
-      text-decoration: none; flex-shrink: 0;
-    }
-    .nav-brand-mark {
-      width: 30px; height: 30px; border-radius: 7px;
-      background: var(--gold);
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Inter Tight', sans-serif;
-      font-size: 0.75rem; font-weight: 800;
-      color: var(--navy); letter-spacing: 0.03em;
-    }
-    .nav-brand-name {
-      font-family: 'Inter Tight', sans-serif;
-      font-size: 0.95rem; font-weight: 700;
-      color: #fff; letter-spacing: 0.01em;
-    }
-    .nav-brand-name em { color: rgba(255,255,255,.45); font-style: normal; margin: 0 4px; }
-    .nav-sep { width: 1px; height: 20px; background: rgba(255,255,255,.12); flex-shrink: 0; }
-    .nav-search {
-      flex: 1; max-width: 320px;
-      position: relative;
-    }
-    .nav-search input {
-      width: 100%;
-      background: rgba(255,255,255,.1);
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 8px;
-      padding: 0.4rem 0.75rem 0.4rem 2.1rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.82rem; color: #fff;
-      outline: none; transition: background 0.15s, border-color 0.15s;
-    }
-    .nav-search input::placeholder { color: rgba(255,255,255,.35); }
-    .nav-search input:focus { background: rgba(255,255,255,.15); border-color: var(--gold); }
-    .nav-search-icon {
-      position: absolute; left: 0.6rem; top: 50%; transform: translateY(-50%);
-      color: rgba(255,255,255,.35); pointer-events: none;
-      display: flex;
-    }
-    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
-    .nav-link {
-      color: rgba(255,255,255,.55); text-decoration: none;
-      font-size: 0.82rem; font-weight: 500;
-      transition: color 0.15s;
-    }
-    .nav-link:hover { color: rgba(255,255,255,.9); }
-    .btn-primary {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: var(--gold); color: var(--navy);
-      border: none; border-radius: 8px;
-      padding: 0.42rem 0.9rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.82rem; font-weight: 600;
-      cursor: pointer; transition: background 0.15s, transform 0.1s;
-      white-space: nowrap;
-    }
-    .btn-primary:hover { background: var(--gold-lt); }
-    .btn-primary:active { transform: scale(0.97); }
+    /* NAV */
+    .nav { position: sticky; top: 0; z-index: 100; height: 56px; background: var(--navy); display: flex; align-items: center; padding: 0 16px; gap: 10px; flex-shrink: 0; }
+    .nav-brand { font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 17px; color: #fff; letter-spacing: .02em; display: flex; align-items: center; gap: 2px; text-decoration: none; flex-shrink: 0; }
+    .nav-brand em { color: var(--gold); font-style: normal; }
+    .nav-tabs { display: flex; gap: 2px; background: rgba(255,255,255,.08); border-radius: 8px; padding: 3px; }
+    .nav-tab { border: none; cursor: pointer; padding: 5px 14px; border-radius: 6px; font: 600 13px 'Inter', sans-serif; color: rgba(255,255,255,.65); background: transparent; transition: all .15s; }
+    .nav-tab.active { background: rgba(255,255,255,.18); color: #fff; }
+    .nav-tab:hover:not(.active) { color: rgba(255,255,255,.85); }
+    .nav-search { flex: 1; max-width: 240px; display: flex; align-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 0 10px; margin-left: auto; }
+    .nav-search input { flex: 1; border: none; background: transparent; color: #fff; font: 400 13px 'Inter', sans-serif; outline: none; padding: 7px 4px; }
+    .nav-search input::placeholder { color: rgba(255,255,255,.4); }
+    .nav-search svg { color: rgba(255,255,255,.4); flex-shrink: 0; }
+    .sync-row { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #8A96A8; transition: background .3s; }
+    .sync-dot.live { background: #2ecc71; animation: pulse-green 2s infinite; }
+    .sync-dot.error { background: var(--danger); }
+    @keyframes pulse-green { 0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,.5)} 70%{box-shadow:0 0 0 6px rgba(46,204,113,0)} }
+    .sync-label { font: 500 11px 'Inter', sans-serif; color: rgba(255,255,255,.5); }
+    .btn-install { display: none; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; border-radius: 7px; padding: 5px 12px; font: 600 12px 'Inter', sans-serif; cursor: pointer; flex-shrink: 0; }
+    .btn-install:hover { background: rgba(255,255,255,.2); }
 
-    /* ── SUB-HEADER ── */
-    .sub-header {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 0.75rem;
-      padding: 1.1rem max(20px, env(safe-area-inset-left, 0px)) 0.6rem;
-    }
-    .page-title {
-      font-family: 'Inter Tight', sans-serif;
-      font-size: 1.35rem; font-weight: 800;
-      color: var(--txt); letter-spacing: -0.01em;
-    }
-    .page-title span { color: var(--gold); }
-    .page-meta { font-size: 0.78rem; color: var(--txt-3); margin-top: 1px; }
-    .filter-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .pill {
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 0.28rem 0.75rem;
-      font-size: 0.75rem; font-weight: 500;
-      color: var(--txt-2); cursor: pointer;
-      transition: all 0.15s;
-    }
-    .pill:hover { border-color: var(--navy-mid); color: var(--txt); }
-    .pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
-    .pill.warn.active { background: var(--warn); border-color: var(--warn); color: #fff; }
+    /* BANNER */
+    .setup-banner { display: none; align-items: center; gap: 8px; background: #2c1a00; border-bottom: 1px solid #6b3d00; padding: 9px 16px; font: 500 13px 'Inter', sans-serif; color: #ffb347; flex-shrink: 0; }
+    .setup-banner.show { display: flex; }
 
-    /* ── KPI STRIP ── */
-    .kpi-strip {
-      display: flex; gap: 0.6rem;
-      padding: 0.6rem max(20px, env(safe-area-inset-left, 0px));
-      overflow-x: auto; scrollbar-width: none;
-    }
-    .kpi-strip::-webkit-scrollbar { display: none; }
-    .kpi {
-      flex-shrink: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.6rem 1rem;
-      min-width: 110px;
-      box-shadow: var(--shadow-sm);
-    }
-    .kpi-val {
-      font-family: 'Inter Tight', sans-serif;
-      font-size: 1.35rem; font-weight: 800;
-      color: var(--txt); letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
+    /* SUBHEADER */
+    .sub-head { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .sub-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-title { font: 700 18px 'Inter Tight', sans-serif; color: var(--txt); }
+    .page-meta { font: 400 12px 'Inter', sans-serif; color: var(--txt-3); }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 4px 12px; font: 500 12px 'Inter', sans-serif; cursor: pointer; transition: all .15s; }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .pill:hover:not(.active) { border-color: var(--navy); color: var(--navy); }
+
+    /* BOARD SEARCH */
+    .bs-wrap { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px; padding: 0 12px; transition: border-color .15s; }
+    .bs-wrap:focus-within { border-color: var(--navy); }
+    .bs-wrap svg { color: var(--txt-3); flex-shrink: 0; }
+    #boardSearch { flex: 1; border: none; background: transparent; color: var(--txt); font: 400 14px 'Inter', sans-serif; outline: none; padding: 9px 0; }
+    #boardSearch::placeholder { color: var(--txt-3); }
+    .btn-clear { border: none; background: none; cursor: pointer; color: var(--txt-3); padding: 2px; display: none; }
+    .btn-clear:hover { color: var(--txt); }
+
+    /* KPI */
+    .kpi-strip { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; overflow-x: auto; }
+    .kpi { flex: 1; min-width: 88px; padding: 10px 12px; border-right: 1px solid var(--border); text-align: center; }
+    .kpi:last-child { border-right: none; }
+    .kpi-val { font: 700 20px 'Inter Tight', sans-serif; color: var(--txt); font-variant-numeric: tabular-nums; }
     .kpi-val.accent { color: var(--gold); }
-    .kpi-val.green  { color: var(--success); }
-    .kpi-val.red    { color: var(--danger); }
-    .kpi-lbl {
-      font-size: 0.68rem; font-weight: 500;
-      color: var(--txt-3); text-transform: uppercase;
-      letter-spacing: 0.06em; margin-top: 1px;
-    }
+    .kpi-val.green { color: var(--success); }
+    .kpi-val.red { color: var(--danger); }
+    .kpi-lbl { font: 500 10px 'Inter', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
 
-    /* ── PROGRESS BAR ── */
-    .progress-wrap {
-      display: flex; height: 3px;
-      margin: 0 max(20px, env(safe-area-inset-left, 0px)) 0.5rem;
-      border-radius: 2px; overflow: hidden; gap: 2px;
-    }
-    .progress-seg { transition: flex 0.4s ease; border-radius: 2px; }
+    /* PROGRESS */
+    .progress-bar { height: 3px; background: var(--border); display: flex; flex-shrink: 0; }
+    .progress-seg { height: 100%; transition: width .4s; }
 
-    /* ── BOARD ── */
-    .board {
-      display: flex; gap: 0.75rem;
-      padding: 0.25rem max(20px, env(safe-area-inset-left, 0px)) 3rem;
-      overflow-x: auto;
-      align-items: flex-start;
-      min-height: calc(100vh - 230px);
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-    }
+    /* BOARD */
+    .board-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; min-height: 0; }
+    .board { display: flex; gap: 10px; padding: 14px 16px; min-width: max-content; height: 100%; align-items: flex-start; }
 
-    /* ── COLUMN ── */
-    .col {
-      flex-shrink: 0;
-      width: 272px;
-      display: flex; flex-direction: column;
-      border-radius: var(--radius);
-      background: var(--bg);
-      border: 1px solid var(--border);
-    }
-    .col-head {
-      display: flex; align-items: center; gap: 7px;
-      padding: 0.7rem 0.85rem 0.6rem;
-      border-radius: var(--radius) var(--radius) 0 0;
-      border-bottom: 2px solid transparent;
-    }
-    .col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .col-label {
-      font-size: 0.8rem; font-weight: 600; flex: 1;
-      letter-spacing: 0.01em;
-    }
-    .col-badge {
-      font-size: 0.7rem; font-weight: 600;
-      background: rgba(0,0,0,.1);
-      border-radius: 20px; padding: 1px 7px;
-    }
-    .col-total {
-      font-size: 0.72rem; font-weight: 600;
-      opacity: .65; white-space: nowrap;
-    }
+    /* COLUMN */
+    .col { width: 282px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-height: calc(100vh - 230px); }
+    .col-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-lt); flex-shrink: 0; }
+    .col-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .col-label { font: 600 13px 'Inter', sans-serif; color: var(--txt); flex: 1; }
+    .col-badge { background: var(--bg); color: var(--txt-2); border-radius: 20px; padding: 1px 7px; font: 600 11px 'Inter', sans-serif; }
+    .col-total { font: 500 11px 'Inter', sans-serif; color: var(--txt-3); font-variant-numeric: tabular-nums; }
+    .col-cards { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 7px; scrollbar-width: thin; }
+    .col-cards.drag-over { background: color-mix(in srgb, var(--navy) 6%, transparent); }
+    .col-add { border: none; background: none; cursor: pointer; padding: 8px 12px; color: var(--txt-3); font: 500 12px 'Inter', sans-serif; text-align: left; border-top: 1px solid var(--border-lt); transition: color .15s; flex-shrink: 0; }
+    .col-add:hover { color: var(--navy); }
+    .empty-col { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px; color: var(--txt-3); font: 500 12px 'Inter', sans-serif; text-align: center; }
 
-    .col[data-s="prospect"]    .col-head { border-color: var(--stage-prospect);    background: color-mix(in srgb, var(--stage-prospect) 8%, var(--surface));    color: color-mix(in srgb, var(--stage-prospect) 70%, var(--txt)); }
-    .col[data-s="qualified"]   .col-head { border-color: var(--stage-qualified);   background: color-mix(in srgb, var(--stage-qualified) 8%, var(--surface));   color: color-mix(in srgb, var(--stage-qualified) 70%, var(--txt)); }
-    .col[data-s="proposal"]    .col-head { border-color: var(--stage-proposal);    background: color-mix(in srgb, var(--stage-proposal) 8%, var(--surface));    color: color-mix(in srgb, var(--stage-proposal) 70%, var(--txt)); }
-    .col[data-s="negotiation"] .col-head { border-color: var(--stage-negotiation); background: color-mix(in srgb, var(--stage-negotiation) 8%, var(--surface)); color: color-mix(in srgb, var(--stage-negotiation) 70%, var(--txt)); }
-    .col[data-s="closed-won"]  .col-head { border-color: var(--stage-won);         background: color-mix(in srgb, var(--stage-won) 8%, var(--surface));         color: color-mix(in srgb, var(--stage-won) 70%, var(--txt)); }
-    .col[data-s="closed-lost"] .col-head { border-color: var(--stage-lost);        background: color-mix(in srgb, var(--stage-lost) 8%, var(--surface));        color: color-mix(in srgb, var(--stage-lost) 70%, var(--txt)); }
-
-    .col[data-s="prospect"]    .col-dot { background: var(--stage-prospect); }
-    .col[data-s="qualified"]   .col-dot { background: var(--stage-qualified); }
-    .col[data-s="proposal"]    .col-dot { background: var(--stage-proposal); }
-    .col[data-s="negotiation"] .col-dot { background: var(--stage-negotiation); }
-    .col[data-s="closed-won"]  .col-dot { background: var(--stage-won); }
-    .col[data-s="closed-lost"] .col-dot { background: var(--stage-lost); }
-
-    /* ── CARDS LIST ── */
-    .col-cards {
-      display: flex; flex-direction: column; gap: 0.45rem;
-      padding: 0.5rem;
-      min-height: 48px;
-      flex: 1;
-    }
-    .col-cards.drag-over { background: color-mix(in srgb, var(--gold) 6%, transparent); border-radius: 6px; }
-
-    /* ── CARD ── */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.8rem;
-      cursor: grab;
-      position: relative;
-      box-shadow: var(--shadow-sm);
-      transition: box-shadow 0.15s, border-color 0.15s, transform 0.1s;
-    }
-    .card:hover {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold), var(--shadow-md);
-    }
-    .card.dragging { opacity: 0.45; cursor: grabbing; transform: rotate(1.5deg); }
-    .card-del {
-      position: absolute; top: 0.45rem; right: 0.45rem;
-      width: 20px; height: 20px; border-radius: 5px;
-      background: none; border: none; cursor: pointer;
-      color: var(--txt-3); font-size: 0.75rem;
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0; transition: opacity 0.15s, background 0.1s, color 0.1s;
-    }
+    /* CARD */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; cursor: grab; position: relative; transition: box-shadow .15s; user-select: none; }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card.dragging { opacity: .5; }
+    .card-del { position: absolute; top: 8px; right: 8px; border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 11px; padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; }
     .card:hover .card-del { opacity: 1; }
-    .card-del:hover { background: color-mix(in srgb, var(--danger) 10%, var(--bg)); color: var(--danger); }
-
-    .card-co {
-      font-family: 'Inter Tight', sans-serif;
-      font-size: 0.92rem; font-weight: 700;
-      color: var(--txt); margin-bottom: 1px;
-      padding-right: 1.2rem;
-      text-wrap: balance;
-    }
-    .card-person {
-      font-size: 0.74rem; color: var(--txt-3);
-      margin-bottom: 0.5rem;
-    }
-    .card-value {
-      font-family: 'Inter Tight', sans-serif;
-      font-size: 0.95rem; font-weight: 700;
-      color: var(--gold); margin-bottom: 0.45rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .card-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.55rem; }
-    .tag {
-      font-size: 0.65rem; font-weight: 600;
-      padding: 2px 7px; border-radius: 20px;
-      text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    .t-rail    { background: #EBF0FD; color: #1A4A9A; }
-    .t-truck   { background: #FFF0E0; color: #7A3D10; }
-    .t-fleet   { background: #E5F5EC; color: #1A6B3A; }
-    .t-repair  { background: #FDEBEA; color: #7A1A1A; }
-    .t-inspect { background: #F3E8FF; color: #5A1A7A; }
-    .t-new     { background: #E6F4FF; color: #0A5A8A; }
+    .card-del:hover { background: #fde8e8; color: var(--danger); }
+    .card-co { font: 600 13px 'Inter', sans-serif; color: var(--txt); padding-right: 20px; }
+    .card-person { font: 400 12px 'Inter', sans-serif; color: var(--txt-2); margin-top: 2px; }
+    .card-value { font: 600 13px 'Inter Tight', sans-serif; color: var(--gold); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .tag { border-radius: 4px; padding: 2px 6px; font: 600 10px 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+    .t-rail { background: #e8f0fe; color: #3A70D4; }
+    .t-new  { background: #e6f9f0; color: #219653; }
+    .t-ops  { background: #f3e8ff; color: #7c3aed; }
     @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) .t-rail    { background: #0F2050; color: #7AABFF; }
-      :root:not([data-theme="light"]) .t-truck   { background: #2D1800; color: #FFAA55; }
-      :root:not([data-theme="light"]) .t-fleet   { background: #0A2A18; color: #55CC88; }
-      :root:not([data-theme="light"]) .t-repair  { background: #2D0A0A; color: #FF7777; }
-      :root:not([data-theme="light"]) .t-inspect { background: #1E0A35; color: #CC88FF; }
-      :root:not([data-theme="light"]) .t-new     { background: #0A1E35; color: #55AAFF; }
+      :root:not([data-theme="light"]) .t-rail { background: rgba(58,112,212,.18); color: #7aadff; }
+      :root:not([data-theme="light"]) .t-new  { background: rgba(33,150,83,.18);  color: #4cd98a; }
+      :root:not([data-theme="light"]) .t-ops  { background: rgba(124,58,237,.18); color: #c084fc; }
     }
 
-    /* ── ACTION ITEMS ── */
-    .card-actions-block {
-      border-top: 1px solid var(--border-lt);
-      padding-top: 0.5rem; margin-top: 0.4rem;
-    }
-    .actions-hd {
-      font-size: 0.65rem; font-weight: 600;
-      color: var(--txt-3); text-transform: uppercase;
-      letter-spacing: 0.07em; margin-bottom: 0.3rem;
-      display: flex; align-items: center; gap: 0.4rem;
-    }
-    .overdue-badge {
-      background: color-mix(in srgb, var(--danger) 12%, transparent);
-      color: var(--danger); border-radius: 10px;
-      padding: 1px 6px; font-size: 0.65rem; font-weight: 600;
-    }
-    .action-row {
-      display: flex; align-items: flex-start; gap: 0.4rem;
-      font-size: 0.76rem; color: var(--txt-2);
-      margin-bottom: 0.22rem; line-height: 1.4;
-    }
-    .action-row input[type="checkbox"] {
-      accent-color: var(--gold); margin-top: 2px; flex-shrink: 0; cursor: pointer;
-    }
+    /* ACTIONS */
+    .card-actions-block { margin-top: 8px; }
+    .actions-hd { font: 600 10px 'Inter', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .overdue-badge { background: #fde8e8; color: var(--danger); border-radius: 4px; padding: 1px 5px; font-size: 10px; }
+    .action-row { display: flex; align-items: flex-start; gap: 6px; padding: 2px 0; }
+    .action-row input[type="checkbox"] { margin-top: 2px; accent-color: var(--navy); flex-shrink: 0; }
+    .action-txt { font: 400 12px 'Inter', sans-serif; color: var(--txt-2); flex: 1; line-height: 1.4; }
     .action-txt.done { text-decoration: line-through; color: var(--txt-3); }
-    .due-badge {
-      margin-left: auto; flex-shrink: 0; padding-left: 6px;
-      font-size: 0.65rem; font-weight: 600; white-space: nowrap;
-    }
-    .due-overdue { color: var(--danger); }
-    .due-today   { color: var(--warn); }
-    .due-soon    { color: var(--txt-3); }
+    .due-badge { font: 500 10px 'Inter', sans-serif; border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
+    .due-overdue { background: #fde8e8; color: var(--danger); }
+    .due-soon    { background: #fff4e6; color: var(--warn); }
+    .due-ok      { background: #e6f9f0; color: var(--success); }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-lt); }
+    .assignee-row { display: flex; align-items: center; gap: 5px; font: 500 11px 'Inter', sans-serif; color: var(--txt-3); }
+    .avi { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 9px 'Inter', sans-serif; color: #fff; }
+    .av-navy { background: var(--navy); }
+    .av-gold { background: var(--gold); }
+    .av-blue { background: #3A70D4; }
+    .card-date { font: 400 11px 'Inter', sans-serif; color: var(--txt-3); }
 
-    /* ── CARD FOOTER ── */
-    .card-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      border-top: 1px solid var(--border-lt);
-      margin-top: 0.5rem; padding-top: 0.4rem;
-    }
-    .assignee-row { display: flex; align-items: center; gap: 5px; font-size: 0.7rem; color: var(--txt-3); }
-    .avi {
-      width: 20px; height: 20px; border-radius: 50%;
-      font-size: 0.6rem; font-weight: 700; color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-    .av-navy  { background: var(--navy-mid); }
-    .av-gold  { background: var(--gold); color: var(--navy); }
-    .av-blue  { background: #2980b9; }
-    .av-green { background: var(--success); }
-    .card-date { font-size: 0.68rem; color: var(--txt-3); }
+    /* MODAL */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; align-items: flex-start; justify-content: center; padding: 20px 16px; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); padding: 24px; margin: auto; }
+    .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .modal-stage-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .modal-title { font: 700 17px 'Inter Tight', sans-serif; color: var(--txt); flex: 1; }
+    .modal-close { border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 18px; padding: 2px 6px; border-radius: 6px; }
+    .modal-close:hover { background: var(--bg); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .fspan { grid-column: 1/-1; }
+    .field label { display: block; font: 600 11px 'Inter', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px; color: var(--txt); font: 400 13px 'Inter', sans-serif; outline: none; transition: border-color .15s; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--navy); }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .ai-section-title { font: 600 12px 'Inter', sans-serif; color: var(--txt-2); margin: 18px 0 10px; }
+    .btn-add-ai { border: 1px dashed var(--border); background: none; cursor: pointer; color: var(--txt-3); font: 500 12px 'Inter', sans-serif; border-radius: 7px; padding: 7px 12px; width: 100%; text-align: center; transition: all .15s; margin-bottom: 16px; }
+    .btn-add-ai:hover { border-color: var(--navy); color: var(--navy); }
+    .ai-row { display: flex; gap: 8px; align-items: center; margin-bottom: 7px; }
+    .ai-row input[type="text"] { flex: 1; }
+    .ai-row input[type="date"] { width: 130px; flex-shrink: 0; }
+    .ai-del { border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 14px; padding: 4px; }
+    .ai-del:hover { color: var(--danger); }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .btn { border-radius: 8px; padding: 9px 20px; font: 600 13px 'Inter', sans-serif; cursor: pointer; border: none; transition: all .15s; }
+    .btn-secondary { background: var(--bg); color: var(--txt-2); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-mid); }
+    .btn-new { background: var(--navy); color: #fff; border: none; border-radius: 8px; padding: 6px 14px; font: 600 12px 'Inter', sans-serif; cursor: pointer; }
+    .btn-new:hover { background: var(--navy-mid); }
+    .btn-dng { background: #fde8e8; color: var(--danger); }
+    .btn-dng:hover { background: var(--danger); color: #fff; }
 
-    /* ── ADD BUTTON ── */
-    .col-add {
-      margin: 0 0.5rem 0.5rem;
-      background: none;
-      border: 1.5px dashed var(--border);
-      border-radius: 7px; padding: 0.42rem;
-      width: calc(100% - 1rem);
-      font-size: 0.76rem; color: var(--txt-3);
-      cursor: pointer; transition: all 0.15s;
-      font-family: 'Inter', sans-serif;
-    }
-    .col-add:hover { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 4%, transparent); }
+    /* TOAST */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a2a3a; color: #fff; border-radius: 10px; padding: 10px 18px; font: 500 13px 'Inter', sans-serif; box-shadow: var(--shadow-lg); z-index: 999; transition: transform .25s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* ── EMPTY STATE ── */
-    .empty-col {
-      text-align: center; padding: 1.75rem 1rem;
-      color: var(--txt-3); font-size: 0.75rem; line-height: 1.5;
-    }
-    .empty-col svg { opacity: 0.3; display: block; margin: 0 auto 0.5rem; }
-
-    /* ── MODAL ── */
-    .overlay {
-      display: none; position: fixed; inset: 0;
-      background: rgba(5,12,24,.65);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 400;
-      align-items: center; justify-content: center;
-      padding: 1rem;
-    }
-    .overlay.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%; max-width: 520px;
-      max-height: 90vh; overflow-y: auto;
-      box-shadow: var(--shadow-lg);
-    }
-    .modal-top {
-      display: flex; align-items: center;
-      padding: 1.1rem 1.25rem 0;
-      gap: 0.75rem;
-    }
-    .modal-stage-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .modal-ttl {
-      font-family: 'Inter Tight', sans-serif;
-      font-size: 1.1rem; font-weight: 800; flex: 1;
-      color: var(--txt);
-    }
-    .modal-x {
-      width: 28px; height: 28px; border-radius: 7px;
-      background: none; border: none; cursor: pointer;
-      color: var(--txt-3); font-size: 1rem;
-      display: flex; align-items: center; justify-content: center;
-      transition: background 0.15s, color 0.15s;
-    }
-    .modal-x:hover { background: var(--border-lt); color: var(--txt); }
-    .modal-body { padding: 1rem 1.25rem 1.25rem; }
-    .frow { display: flex; gap: 0.75rem; margin-bottom: 0.85rem; }
-    .fg { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 0; }
-    .fg label {
-      font-size: 0.72rem; font-weight: 600;
-      color: var(--txt-2); text-transform: uppercase; letter-spacing: 0.05em;
-    }
-    .fg input, .fg select, .fg textarea {
-      border: 1.5px solid var(--border);
-      border-radius: 7px;
-      padding: 0.48rem 0.7rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.84rem; color: var(--txt);
-      background: var(--surface);
-      transition: border-color 0.15s; outline: none;
-    }
-    .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--gold); }
-    .fg textarea { resize: vertical; min-height: 64px; }
-    .fg input::placeholder, .fg textarea::placeholder { color: var(--txt-3); }
-
-    .action-list { display: flex; flex-direction: column; gap: 0.35rem; }
-    .action-inp-row { display: flex; gap: 0.35rem; align-items: center; }
-    .action-inp-row input[type="text"] { flex: 1; }
-    .action-inp-row input[type="date"] { width: 128px; flex-shrink: 0; }
-    .btn-rm {
-      background: none; border: none; cursor: pointer;
-      color: var(--txt-3); font-size: 1rem; padding: 2px 4px; border-radius: 4px;
-      transition: color 0.15s, background 0.15s;
-    }
-    .btn-rm:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
-    .btn-add-ai {
-      background: none;
-      border: 1.5px dashed var(--border);
-      border-radius: 7px; padding: 0.35rem 0.7rem;
-      font-size: 0.75rem; color: var(--txt-3);
-      cursor: pointer; margin-top: 0.2rem;
-      transition: all 0.15s; font-family: 'Inter', sans-serif;
-    }
-    .btn-add-ai:hover { border-color: var(--gold); color: var(--gold); }
-
-    .modal-foot {
-      display: flex; justify-content: flex-end; gap: 0.6rem;
-      border-top: 1px solid var(--border-lt);
-      padding-top: 0.9rem;
-    }
-    .btn-sec {
-      background: none; border: 1.5px solid var(--border);
-      border-radius: 8px; padding: 0.46rem 1.1rem;
-      font-family: 'Inter', sans-serif; font-size: 0.84rem;
-      cursor: pointer; color: var(--txt-2);
-      transition: border-color 0.15s, color 0.15s;
-    }
-    .btn-sec:hover { border-color: var(--txt-3); color: var(--txt); }
-    .btn-prim {
-      background: var(--gold); border: none;
-      border-radius: 8px; padding: 0.46rem 1.3rem;
-      font-family: 'Inter', sans-serif; font-size: 0.84rem; font-weight: 600;
-      cursor: pointer; color: var(--navy);
-      transition: background 0.15s, transform 0.1s;
-    }
-    .btn-prim:hover { background: var(--gold-lt); }
-    .btn-prim:active { transform: scale(0.97); }
-
-    /* ── TOAST ── */
-    .toast {
-      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px);
-      background: var(--navy); color: #fff;
-      border-radius: 8px; padding: 0.55rem 1rem;
-      font-size: 0.82rem; font-weight: 500;
-      box-shadow: var(--shadow-lg);
-      z-index: 999; transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.2s;
-      opacity: 0; pointer-events: none; white-space: nowrap;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-    /* ── BOARD SEARCH ── */
-    .board-search-wrap {
-      padding: 0 max(20px, env(safe-area-inset-left, 0px)) 0.5rem;
-    }
-    .board-search {
-      position: relative; width: 100%; max-width: 420px;
-    }
-    .board-search input {
-      width: 100%;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      padding: 0.52rem 2.2rem 0.52rem 2.4rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.84rem; color: var(--txt);
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      box-shadow: var(--shadow-sm);
-    }
-    .board-search input::placeholder { color: var(--txt-3); }
-    .board-search input:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 15%, transparent);
-    }
-    .board-search-icon {
-      position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);
-      color: var(--txt-3); pointer-events: none; display: flex;
-    }
-    .board-search-clear {
-      position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%);
-      background: none; border: none; cursor: pointer;
-      color: var(--txt-3); font-size: 0.85rem; padding: 2px 4px;
-      border-radius: 4px; display: none;
-      transition: color 0.15s;
-    }
-    .board-search-clear:hover { color: var(--txt); }
-    .board-search input:not(:placeholder-shown) + .board-search-clear { display: block; }
-
-    @media (max-width: 600px) {
-      .frow { flex-direction: column; }
-      .nav-search { display: none; }
-      .board-search { max-width: 100%; }
-    }
+    @media (max-width: 600px) { .nav-search { display: none; } .sync-label { display: none; } }
   </style>
 </head>
 <body>
 
-<!-- NAV -->
 <nav class="nav">
-  <a href="index.html.html" class="nav-brand">
-    <div class="nav-brand-mark">TS</div>
-    <span class="nav-brand-name">TSRS <em>·</em> Pipeline</span>
-  </a>
-  <div class="nav-sep"></div>
+  <a class="nav-brand" href="#"><em>TSRS</em></a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tabSales" onclick="switchBoard('sales')">Sales</button>
+    <button class="nav-tab" id="tabOps" onclick="switchBoard('operations')">Operations</button>
+  </div>
   <div class="nav-search">
-    <span class="nav-search-icon">
-      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </span>
-    <input type="text" id="searchInput" placeholder="Search leads…" oninput="renderBoard()"/>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="navSearch" placeholder="Search…" oninput="onSearch()"/>
   </div>
-  <div class="nav-right">
-    <a href="index.html.html" class="nav-link">← Website</a>
-    <button class="btn-primary" onclick="openModal()">
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      New Lead
-    </button>
+  <div class="sync-row">
+    <div class="sync-dot" id="syncDot"></div>
+    <span class="sync-label" id="syncLabel">Local</span>
   </div>
+  <button class="btn-install" id="btnInstall">Install App</button>
 </nav>
 
-<!-- SUB-HEADER -->
-<div class="sub-header">
-  <div>
-    <div class="page-title">Partner <span>Pipeline</span></div>
-    <div class="page-meta" id="pageMeta">Loading…</div>
+<div class="setup-banner" id="setupBanner">
+  ⚡ Live sync not active — data stored locally only. Add your Supabase URL &amp; key to enable real-time collaboration.
+</div>
+
+<div class="sub-head">
+  <div class="sub-row">
+    <span class="page-title" id="pageTitle">Sales Pipeline</span>
+    <span class="page-meta" id="pageMeta"></span>
+    <button class="btn-new" style="margin-left:auto" onclick="openModal(null)">+ New</button>
   </div>
-  <div class="filter-row">
-    <button class="pill active" onclick="setFilter('all',this)">All</button>
-    <button class="pill" onclick="setFilter('rail',this)">Rail</button>
-    <button class="pill" onclick="setFilter('truck',this)">Truck</button>
-    <button class="pill" onclick="setFilter('fleet',this)">Fleet</button>
-    <button class="pill warn" onclick="setFilter('overdue',this)">Overdue</button>
+  <div class="sub-row">
+    <div class="pills" id="filterPills"></div>
+  </div>
+  <div class="bs-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="boardSearch" placeholder="Search cards…" oninput="onSearch()"/>
+    <button class="btn-clear" id="btnClear" onclick="clearSearch()">✕</button>
   </div>
 </div>
 
-<!-- BOARD SEARCH -->
-<div class="board-search-wrap">
-  <div class="board-search">
-    <span class="board-search-icon">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </span>
-    <input type="text" id="boardSearch" placeholder="Search by company or contact…" oninput="renderBoard()"/>
-    <button class="board-search-clear" id="searchClear" onclick="clearSearch()">&#x2715;</button>
-  </div>
-</div>
-
-<!-- KPI STRIP -->
 <div class="kpi-strip" id="kpiStrip"></div>
+<div class="progress-bar" id="progressBar"></div>
 
-<!-- PROGRESS -->
-<div class="progress-wrap" id="progressWrap"></div>
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+</div>
 
-<!-- BOARD -->
-<div class="board" id="board"></div>
-
-<!-- MODAL -->
-<div class="overlay" id="overlay" onclick="handleOverlay(event)">
+<div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
-    <div class="modal-top">
-      <div class="modal-stage-dot" id="mDot"></div>
-      <div class="modal-ttl" id="mTitle">New Lead</div>
-      <button class="modal-x" onclick="closeModal()">✕</button>
+    <div class="modal-head">
+      <div class="modal-stage-dot" id="modalStageDot"></div>
+      <span class="modal-title" id="modalTitle">New Card</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
     </div>
-    <div class="modal-body">
-      <input type="hidden" id="eId"/>
-      <div class="frow">
-        <div class="fg">
-          <label>Company / Org *</label>
-          <input id="fCo" type="text" placeholder="e.g. BNSF Railway Co."/>
-        </div>
-        <div class="fg">
-          <label>Contact</label>
-          <input id="fName" type="text" placeholder="e.g. Maria Torres"/>
-        </div>
+    <div class="form-grid">
+      <div class="field fspan">
+        <label>Company / Topic</label>
+        <input type="text" id="fCompany" placeholder="Company name or topic"/>
       </div>
-      <div class="frow">
-        <div class="fg">
-          <label>Deal Value ($)</label>
-          <input id="fVal" type="number" placeholder="50000"/>
-        </div>
-        <div class="fg">
-          <label>Stage</label>
-          <select id="fStage" onchange="updateModalDot()">
-            <option value="prospect">Prospect</option>
-            <option value="qualified">Qualified</option>
-            <option value="proposal">Proposal Sent</option>
-            <option value="negotiation">Negotiation</option>
-            <option value="closed-won">Closed Won</option>
-            <option value="closed-lost">Closed Lost</option>
-          </select>
-        </div>
+      <div class="field">
+        <label>Contact</label>
+        <input type="text" id="fContact" placeholder="Name"/>
       </div>
-      <div class="frow">
-        <div class="fg">
-          <label>Tags (comma separated)</label>
-          <input id="fTags" type="text" placeholder="rail, inspection, fleet"/>
-        </div>
-        <div class="fg">
-          <label>Assigned To</label>
-          <select id="fAssignee">
-            <option value="JV">JV – Jorge V.</option>
-            <option value="TR">TR – Tom R.</option>
-            <option value="MA">MA – Maria A.</option>
-            <option value="DL">DL – Dan L.</option>
-          </select>
-        </div>
+      <div class="field">
+        <label>Assignee</label>
+        <select id="fAssignee">
+          <option value="JV">JV — Jorge Velasco</option>
+          <option value="LN">LN — Looney</option>
+          <option value="ER">ER — Ernie</option>
+        </select>
       </div>
-      <div class="fg" style="margin-bottom:.85rem">
+      <div class="field">
+        <label>Stage</label>
+        <select id="fStage" onchange="updateModalDot()"></select>
+      </div>
+      <div class="field">
+        <label>Value ($)</label>
+        <input type="number" id="fValue" placeholder="0" min="0"/>
+      </div>
+      <div class="field">
+        <label>Tags (comma-separated)</label>
+        <input type="text" id="fTags" placeholder="rail, new"/>
+      </div>
+      <div class="field fspan">
         <label>Notes</label>
-        <textarea id="fNotes" placeholder="Key details, context, follow-up notes…"></textarea>
+        <textarea id="fNotes" placeholder="Context, status, or next steps…"></textarea>
       </div>
-      <div class="fg">
-        <label>Action Items</label>
-        <div class="action-list" id="actionList"></div>
-        <button class="btn-add-ai" type="button" onclick="addAI()">+ Add action item</button>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-sec" onclick="closeModal()">Cancel</button>
-        <button class="btn-prim" onclick="saveLead()">Save Lead</button>
-      </div>
+    </div>
+    <div class="ai-section-title">Action Items</div>
+    <div id="aiList"></div>
+    <button class="btn-add-ai" onclick="addAI()">+ Add action item</button>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-dng" id="btnDelete" onclick="deleteFromModal()" style="display:none">Delete</button>
+      <button class="btn btn-primary" onclick="saveCard()">Save</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const STAGES = [
-  { id:'prospect',    label:'Prospect',      color:'var(--stage-prospect)' },
-  { id:'qualified',   label:'Qualified',     color:'var(--stage-qualified)' },
-  { id:'proposal',    label:'Proposal Sent', color:'var(--stage-proposal)' },
-  { id:'negotiation', label:'Negotiation',   color:'var(--stage-negotiation)' },
-  { id:'closed-won',  label:'Closed Won',    color:'var(--stage-won)' },
-  { id:'closed-lost', label:'Closed Lost',   color:'var(--stage-lost)' },
-];
-const STAGE_COLORS = Object.fromEntries(STAGES.map(s => [s.id, s.color]));
+/* ── SUPABASE CONFIG — replace with your project values ── */
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
-const AVS = {
-  JV:{i:'JV',c:'av-navy'}, ER:{i:'ER',c:'av-blue'},
-  LN:{i:'LN',c:'av-gold'},
-};
-const TAG_CLS = {
-  rail:'t-rail', truck:'t-truck', fleet:'t-fleet',
-  repair:'t-repair', inspect:'t-inspect', inspection:'t-inspect', new:'t-new',
+/* ── BOARD DEFINITIONS ── */
+const BOARDS = {
+  sales: {
+    title: 'Sales Pipeline',
+    stages: [
+      { id:'prospect',    label:'Prospect',    color:'#5B8DEF' },
+      { id:'qualified',   label:'Qualified',   color:'#3A70D4' },
+      { id:'proposal',    label:'Proposal',    color:'#C8972A' },
+      { id:'negotiation', label:'Negotiation', color:'#E17A2A' },
+      { id:'closed-won',  label:'Closed Won',  color:'#219653' },
+      { id:'closed-lost', label:'Closed Lost', color:'#D63031' },
+    ],
+    pills: [{id:'all',label:'All'},{id:'rail',label:'Rail'},{id:'new',label:'New'},{id:'overdue',label:'Overdue'}],
+  },
+  operations: {
+    title: 'Operations Board',
+    stages: [
+      { id:'backlog', label:'Backlog',     color:'#8A96A8' },
+      { id:'inprog',  label:'In Progress', color:'#5B8DEF' },
+      { id:'blocked', label:'Blocked',     color:'#D63031' },
+      { id:'review',  label:'Review',      color:'#C8972A' },
+      { id:'done',    label:'Done',        color:'#219653' },
+    ],
+    pills: [{id:'all',label:'All'},{id:'ops',label:'Ops'},{id:'overdue',label:'Overdue'}],
+  },
 };
 
-const NOW = new Date(); NOW.setHours(0,0,0,0);
+const AVS = { JV:{i:'JV',c:'av-navy'}, LN:{i:'LN',c:'av-gold'}, ER:{i:'ER',c:'av-blue'} };
+const TAG_CLS = { rail:'t-rail', new:'t-new', ops:'t-ops' };
 
 function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
-function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function money(v){ return v ? '$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:0}) : ''; }
 
-function dueCls(d){
-  if(!d) return '';
-  const dt = new Date(d+'T00:00:00');
-  if(dt < NOW) return 'overdue';
-  if(dt.getTime()===NOW.getTime()) return 'today';
-  return 'soon';
-}
-function dueFmt(d){
-  if(!d) return '';
-  const dt = new Date(d+'T00:00:00');
-  const diff = Math.round((dt-NOW)/86400000);
-  if(diff<0) return Math.abs(diff)+'d overdue';
-  if(diff===0) return 'Today';
-  if(diff===1) return 'Tomorrow';
-  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
-}
-
+/* ── SEED DATA ── */
 const SEED = [
-  { id:uid(),stage:'prospect',company:'Road and Rail',contact:'Frankie Hernandez',value:0,assignee:'JV',tags:['rail'],notes:'Will send work once ICL is received. Referred Neil Fraser at InterOceanic Corporation for bolster and side frame work. Status of already-shipped castings not confirmed.',created:'2026-12-03',actions:[{id:uid(),text:'Confirm status of shipped castings',due:'2026-12-15',done:false},{id:uid(),text:'Follow up once ICL received',due:'2027-01-10',done:false}] },
-  { id:uid(),stage:'prospect',company:'SA Rail',contact:'Sam',value:0,assignee:'JV',tags:['rail'],notes:'Sam has not responded to outreach; reason unclear. Another attempt planned. Early morning contact works best.',created:'2026-12-03',actions:[{id:uid(),text:'Follow up with Sam — try early morning',due:'2026-12-15',done:false}] },
-  { id:uid(),stage:'prospect',company:'BNSF Fort Worth',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Contact received shirts and hats; replied he would keep the team posted. Relationship building — post-ICL follow up planned.',created:'2026-12-03',actions:[{id:uid(),text:'Follow up post-ICL with capabilities update',due:'2027-01-15',done:false}] },
-  { id:uid(),stage:'prospect',company:'InterOceanic Corporation',contact:'Neil Fraser',value:0,assignee:'ER',tags:['rail'],notes:'Referred by Frankie Hernandez at Road and Rail for bolster and side frame work. Group call to be arranged by Ernie.',created:'2026-12-03',actions:[{id:uid(),text:'Contact Neil Fraser and arrange group call',due:'2026-12-20',done:false}] },
-  { id:uid(),stage:'qualified',company:'HC Chandler',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Has price sheet and vendor form on file. About three castings per month discussed as potential work — not a commitment. Vendor setup underway.',created:'2026-12-03',actions:[{id:uid(),text:'Confirm vendor setup status',due:'2026-12-15',done:false}] },
-  { id:uid(),stage:'qualified',company:'Curry Rail',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Waiting on ICL to proceed. Vendor setup status unclear.',created:'2026-12-03',actions:[{id:uid(),text:'Check vendor setup status',due:'2026-12-15',done:false},{id:uid(),text:'Follow up once ICL received',due:'2027-01-10',done:false}] },
-  { id:uid(),stage:'qualified',company:'Comet',contact:'',value:0,assignee:'LN',tags:['rail'],notes:'Vendor setup pending. Need to follow up using Matt\'s contact information.',created:'2026-12-03',actions:[{id:uid(),text:'Resend Matt\'s Comet contact info to proceed with vendor setup',due:'2026-12-15',done:false}] },
-  { id:uid(),stage:'proposal',company:'Mexico Gauge Request',contact:'Alberto (referral)',value:0,assignee:'LN',tags:['rail'],notes:'Lead came through Alberto. Pricing nearly final at discussed 50% markup. Winchester terms pending. PDF to go out with Gladys\'s customer qualification form.',created:'2026-12-03',actions:[{id:uid(),text:'Send Mexico gauge pricing PDF + Gladys\'s qualification form to group',due:'2026-12-10',done:false},{id:uid(),text:'Ask Winchester about terms for Truck Systems and Central California Railcar',due:'2026-12-04',done:false}] },
-  { id:uid(),stage:'prospect',company:'Patterson Site',contact:'',value:27000,assignee:'JV',tags:['rail'],notes:'Members supported concept but deferred budget and go-ahead to early January 2027. Core cost ~$24K, up to $30K with misc. Contributions of ~$5K–$6K per partner discussed.',created:'2026-12-03',actions:[{id:uid(),text:'Price gauges through Liberty and Greenbrier; compare vs. cutting/calibrating locally',due:'2026-12-31',done:false},{id:uid(),text:'Revisit Patterson budget and go/no-go — each partner to consider contribution',due:'2027-01-10',done:false}] },
-  { id:uid(),stage:'prospect',company:'Post-ICL Outreach',contact:'',value:0,assignee:'JV',tags:['rail','new'],notes:'Plan: update website with ICL certification and video stills, refresh flyer/one-pager, Salesforce blast to ~1,000 contacts.',created:'2026-12-03',actions:[{id:uid(),text:'Update website with ICL certification and video stills',due:'2027-01-15',done:false},{id:uid(),text:'Refresh sales flyer/one-pager',due:'2027-01-15',done:false},{id:uid(),text:'Salesforce blast to ~1,000 contacts',due:'2027-01-20',done:false}] },
+  // SALES
+  {id:uid(),board:'sales',stage:'prospect',company:'Road and Rail',contact:'Frankie Hernandez',value:0,assignee:'JV',tags:['rail'],notes:'Will send work once ICL is received. Referred Neil Fraser at InterOceanic Corporation. Status of shipped castings not confirmed.',created:'2026-12-03',actions:[{id:uid(),text:'Confirm status of shipped castings',due:'2026-12-15',done:false},{id:uid(),text:'Follow up once ICL received',due:'2027-01-10',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'SA Rail',contact:'Sam',value:0,assignee:'JV',tags:['rail'],notes:'No response to outreach. Another attempt planned. Early morning works best.',created:'2026-12-03',actions:[{id:uid(),text:'Follow up with Sam — try early morning',due:'2026-12-15',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'BNSF Fort Worth',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Contact received shirts and hats; replied he would keep team posted. Post-ICL follow up planned.',created:'2026-12-03',actions:[{id:uid(),text:'Follow up post-ICL with capabilities update',due:'2027-01-15',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'InterOceanic Corporation',contact:'Neil Fraser',value:0,assignee:'ER',tags:['rail'],notes:'Referred by Frankie Hernandez. Group call to be arranged by Ernie.',created:'2026-12-03',actions:[{id:uid(),text:'Contact Neil Fraser and arrange group call',due:'2026-12-20',done:false}]},
+  {id:uid(),board:'sales',stage:'qualified',company:'HC Chandler',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Has price sheet and vendor form. ~3 castings/month potential, not a commitment.',created:'2026-12-03',actions:[{id:uid(),text:'Confirm vendor setup status',due:'2026-12-15',done:false}]},
+  {id:uid(),board:'sales',stage:'qualified',company:'Curry Rail',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Waiting on ICL. Vendor setup status unclear.',created:'2026-12-03',actions:[{id:uid(),text:'Check vendor setup status',due:'2026-12-15',done:false},{id:uid(),text:'Follow up once ICL received',due:'2027-01-10',done:false}]},
+  {id:uid(),board:'sales',stage:'qualified',company:'Comet',contact:'',value:0,assignee:'LN',tags:['rail'],notes:"Vendor setup pending. Need Matt's contact info to proceed.",created:'2026-12-03',actions:[{id:uid(),text:"Resend Matt's Comet contact info for vendor setup",due:'2026-12-15',done:false}]},
+  {id:uid(),board:'sales',stage:'proposal',company:'Mexico Gauge Request',contact:'Alberto (referral)',value:0,assignee:'LN',tags:['rail'],notes:"Pricing nearly final at 50% markup. Winchester terms pending. PDF to go out with Gladys's qualification form.",created:'2026-12-03',actions:[{id:uid(),text:"Send Mexico gauge pricing PDF + Gladys's qualification form",due:'2026-12-10',done:false},{id:uid(),text:'Ask Winchester about terms for Truck Systems and Central California Railcar',due:'2026-12-04',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'Patterson Site',contact:'',value:27000,assignee:'JV',tags:['rail'],notes:'Members supported concept. Budget deferred to early January 2027. Core cost ~$24K, up to $30K.',created:'2026-12-03',actions:[{id:uid(),text:'Price gauges through Liberty and Greenbrier; compare vs. cutting/calibrating locally',due:'2026-12-31',done:false},{id:uid(),text:'Revisit Patterson budget — each partner to consider contribution',due:'2027-01-10',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'Post-ICL Outreach',contact:'',value:0,assignee:'JV',tags:['rail','new'],notes:'Plan: update website with ICL cert and video stills, refresh flyer/one-pager, Salesforce blast to ~1,000 contacts.',created:'2026-12-03',actions:[{id:uid(),text:'Update website with ICL certification and video stills',due:'2027-01-15',done:false},{id:uid(),text:'Refresh sales flyer/one-pager',due:'2027-01-15',done:false},{id:uid(),text:'Salesforce blast to ~1,000 contacts',due:'2027-01-20',done:false}]},
+  // OPERATIONS
+  {id:uid(),board:'operations',stage:'backlog',company:'Bolster/Side Frame Flowcharts',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Integrate with shop computer for step-by-step procedures and forms. Target Q1–Q2 2027.',created:'2026-12-03',actions:[{id:uid(),text:'Draft procedure integration plan for shop computer',due:'2027-02-01',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'One-Sheet Completion Packet',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Proposed at Dec 3 meeting. Standardize job completion documentation.',created:'2026-12-03',actions:[{id:uid(),text:'Draft one-sheet packet template',due:'2027-01-15',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'Gauge Tags — Printing & QR Codes',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Tags drafted. Evaluating improved printing method or QR codes.',created:'2026-12-03',actions:[{id:uid(),text:'Evaluate QR code vs. improved print options',due:'2026-12-31',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'Drive Audit vs. Master Doc List',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Audit planned but not yet run. Align Google Drive against master document list.',created:'2026-12-03',actions:[{id:uid(),text:'Run Drive audit against master document list',due:'2027-01-15',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'Admin Document Separation — Procedure 2.7',contact:'',value:0,assignee:'JV',tags:['ops'],notes:"Decided Dec 3: separate admin docs from quality docs. Add admin prefix, store under Sales. Revise Procedure 2.7.",created:'2026-12-03',actions:[{id:uid(),text:'Revise Procedure 2.7 to add admin prefix and separate storage',due:'2026-12-20',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'Dayton Staffing — Prospective Hire',contact:'Matt Rose',value:0,assignee:'ER',tags:['ops'],notes:"Matt Rose, formerly of Greenbrier's Rule 1 program in Empire, discussed as prospective hire. Dayton remains understaffed.",created:'2026-12-03',actions:[{id:uid(),text:'Follow up on Matt Rose hiring conversation',due:'2027-01-10',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'QA Conference Prep',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'QA conference is February 2027. Prep and registration needed.',created:'2026-12-03',actions:[{id:uid(),text:'Register for QA conference — February 2027',due:'2027-01-15',done:false}]},
 ];
 
-let leads, activeFilter='all', dragId=null;
-try { leads = JSON.parse(localStorage.getItem('tsrs_v2')||'null') || SEED; } catch(e){ leads=SEED; }
-function save(){ try{ localStorage.setItem('tsrs_v2',JSON.stringify(leads)); }catch(e){} }
+/* ── STATE ── */
+let cards = [], activeBoard = 'sales', activeFilter = 'all', dragId = null, editId = null;
+let sb = null, isLive = false;
+const NOW = new Date(); NOW.setHours(0,0,0,0);
+const configured = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
 
-function setFilter(f,btn){
-  activeFilter=f;
-  document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderBoard();
+/* ── SYNC ── */
+function setSyncState(s) {
+  document.getElementById('syncDot').className = 'sync-dot'+(s==='live'?' live':s==='error'?' error':'');
+  document.getElementById('syncLabel').textContent = s==='live'?'Live':s==='error'?'Error':'Local';
+  isLive = s==='live';
 }
 
-function matchFilter(l){
-  const q = ((document.getElementById('boardSearch')||{}).value||(document.getElementById('searchInput')||{}).value||'').trim();
-  if(q){  
-    const qlo = q.toLowerCase();
-    if(!l.company.toLowerCase().includes(qlo) && !(l.contact||'').toLowerCase().includes(qlo)) return false;
-  }
-  if(activeFilter==='all') return true;
-  if(activeFilter==='overdue') return l.actions.some(a=>!a.done&&a.due&&dueCls(a.due)==='overdue');
-  return l.tags.some(t=>t===activeFilter);
+async function initSupabase() {
+  if (!configured) { document.getElementById('setupBanner').classList.add('show'); setSyncState('local'); loadLocal(); return; }
+  try {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { data, error } = await sb.from('cards').select('*');
+    if (error) throw error;
+    if (!data || !data.length) {
+      await sb.from('cards').upsert(SEED);
+      cards = SEED;
+    } else { cards = data; }
+    setSyncState('live');
+    subscribeRealtime();
+    renderAll();
+  } catch(e) { console.error(e); setSyncState('error'); loadLocal(); }
 }
 
-function renderBoard(){
+function subscribeRealtime() {
+  if (!sb) return;
+  sb.channel('cards-live').on('postgres_changes',{event:'*',schema:'public',table:'cards'}, p => {
+    if (p.eventType === 'INSERT' || p.eventType === 'UPDATE') {
+      const i = cards.findIndex(c=>c.id===p.new.id);
+      if (i>=0) cards[i]=p.new; else cards.push(p.new);
+    } else if (p.eventType === 'DELETE') { cards = cards.filter(c=>c.id!==p.old.id); }
+    renderAll();
+  }).subscribe();
+}
+
+function loadLocal() {
+  try { cards = JSON.parse(localStorage.getItem('tsrs_v3')||'null') || SEED; } catch(e) { cards = SEED; }
+  renderAll();
+}
+
+function saveLocal() { try { localStorage.setItem('tsrs_v3', JSON.stringify(cards)); } catch(e) {} }
+
+async function upsertCard(card) {
+  if (isLive && sb) {
+    const {error} = await sb.from('cards').upsert(card);
+    if (error) { toast('Sync error — saved locally'); saveLocal(); }
+  } else { saveLocal(); }
+}
+
+async function removeCard(id) {
+  cards = cards.filter(c=>c.id!==id);
+  if (isLive && sb) { await sb.from('cards').delete().eq('id',id); } else { saveLocal(); }
+}
+
+/* ── HELPERS ── */
+function money(v) { return v ? '$'+Number(v).toLocaleString() : ''; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function dueCls(d) {
+  if (!d) return 'ok';
+  const diff = (new Date(d)-NOW)/86400000;
+  return diff < 0 ? 'overdue' : diff <= 3 ? 'soon' : 'ok';
+}
+function dueFmt(d) {
+  if (!d) return '';
+  const diff = Math.round((new Date(d)-NOW)/86400000);
+  if (diff < 0) return Math.abs(diff)+'d late';
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  return d.slice(5).replace('-','/');
+}
+
+/* ── RENDER ── */
+function renderAll() { renderBoard(); renderKPI(); renderProgress(); }
+function getStages() { return BOARDS[activeBoard].stages; }
+
+function matchFilter(c) {
+  if (c.board !== activeBoard) return false;
+  const q = (document.getElementById('boardSearch').value || document.getElementById('navSearch').value || '').trim().toLowerCase();
+  if (q && !c.company.toLowerCase().includes(q) && !(c.contact||'').toLowerCase().includes(q)) return false;
+  if (activeFilter === 'all') return true;
+  if (activeFilter === 'overdue') return c.actions.some(a=>!a.done&&a.due&&dueCls(a.due)==='overdue');
+  return (c.tags||[]).includes(activeFilter);
+}
+
+function renderBoard() {
   const board = document.getElementById('board');
-  board.innerHTML='';
-  const vis = leads.filter(matchFilter);
-
-  STAGES.forEach(stage=>{
-    const sl = vis.filter(l=>l.stage===stage.id);
-    const sv = sl.reduce((s,l)=>s+(Number(l.value)||0),0);
-
+  board.innerHTML = '';
+  const vis = cards.filter(matchFilter);
+  getStages().forEach(stage => {
+    const sl = vis.filter(c=>c.stage===stage.id);
+    const sv = sl.reduce((s,c)=>s+(Number(c.value)||0),0);
     const col = document.createElement('div');
     col.className='col'; col.dataset.s=stage.id;
-    col.innerHTML = `
+    col.innerHTML=`
       <div class="col-head">
-        <span class="col-dot"></span>
+        <span class="col-dot" style="background:${stage.color}"></span>
         <span class="col-label">${stage.label}</span>
         <span class="col-badge">${sl.length}</span>
         ${sv?`<span class="col-total">${money(sv)}</span>`:''}
       </div>
       <div class="col-cards" id="cc-${stage.id}">
-        ${sl.length===0?`<div class="empty-col"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="11" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="16" width="13" height="3" rx="1.5" fill="currentColor"/></svg>No leads here</div>`:sl.map(renderCard).join('')}
+        ${sl.length?sl.map(renderCard).join(''):`<div class="empty-col"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="11" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="16" width="13" height="3" rx="1.5" fill="currentColor"/></svg>Nothing here</div>`}
       </div>
-      <button class="col-add" onclick="openModal('${stage.id}')">+ Add lead</button>`;
-
+      <button class="col-add" onclick="openModal('${stage.id}')">+ Add</button>`;
     const cc = col.querySelector('.col-cards');
     cc.addEventListener('dragover',e=>{e.preventDefault();cc.classList.add('drag-over');});
     cc.addEventListener('dragleave',()=>cc.classList.remove('drag-over'));
     cc.addEventListener('drop',e=>{
-      e.preventDefault(); cc.classList.remove('drag-over');
-      if(dragId){ const l=leads.find(x=>x.id===dragId); if(l){l.stage=stage.id;save();renderBoard();toast('Moved to '+stage.label);} dragId=null; }
+      e.preventDefault();cc.classList.remove('drag-over');
+      if(dragId){const c=cards.find(x=>x.id===dragId);if(c){c.stage=stage.id;upsertCard(c);renderAll();toast('Moved to '+stage.label);}dragId=null;}
     });
     board.appendChild(col);
   });
-  renderKPI(); renderProgress();
+  const bc = cards.filter(c=>c.board===activeBoard);
+  const active = bc.filter(c=>!['closed-won','closed-lost','done'].includes(c.stage));
+  const tv = active.reduce((s,c)=>s+(Number(c.value)||0),0);
+  document.getElementById('pageMeta').textContent=`${active.length} active · ${money(tv)||'$0'} in progress`;
 }
 
-function renderCard(l){
-  const av = AVS[l.assignee]||{i:l.assignee,c:'av-navy'};
-  const od = l.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length;
-  const tags = l.tags.map(t=>`<span class="tag ${TAG_CLS[t]||'t-new'}">${t}</span>`).join('');
-  const ais = l.actions.length?`
+function renderCard(c) {
+  const av = AVS[c.assignee]||{i:c.assignee,c:'av-navy'};
+  const od = c.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length;
+  const tags = (c.tags||[]).map(t=>`<span class="tag ${TAG_CLS[t]||'t-new'}">${t}</span>`).join('');
+  const ais = c.actions.length?`
     <div class="card-actions-block">
       <div class="actions-hd">Actions${od?`<span class="overdue-badge">${od} overdue</span>`:''}</div>
-      ${l.actions.map(a=>`
+      ${c.actions.map(a=>`
         <div class="action-row">
-          <input type="checkbox" ${a.done?'checked':''} onchange="toggleAI('${l.id}','${a.id}',this.checked)" onclick="event.stopPropagation()"/>
+          <input type="checkbox" ${a.done?'checked':''} onchange="toggleAction('${c.id}','${a.id}',this.checked)" onclick="event.stopPropagation()"/>
           <span class="action-txt ${a.done?'done':''}">${esc(a.text)}</span>
           ${a.due?`<span class="due-badge due-${dueCls(a.due)}">${dueFmt(a.due)}</span>`:''}
         </div>`).join('')}
     </div>`:'';
-
-  return `<div class="card" id="c-${l.id}" draggable="true"
-      ondragstart="startDrag('${l.id}')" ondragend="endDrag()" onclick="editLead('${l.id}')">
-    <button class="card-del" onclick="event.stopPropagation();delLead('${l.id}')">✕</button>
-    <div class="card-co">${esc(l.company)}</div>
-    ${l.contact?`<div class="card-person">${esc(l.contact)}</div>`:''}
-    ${l.value?`<div class="card-value">${money(l.value)}</div>`:''}
+  return `<div class="card" id="c-${c.id}" draggable="true" ondragstart="startDrag('${c.id}')" ondragend="endDrag()" onclick="editCard('${c.id}')">
+    <button class="card-del" onclick="event.stopPropagation();delCard('${c.id}')">✕</button>
+    <div class="card-co">${esc(c.company)}</div>
+    ${c.contact?`<div class="card-person">${esc(c.contact)}</div>`:''}
+    ${c.value?`<div class="card-value">${money(c.value)}</div>`:''}
     ${tags?`<div class="card-tags">${tags}</div>`:''}
     ${ais}
     <div class="card-foot">
       <div class="assignee-row"><div class="avi ${av.c}">${av.i}</div>${av.i}</div>
-      <div class="card-date">${l.created}</div>
+      <div class="card-date">${c.created||''}</div>
     </div>
   </div>`;
 }
 
-function renderKPI(){
-  const strip = document.getElementById('kpiStrip');
-  const total = leads.length;
-  const tv = leads.reduce((s,l)=>s+(Number(l.value)||0),0);
-  const won = leads.filter(l=>l.stage==='closed-won');
-  const wv = won.reduce((s,l)=>s+(Number(l.value)||0),0);
-  const oa = leads.reduce((s,l)=>s+l.actions.filter(a=>!a.done).length,0);
-  const od = leads.reduce((s,l)=>s+l.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length,0);
-  strip.innerHTML = [
-    {v:total,         l:'Leads',          cls:''},
-    {v:money(tv)||'$0',l:'Pipeline Value', cls:'accent'},
-    {v:won.length,    l:'Closed Won',      cls:'green'},
-    {v:money(wv)||'$0',l:'Won Value',      cls:'accent'},
-    {v:oa,            l:'Open Actions',    cls:''},
-    {v:od,            l:'Overdue',         cls:od>0?'red':''},
-  ].map(k=>`<div class="kpi"><div class="kpi-val ${k.cls}">${k.v}</div><div class="kpi-lbl">${k.l}</div></div>`).join('');
-
-  const active=leads.filter(l=>!['closed-won','closed-lost'].includes(l.stage));
-  document.getElementById('pageMeta').textContent=
-    `${active.length} active leads · ${money(active.reduce((s,l)=>s+(Number(l.value)||0),0))||'$0'} in progress`;
+function renderKPI() {
+  const bc = cards.filter(c=>c.board===activeBoard);
+  const oa = bc.reduce((s,c)=>s+c.actions.filter(a=>!a.done).length,0);
+  const od = bc.reduce((s,c)=>s+c.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length,0);
+  let tiles;
+  if (activeBoard==='sales') {
+    const tv=bc.reduce((s,c)=>s+(Number(c.value)||0),0);
+    const won=bc.filter(c=>c.stage==='closed-won');
+    const wv=won.reduce((s,c)=>s+(Number(c.value)||0),0);
+    tiles=[{v:bc.length,l:'Leads',cls:''},{v:money(tv)||'$0',l:'Pipeline Value',cls:'accent'},{v:won.length,l:'Closed Won',cls:'green'},{v:money(wv)||'$0',l:'Won Value',cls:'accent'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
+  } else {
+    tiles=[{v:bc.length,l:'Tasks',cls:''},{v:bc.filter(c=>c.stage==='inprog').length,l:'In Progress',cls:''},{v:bc.filter(c=>c.stage==='blocked').length,l:'Blocked',cls:bc.filter(c=>c.stage==='blocked').length?'red':''},{v:bc.filter(c=>c.stage==='done').length,l:'Done',cls:'green'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
+  }
+  document.getElementById('kpiStrip').innerHTML=tiles.map(t=>`<div class="kpi"><div class="kpi-val ${t.cls}">${t.v}</div><div class="kpi-lbl">${t.l}</div></div>`).join('');
 }
 
-function renderProgress(){
-  const wrap = document.getElementById('progressWrap');
-  const cols={prospect:'var(--stage-prospect)',qualified:'var(--stage-qualified)',proposal:'var(--stage-proposal)',negotiation:'var(--stage-negotiation)','closed-won':'var(--stage-won)','closed-lost':'var(--stage-lost)'};
-  const tot=leads.length||1;
-  wrap.innerHTML=STAGES.map(s=>{
-    const n=leads.filter(l=>l.stage===s.id).length;
-    return `<div class="progress-seg" style="flex:${(n/tot*100).toFixed(1)};background:${cols[s.id]}" title="${s.label}: ${n}"></div>`;
+function renderProgress() {
+  const bc=cards.filter(c=>c.board===activeBoard);
+  if (!bc.length){document.getElementById('progressBar').innerHTML='';return;}
+  document.getElementById('progressBar').innerHTML=getStages().map(s=>{
+    const pct=(bc.filter(c=>c.stage===s.id).length/bc.length*100).toFixed(1);
+    return `<div class="progress-seg" style="width:${pct}%;background:${s.color}"></div>`;
   }).join('');
 }
 
-function startDrag(id){
-  dragId=id;
-  setTimeout(()=>{ const el=document.getElementById('c-'+id); if(el)el.classList.add('dragging'); },0);
-}
-function endDrag(){
-  if(dragId){ const el=document.getElementById('c-'+dragId); if(el)el.classList.remove('dragging'); }
-  dragId=null;
+function renderPills() {
+  document.getElementById('filterPills').innerHTML=BOARDS[activeBoard].pills.map(p=>
+    `<button class="pill${activeFilter===p.id?' active':''}" onclick="setFilter('${p.id}',this)">${p.label}</button>`
+  ).join('');
 }
 
-function toggleAI(lid,aid,checked){
-  const l=leads.find(x=>x.id===lid); if(!l)return;
-  const a=l.actions.find(x=>x.id===aid); if(a){a.done=checked;save();renderBoard();}
-}
-function delLead(id){
-  if(!confirm('Remove this lead?'))return;
-  leads=leads.filter(l=>l.id!==id); save(); renderBoard(); toast('Lead removed');
-}
-
-// ── MODAL ──
-function updateModalDot(){
-  const s=document.getElementById('fStage').value;
-  const dot=document.getElementById('mDot');
-  dot.style.background=STAGE_COLORS[s]||'var(--gold)';
+/* ── BOARD SWITCH ── */
+function switchBoard(board) {
+  activeBoard=board; activeFilter='all';
+  document.getElementById('tabSales').classList.toggle('active',board==='sales');
+  document.getElementById('tabOps').classList.toggle('active',board==='operations');
+  document.getElementById('pageTitle').textContent=BOARDS[board].title;
+  renderPills(); renderAll();
 }
 
-function openModal(stage){
-  document.getElementById('eId').value='';
-  document.getElementById('fCo').value='';
-  document.getElementById('fName').value='';
-  document.getElementById('fVal').value='';
-  document.getElementById('fStage').value=stage||'prospect';
-  document.getElementById('fTags').value='';
-  document.getElementById('fAssignee').value='JV';
-  document.getElementById('fNotes').value='';
-  document.getElementById('actionList').innerHTML='';
-  document.getElementById('mTitle').textContent='New Lead';
-  addAI();
-  updateModalDot();
-  document.getElementById('overlay').classList.add('open');
+/* ── DRAG ── */
+function startDrag(id){dragId=id;document.getElementById('c-'+id)?.classList.add('dragging');}
+function endDrag(){if(dragId)document.getElementById('c-'+dragId)?.classList.remove('dragging');dragId=null;}
+
+/* ── FILTER / SEARCH ── */
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderAll();
 }
-
-function editLead(id){
-  const l=leads.find(x=>x.id===id); if(!l)return;
-  document.getElementById('eId').value=id;
-  document.getElementById('fCo').value=l.company;
-  document.getElementById('fName').value=l.contact||'';
-  document.getElementById('fVal').value=l.value||'';
-  document.getElementById('fStage').value=l.stage;
-  document.getElementById('fTags').value=l.tags.join(', ');
-  document.getElementById('fAssignee').value=l.assignee||'JV';
-  document.getElementById('fNotes').value=l.notes||'';
-  document.getElementById('mTitle').textContent='Edit Lead';
-  const al=document.getElementById('actionList');
-  al.innerHTML='';
-  l.actions.forEach(a=>addAI(a.text,a.due));
-  if(!l.actions.length)addAI();
-  updateModalDot();
-  document.getElementById('overlay').classList.add('open');
+function onSearch(){
+  const q=document.getElementById('boardSearch').value||document.getElementById('navSearch').value;
+  document.getElementById('btnClear').style.display=q?'block':'none';
+  renderAll();
 }
-
-function closeModal(){ document.getElementById('overlay').classList.remove('open'); }
-function handleOverlay(e){ if(e.target===document.getElementById('overlay'))closeModal(); }
-
-function addAI(text,due){
-  const al=document.getElementById('actionList');
-  const r=document.createElement('div'); r.className='action-inp-row';
-  const td=new Date().toISOString().slice(0,10);
-  r.innerHTML=`<input type="text" placeholder="Action item…" value="${esc(text||'')}"/>
-    <input type="date" value="${due||''}" min="${td}"/>
-    <button class="btn-rm" type="button" onclick="this.parentElement.remove()">✕</button>`;
-  al.appendChild(r);
-}
-
-function saveLead(){
-  const co=document.getElementById('fCo').value.trim();
-  if(!co){alert('Company name required.');return;}
-  const rows=document.querySelectorAll('#actionList .action-inp-row');
-  const actions=Array.from(rows).map(r=>{
-    const inp=r.querySelectorAll('input');
-    return{id:uid(),text:inp[0].value.trim(),due:inp[1].value,done:false};
-  }).filter(a=>a.text);
-  const tags=document.getElementById('fTags').value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
-  const eid=document.getElementById('eId').value;
-
-  if(eid){
-    const l=leads.find(x=>x.id===eid);
-    if(l){
-      const ex=Object.fromEntries(l.actions.map(a=>[a.text,a.done]));
-      l.company=co; l.contact=document.getElementById('fName').value.trim();
-      l.value=Number(document.getElementById('fVal').value)||0;
-      l.stage=document.getElementById('fStage').value;
-      l.tags=tags; l.assignee=document.getElementById('fAssignee').value;
-      l.notes=document.getElementById('fNotes').value.trim();
-      l.actions=actions.map(a=>({...a,done:ex[a.text]??false}));
-    }
-  } else {
-    leads.push({id:uid(),company:co,contact:document.getElementById('fName').value.trim(),
-      value:Number(document.getElementById('fVal').value)||0,
-      stage:document.getElementById('fStage').value,tags,
-      assignee:document.getElementById('fAssignee').value,
-      notes:document.getElementById('fNotes').value.trim(),
-      created:new Date().toISOString().slice(0,10),actions});
-  }
-  save(); closeModal(); renderBoard(); toast(eid?'Lead updated':'Lead added');
-}
-
 function clearSearch(){
-  const el=document.getElementById('boardSearch'); if(el){el.value='';renderBoard();el.focus();}
-  const cl=document.getElementById('searchClear'); if(cl) cl.style.display='none';
+  document.getElementById('boardSearch').value='';
+  document.getElementById('navSearch').value='';
+  document.getElementById('btnClear').style.display='none';
+  renderAll();
 }
 
-let _toastT;
+/* ── ACTIONS ── */
+function toggleAction(cid,aid,done){
+  const c=cards.find(x=>x.id===cid);if(!c)return;
+  const a=c.actions.find(x=>x.id===aid);if(a){a.done=done;upsertCard(c);renderAll();}
+}
+async function delCard(id){await removeCard(id);renderAll();toast('Card deleted');}
+
+/* ── MODAL ── */
+function getStageColor(sid){return (getStages().find(x=>x.id===sid)||{color:'#8A96A8'}).color;}
+function updateModalDot(){document.getElementById('modalStageDot').style.background=getStageColor(document.getElementById('fStage').value);}
+function populateStageSelect(sel){
+  const el=document.getElementById('fStage');
+  el.innerHTML=getStages().map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${s.label}</option>`).join('');
+  updateModalDot();
+}
+
+function openModal(stageId){
+  editId=null;
+  document.getElementById('modalTitle').textContent='New Card';
+  document.getElementById('btnDelete').style.display='none';
+  ['fCompany','fContact','fValue','fTags','fNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fAssignee').value='JV';
+  document.getElementById('aiList').innerHTML='';
+  populateStageSelect(stageId||getStages()[0].id);
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.getElementById('fCompany').focus();
+}
+
+function editCard(id){
+  const c=cards.find(x=>x.id===id);if(!c)return;
+  editId=id;
+  document.getElementById('modalTitle').textContent=c.company||'Edit Card';
+  document.getElementById('btnDelete').style.display='block';
+  document.getElementById('fCompany').value=c.company||'';
+  document.getElementById('fContact').value=c.contact||'';
+  document.getElementById('fAssignee').value=c.assignee||'JV';
+  document.getElementById('fValue').value=c.value||'';
+  document.getElementById('fTags').value=(c.tags||[]).join(', ');
+  document.getElementById('fNotes').value=c.notes||'';
+  populateStageSelect(c.stage);
+  document.getElementById('aiList').innerHTML=(c.actions||[]).map((a,i)=>aiRowHTML(a,i)).join('');
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function aiRowHTML(a,i){
+  return `<div class="ai-row" id="ai-${i}"><input type="text" class="ai-txt" placeholder="Action item…" value="${esc(a.text)}"/><input type="date" class="ai-due" value="${a.due||''}"/><button class="ai-del" onclick="removeAI(${i})">✕</button></div>`;
+}
+
+function addAI(){
+  const list=document.getElementById('aiList');
+  const i=list.children.length;
+  const row=document.createElement('div');
+  row.className='ai-row'; row.id='ai-'+i;
+  row.innerHTML=`<input type="text" class="ai-txt" placeholder="Action item…"/><input type="date" class="ai-due"/><button class="ai-del" onclick="removeAI(${i})">✕</button>`;
+  list.appendChild(row);
+  row.querySelector('.ai-txt').focus();
+}
+
+function removeAI(i){document.getElementById('ai-'+i)?.remove();}
+
+function collectAI(existing){
+  return Array.from(document.querySelectorAll('#aiList .ai-row')).map((row,i)=>{
+    const txt=row.querySelector('.ai-txt').value.trim();
+    const due=row.querySelector('.ai-due').value;
+    const ex=existing&&existing[i];
+    return {id:ex?.id||uid(),text:txt,due,done:ex?.done||false};
+  }).filter(a=>a.text);
+}
+
+async function saveCard(){
+  const company=document.getElementById('fCompany').value.trim();
+  if(!company){document.getElementById('fCompany').focus();return;}
+  const existing=editId?cards.find(x=>x.id===editId):null;
+  const card={
+    id:editId||uid(), board:activeBoard,
+    stage:document.getElementById('fStage').value,
+    company,
+    contact:document.getElementById('fContact').value.trim(),
+    value:parseFloat(document.getElementById('fValue').value)||0,
+    assignee:document.getElementById('fAssignee').value,
+    tags:document.getElementById('fTags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    notes:document.getElementById('fNotes').value.trim(),
+    created:existing?.created||new Date().toISOString().slice(0,10),
+    actions:collectAI(existing?.actions||[]),
+    updated_at:new Date().toISOString(),
+  };
+  if(editId){const i=cards.findIndex(x=>x.id===editId);if(i>=0)cards[i]=card;else cards.push(card);}
+  else{cards.push(card);}
+  await upsertCard(card);
+  renderAll(); closeModal();
+  toast(editId?'Card updated':'Card added');
+}
+
+async function deleteFromModal(){
+  if(!editId)return;
+  await removeCard(editId);
+  renderAll(); closeModal();
+  toast('Card deleted');
+}
+
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('open');editId=null;}
+document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target===document.getElementById('modalBackdrop'))closeModal();});
+
+/* ── TOAST ── */
+let _tt;
 function toast(msg){
   const el=document.getElementById('toast');
-  el.textContent=msg; el.classList.add('show');
-  clearTimeout(_toastT);
-  _toastT=setTimeout(()=>el.classList.remove('show'),2200);
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),2200);
 }
 
-renderBoard();
+/* ── PWA ── */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('btnInstall').style.display='block';
+});
+document.getElementById('btnInstall').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  if(outcome==='accepted'){document.getElementById('btnInstall').style.display='none';toast('App installed!');}
+  deferredPrompt=null;
+});
+window.addEventListener('appinstalled',()=>{document.getElementById('btnInstall').style.display='none';});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+
+/* ── INIT ── */
+switchBoard('sales');
+initSupabase();
 </script>
 </body>
 </html>
