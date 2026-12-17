@@ -1,7 +1,6 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/pipeline.html" },
-    { "source": "/index.html", "destination": "/pipeline.html" }
+    { "source": "/portal", "destination": "/pipeline.html" }
   ],
   "headers": [
     {
