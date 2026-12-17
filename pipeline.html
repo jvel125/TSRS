@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0D2240"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <title>TSRS Partner Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:     #0D2240;
+      --navy-mid: #1a3a6b;
+      --gold:     #C8972A;
+      --gold-lt:  #DDA83A;
+      --bg:       #F0F2F5;
+      --surface:  #ffffff;
+      --border:   #E2E6EC;
+      --border-lt:#EEF1F5;
+      --txt:      #0F1923;
+      --txt-2:    #4A5568;
+      --txt-3:    #8A96A8;
+      --danger:   #D63031;
+      --warn:     #E17A2A;
+      --success:  #219653;
+      --stage-prospect:    #5B8DEF;
+      --stage-qualified:   #3A70D4;
+      --stage-proposal:    #C8972A;
+      --stage-negotiation: #E17A2A;
+      --stage-won:         #219653;
+      --stage-lost:        #D63031;
+      --stage-backlog:     #8A96A8;
+      --stage-inprog:      #5B8DEF;
+      --stage-blocked:     #D63031;
+      --stage-review:      #C8972A;
+      --stage-done:        #219653;
+      --radius: 10px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,.14), 0 2px 8px rgba(0,0,0,.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0C1420; --surface: #131E2E; --border: #1E2D45; --border-lt: #182440;
+        --txt: #E8EDF5; --txt-2: #8A9BB8; --txt-3: #4A5D7A; color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0C1420; --surface: #131E2E; --border: #1E2D45; --border-lt: #182440;
+      --txt: #E8EDF5; --txt-2: #8A9BB8; --txt-3: #4A5D7A; color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--txt); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+
+    /* NAV */
+    .nav { position: sticky; top: 0; z-index: 100; height: 56px; background: var(--navy); display: flex; align-items: center; padding: 0 16px; gap: 10px; flex-shrink: 0; }
+    .nav-brand { font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 17px; color: #fff; letter-spacing: .02em; display: flex; align-items: center; gap: 2px; text-decoration: none; flex-shrink: 0; }
+    .nav-brand em { color: var(--gold); font-style: normal; }
+    .nav-tabs { display: flex; gap: 2px; background: rgba(255,255,255,.08); border-radius: 8px; padding: 3px; }
+    .nav-tab { border: none; cursor: pointer; padding: 5px 14px; border-radius: 6px; font: 600 13px 'Inter', sans-serif; color: rgba(255,255,255,.65); background: transparent; transition: all .15s; }
+    .nav-tab.active { background: rgba(255,255,255,.18); color: #fff; }
+    .nav-tab:hover:not(.active) { color: rgba(255,255,255,.85); }
+    .nav-search { flex: 1; max-width: 240px; display: flex; align-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 0 10px; margin-left: auto; }
+    .nav-search input { flex: 1; border: none; background: transparent; color: #fff; font: 400 13px 'Inter', sans-serif; outline: none; padding: 7px 4px; }
+    .nav-search input::placeholder { color: rgba(255,255,255,.4); }
+    .nav-search svg { color: rgba(255,255,255,.4); flex-shrink: 0; }
+    .sync-row { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #8A96A8; transition: background .3s; }
+    .sync-dot.live { background: #2ecc71; animation: pulse-green 2s infinite; }
+    .sync-dot.error { background: var(--danger); }
+    @keyframes pulse-green { 0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,.5)} 70%{box-shadow:0 0 0 6px rgba(46,204,113,0)} }
+    .sync-label { font: 500 11px 'Inter', sans-serif; color: rgba(255,255,255,.5); }
+    .btn-install { display: none; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; border-radius: 7px; padding: 5px 12px; font: 600 12px 'Inter', sans-serif; cursor: pointer; flex-shrink: 0; }
+    .btn-install:hover { background: rgba(255,255,255,.2); }
+
+    /* BANNER */
+    .setup-banner { display: none; align-items: center; gap: 8px; background: #2c1a00; border-bottom: 1px solid #6b3d00; padding: 9px 16px; font: 500 13px 'Inter', sans-serif; color: #ffb347; flex-shrink: 0; }
+    .setup-banner.show { display: flex; }
+
+    /* SUBHEADER */
+    .sub-head { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .sub-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-title { font: 700 18px 'Inter Tight', sans-serif; color: var(--txt); }
+    .page-meta { font: 400 12px 'Inter', sans-serif; color: var(--txt-3); }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 4px 12px; font: 500 12px 'Inter', sans-serif; cursor: pointer; transition: all .15s; }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .pill:hover:not(.active) { border-color: var(--navy); color: var(--navy); }
+
+    /* BOARD SEARCH */
+    .bs-wrap { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px; padding: 0 12px; transition: border-color .15s; }
+    .bs-wrap:focus-within { border-color: var(--navy); }
+    .bs-wrap svg { color: var(--txt-3); flex-shrink: 0; }
+    #boardSearch { flex: 1; border: none; background: transparent; color: var(--txt); font: 400 14px 'Inter', sans-serif; outline: none; padding: 9px 0; }
+    #boardSearch::placeholder { color: var(--txt-3); }
+    .btn-clear { border: none; background: none; cursor: pointer; color: var(--txt-3); padding: 2px; display: none; }
+    .btn-clear:hover { color: var(--txt); }
+
+    /* KPI */
+    .kpi-strip { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; overflow-x: auto; }
+    .kpi { flex: 1; min-width: 88px; padding: 10px 12px; border-right: 1px solid var(--border); text-align: center; }
+    .kpi:last-child { border-right: none; }
+    .kpi-val { font: 700 20px 'Inter Tight', sans-serif; color: var(--txt); font-variant-numeric: tabular-nums; }
+    .kpi-val.accent { color: var(--gold); }
+    .kpi-val.green { color: var(--success); }
+    .kpi-val.red { color: var(--danger); }
+    .kpi-lbl { font: 500 10px 'Inter', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+
+    /* PROGRESS */
+    .progress-bar { height: 3px; background: var(--border); display: flex; flex-shrink: 0; }
+    .progress-seg { height: 100%; transition: width .4s; }
+
+    /* BOARD */
+    .board-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; min-height: 0; }
+    .board { display: flex; gap: 10px; padding: 14px 16px; min-width: max-content; height: 100%; align-items: flex-start; }
+
+    /* COLUMN */
+    .col { width: 282px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-height: calc(100vh - 230px); }
+    .col-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-lt); flex-shrink: 0; }
+    .col-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .col-label { font: 600 13px 'Inter', sans-serif; color: var(--txt); flex: 1; }
+    .col-badge { background: var(--bg); color: var(--txt-2); border-radius: 20px; padding: 1px 7px; font: 600 11px 'Inter', sans-serif; }
+    .col-total { font: 500 11px 'Inter', sans-serif; color: var(--txt-3); font-variant-numeric: tabular-nums; }
+    .col-cards { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 7px; scrollbar-width: thin; }
+    .col-cards.drag-over { background: color-mix(in srgb, var(--navy) 6%, transparent); }
+    .col-add { border: none; background: none; cursor: pointer; padding: 8px 12px; color: var(--txt-3); font: 500 12px 'Inter', sans-serif; text-align: left; border-top: 1px solid var(--border-lt); transition: color .15s; flex-shrink: 0; }
+    .col-add:hover { color: var(--navy); }
+    .empty-col { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px; color: var(--txt-3); font: 500 12px 'Inter', sans-serif; text-align: center; }
+
+    /* CARD */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; cursor: grab; position: relative; transition: box-shadow .15s; user-select: none; }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card.dragging { opacity: .5; }
+    .card-del { position: absolute; top: 8px; right: 8px; border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 11px; padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; }
+    .card:hover .card-del { opacity: 1; }
+    .card-del:hover { background: #fde8e8; color: var(--danger); }
+    .card-co { font: 600 13px 'Inter', sans-serif; color: var(--txt); padding-right: 20px; }
+    .card-person { font: 400 12px 'Inter', sans-serif; color: var(--txt-2); margin-top: 2px; }
+    .card-value { font: 600 13px 'Inter Tight', sans-serif; color: var(--gold); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .tag { border-radius: 4px; padding: 2px 6px; font: 600 10px 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+    .t-rail { background: #e8f0fe; color: #3A70D4; }
+    .t-new  { background: #e6f9f0; color: #219653; }
+    .t-ops  { background: #f3e8ff; color: #7c3aed; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .t-rail { background: rgba(58,112,212,.18); color: #7aadff; }
+      :root:not([data-theme="light"]) .t-new  { background: rgba(33,150,83,.18);  color: #4cd98a; }
+      :root:not([data-theme="light"]) .t-ops  { background: rgba(124,58,237,.18); color: #c084fc; }
+    }
+
+    /* ACTIONS */
+    .card-actions-block { margin-top: 8px; }
+    .actions-hd { font: 600 10px 'Inter', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .overdue-badge { background: #fde8e8; color: var(--danger); border-radius: 4px; padding: 1px 5px; font-size: 10px; }
+    .action-row { display: flex; align-items: flex-start; gap: 6px; padding: 2px 0; }
+    .action-row input[type="checkbox"] { margin-top: 2px; accent-color: var(--navy); flex-shrink: 0; }
+    .action-txt { font: 400 12px 'Inter', sans-serif; color: var(--txt-2); flex: 1; line-height: 1.4; }
+    .action-txt.done { text-decoration: line-through; color: var(--txt-3); }
+    .due-badge { font: 500 10px 'Inter', sans-serif; border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
+    .due-overdue { background: #fde8e8; color: var(--danger); }
+    .due-soon    { background: #fff4e6; color: var(--warn); }
+    .due-ok      { background: #e6f9f0; color: var(--success); }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-lt); }
+    .assignee-row { display: flex; align-items: center; gap: 5px; font: 500 11px 'Inter', sans-serif; color: var(--txt-3); }
+    .avi { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 9px 'Inter', sans-serif; color: #fff; }
+    .av-navy { background: var(--navy); }
+    .av-gold { background: var(--gold); }
+    .av-blue { background: #3A70D4; }
+    .card-date { font: 400 11px 'Inter', sans-serif; color: var(--txt-3); }
+
+    /* MODAL */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; align-items: flex-start; justify-content: center; padding: 20px 16px; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); padding: 24px; margin: auto; }
+    .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .modal-stage-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .modal-title { font: 700 17px 'Inter Tight', sans-serif; color: var(--txt); flex: 1; }
+    .modal-close { border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 18px; padding: 2px 6px; border-radius: 6px; }
+    .modal-close:hover { background: var(--bg); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .fspan { grid-column: 1/-1; }
+    .field label { display: block; font: 600 11px 'Inter', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px; color: var(--txt); font: 400 13px 'Inter', sans-serif; outline: none; transition: border-color .15s; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--navy); }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .ai-section-title { font: 600 12px 'Inter', sans-serif; color: var(--txt-2); margin: 18px 0 10px; }
+    .btn-add-ai { border: 1px dashed var(--border); background: none; cursor: pointer; color: var(--txt-3); font: 500 12px 'Inter', sans-serif; border-radius: 7px; padding: 7px 12px; width: 100%; text-align: center; transition: all .15s; margin-bottom: 16px; }
+    .btn-add-ai:hover { border-color: var(--navy); color: var(--navy); }
+    .ai-row { display: flex; gap: 8px; align-items: center; margin-bottom: 7px; }
+    .ai-row input[type="text"] { flex: 1; }
+    .ai-row input[type="date"] { width: 130px; flex-shrink: 0; }
+    .ai-del { border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 14px; padding: 4px; }
+    .ai-del:hover { color: var(--danger); }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .btn { border-radius: 8px; padding: 9px 20px; font: 600 13px 'Inter', sans-serif; cursor: pointer; border: none; transition: all .15s; }
+    .btn-secondary { background: var(--bg); color: var(--txt-2); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-mid); }
+    .btn-new { background: var(--navy); color: #fff; border: none; border-radius: 8px; padding: 6px 14px; font: 600 12px 'Inter', sans-serif; cursor: pointer; }
+    .btn-new:hover { background: var(--navy-mid); }
+    .btn-dng { background: #fde8e8; color: var(--danger); }
+    .btn-dng:hover { background: var(--danger); color: #fff; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a2a3a; color: #fff; border-radius: 10px; padding: 10px 18px; font: 500 13px 'Inter', sans-serif; box-shadow: var(--shadow-lg); z-index: 999; transition: transform .25s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 600px) { .nav-search { display: none; } .sync-label { display: none; } }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-brand" href="#"><em>TSRS</em></a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tabSales" onclick="switchBoard('sales')">Sales</button>
+    <button class="nav-tab" id="tabOps" onclick="switchBoard('operations')">Operations</button>
+  </div>
+  <div class="nav-search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="navSearch" placeholder="Search…" oninput="onSearch()"/>
+  </div>
+  <div class="sync-row">
+    <div class="sync-dot" id="syncDot"></div>
+    <span class="sync-label" id="syncLabel">Local</span>
+  </div>
+  <button class="btn-install" id="btnInstall">Install App</button>
+</nav>
+
+<div class="setup-banner" id="setupBanner">
+  ⚡ Live sync not active — data stored locally only. Add your Supabase URL &amp; key to enable real-time collaboration.
+</div>
+
+<div class="sub-head">
+  <div class="sub-row">
+    <span class="page-title" id="pageTitle">Sales Pipeline</span>
+    <span class="page-meta" id="pageMeta"></span>
+    <button class="btn-new" style="margin-left:auto" onclick="openModal(null)">+ New</button>
+  </div>
+  <div class="sub-row">
+    <div class="pills" id="filterPills"></div>
+  </div>
+  <div class="bs-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="boardSearch" placeholder="Search cards…" oninput="onSearch()"/>
+    <button class="btn-clear" id="btnClear" onclick="clearSearch()">✕</button>
+  </div>
+</div>
+
+<div class="kpi-strip" id="kpiStrip"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-stage-dot" id="modalStageDot"></div>
+      <span class="modal-title" id="modalTitle">New Card</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field fspan">
+        <label>Company / Topic</label>
+        <input type="text" id="fCompany" placeholder="Company name or topic"/>
+      </div>
+      <div class="field">
+        <label>Contact</label>
+        <input type="text" id="fContact" placeholder="Name"/>
+      </div>
+      <div class="field">
+        <label>Assignee</label>
+        <select id="fAssignee">
+          <option value="JV">JV — Jorge Velasco</option>
+          <option value="LN">LN — Looney</option>
+          <option value="ER">ER — Ernie</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Stage</label>
+        <select id="fStage" onchange="updateModalDot()"></select>
+      </div>
+      <div class="field">
+        <label>Value ($)</label>
+        <input type="number" id="fValue" placeholder="0" min="0"/>
+      </div>
+      <div class="field">
+        <label>Tags (comma-separated)</label>
+        <input type="text" id="fTags" placeholder="rail, new"/>
+      </div>
+      <div class="field fspan">
+        <label>Notes</label>
+        <textarea id="fNotes" placeholder="Context, status, or next steps…"></textarea>
+      </div>
+    </div>
+    <div class="ai-section-title">Action Items</div>
+    <div id="aiList"></div>
+    <button class="btn-add-ai" onclick="addAI()">+ Add action item</button>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-dng" id="btnDelete" onclick="deleteFromModal()" style="display:none">Delete</button>
+      <button class="btn btn-primary" onclick="saveCard()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ── SUPABASE CONFIG — replace with your project values ── */
+const SUPABASE_URL = 'https://rymjufmsosfbattorgcx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uMJQCIq1zwW2WWJ26ZBrRA_SXuP5rtD';
+
+/* ── BOARD DEFINITIONS ── */
+const BOARDS = {
+  sales: {
+    title: 'Sales Pipeline',
+    stages: [
+      { id:'prospect',    label:'Prospect',    color:'#5B8DEF' },
+      { id:'qualified',   label:'Qualified',   color:'#3A70D4' },
+      { id:'proposal',    label:'Proposal',    color:'#C8972A' },
+      { id:'negotiation', label:'Negotiation', color:'#E17A2A' },
+      { id:'closed-won',  label:'Closed Won',  color:'#219653' },
+      { id:'closed-lost', label:'Closed Lost', color:'#D63031' },
+    ],
+    pills: [{id:'all',label:'All'},{id:'rail',label:'Rail'},{id:'new',label:'New'},{id:'overdue',label:'Overdue'}],
+  },
+  operations: {
+    title: 'Operations Board',
+    stages: [
+      { id:'backlog', label:'Backlog',     color:'#8A96A8' },
+      { id:'inprog',  label:'In Progress', color:'#5B8DEF' },
+      { id:'blocked', label:'Blocked',     color:'#D63031' },
+      { id:'review',  label:'Review',      color:'#C8972A' },
+      { id:'done',    label:'Done',        color:'#219653' },
+    ],
+    pills: [{id:'all',label:'All'},{id:'ops',label:'Ops'},{id:'overdue',label:'Overdue'}],
+  },
+};
+
+const AVS = { JV:{i:'JV',c:'av-navy'}, LN:{i:'LN',c:'av-gold'}, ER:{i:'ER',c:'av-blue'} };
+const TAG_CLS = { rail:'t-rail', new:'t-new', ops:'t-ops' };
+
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+
+/* ── SEED DATA ── */
+const SEED = [
+  // SALES
+  {id:uid(),board:'sales',stage:'prospect',company:'Road and Rail',contact:'Frankie Hernandez',value:0,assignee:'JV',tags:['rail'],notes:'Will send work once ICL is received. Referred Neil Fraser at InterOceanic Corporation. Status of shipped castings not confirmed.',created:'2026-12-03',actions:[{id:uid(),text:'Confirm status of shipped castings',due:'2026-12-15',done:false},{id:uid(),text:'Follow up once ICL received',due:'2027-01-10',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'SA Rail',contact:'Sam',value:0,assignee:'JV',tags:['rail'],notes:'No response to outreach. Another attempt planned. Early morning works best.',created:'2026-12-03',actions:[{id:uid(),text:'Follow up with Sam — try early morning',due:'2026-12-15',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'BNSF Fort Worth',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Contact received shirts and hats; replied he would keep team posted. Post-ICL follow up planned.',created:'2026-12-03',actions:[{id:uid(),text:'Follow up post-ICL with capabilities update',due:'2027-01-15',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'InterOceanic Corporation',contact:'Neil Fraser',value:0,assignee:'ER',tags:['rail'],notes:'Referred by Frankie Hernandez. Group call to be arranged by Ernie.',created:'2026-12-03',actions:[{id:uid(),text:'Contact Neil Fraser and arrange group call',due:'2026-12-20',done:false}]},
+  {id:uid(),board:'sales',stage:'qualified',company:'HC Chandler',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Has price sheet and vendor form. ~3 castings/month potential, not a commitment.',created:'2026-12-03',actions:[{id:uid(),text:'Confirm vendor setup status',due:'2026-12-15',done:false}]},
+  {id:uid(),board:'sales',stage:'qualified',company:'Curry Rail',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Waiting on ICL. Vendor setup status unclear.',created:'2026-12-03',actions:[{id:uid(),text:'Check vendor setup status',due:'2026-12-15',done:false},{id:uid(),text:'Follow up once ICL received',due:'2027-01-10',done:false}]},
+  {id:uid(),board:'sales',stage:'qualified',company:'Comet',contact:'',value:0,assignee:'LN',tags:['rail'],notes:"Vendor setup pending. Need Matt's contact info to proceed.",created:'2026-12-03',actions:[{id:uid(),text:"Resend Matt's Comet contact info for vendor setup",due:'2026-12-15',done:false}]},
+  {id:uid(),board:'sales',stage:'proposal',company:'Mexico Gauge Request',contact:'Alberto (referral)',value:0,assignee:'LN',tags:['rail'],notes:"Pricing nearly final at 50% markup. Winchester terms pending. PDF to go out with Gladys's qualification form.",created:'2026-12-03',actions:[{id:uid(),text:"Send Mexico gauge pricing PDF + Gladys's qualification form",due:'2026-12-10',done:false},{id:uid(),text:'Ask Winchester about terms for Truck Systems and Central California Railcar',due:'2026-12-04',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'Patterson Site',contact:'',value:27000,assignee:'JV',tags:['rail'],notes:'Members supported concept. Budget deferred to early January 2027. Core cost ~$24K, up to $30K.',created:'2026-12-03',actions:[{id:uid(),text:'Price gauges through Liberty and Greenbrier; compare vs. cutting/calibrating locally',due:'2026-12-31',done:false},{id:uid(),text:'Revisit Patterson budget — each partner to consider contribution',due:'2027-01-10',done:false}]},
+  {id:uid(),board:'sales',stage:'prospect',company:'Post-ICL Outreach',contact:'',value:0,assignee:'JV',tags:['rail','new'],notes:'Plan: update website with ICL cert and video stills, refresh flyer/one-pager, Salesforce blast to ~1,000 contacts.',created:'2026-12-03',actions:[{id:uid(),text:'Update website with ICL certification and video stills',due:'2027-01-15',done:false},{id:uid(),text:'Refresh sales flyer/one-pager',due:'2027-01-15',done:false},{id:uid(),text:'Salesforce blast to ~1,000 contacts',due:'2027-01-20',done:false}]},
+  // OPERATIONS
+  {id:uid(),board:'operations',stage:'backlog',company:'Bolster/Side Frame Flowcharts',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Integrate with shop computer for step-by-step procedures and forms. Target Q1–Q2 2027.',created:'2026-12-03',actions:[{id:uid(),text:'Draft procedure integration plan for shop computer',due:'2027-02-01',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'One-Sheet Completion Packet',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Proposed at Dec 3 meeting. Standardize job completion documentation.',created:'2026-12-03',actions:[{id:uid(),text:'Draft one-sheet packet template',due:'2027-01-15',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'Gauge Tags — Printing & QR Codes',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Tags drafted. Evaluating improved printing method or QR codes.',created:'2026-12-03',actions:[{id:uid(),text:'Evaluate QR code vs. improved print options',due:'2026-12-31',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'Drive Audit vs. Master Doc List',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Audit planned but not yet run. Align Google Drive against master document list.',created:'2026-12-03',actions:[{id:uid(),text:'Run Drive audit against master document list',due:'2027-01-15',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'Admin Document Separation — Procedure 2.7',contact:'',value:0,assignee:'JV',tags:['ops'],notes:"Decided Dec 3: separate admin docs from quality docs. Add admin prefix, store under Sales. Revise Procedure 2.7.",created:'2026-12-03',actions:[{id:uid(),text:'Revise Procedure 2.7 to add admin prefix and separate storage',due:'2026-12-20',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'Dayton Staffing — Prospective Hire',contact:'Matt Rose',value:0,assignee:'ER',tags:['ops'],notes:"Matt Rose, formerly of Greenbrier's Rule 1 program in Empire, discussed as prospective hire. Dayton remains understaffed.",created:'2026-12-03',actions:[{id:uid(),text:'Follow up on Matt Rose hiring conversation',due:'2027-01-10',done:false}]},
+  {id:uid(),board:'operations',stage:'backlog',company:'QA Conference Prep',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'QA conference is February 2027. Prep and registration needed.',created:'2026-12-03',actions:[{id:uid(),text:'Register for QA conference — February 2027',due:'2027-01-15',done:false}]},
+];
+
+/* ── STATE ── */
+let cards = [], activeBoard = 'sales', activeFilter = 'all', dragId = null, editId = null;
+let sb = null, isLive = false;
+const NOW = new Date(); NOW.setHours(0,0,0,0);
+const configured = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
+
+/* ── SYNC ── */
+function setSyncState(s) {
+  document.getElementById('syncDot').className = 'sync-dot'+(s==='live'?' live':s==='error'?' error':'');
+  document.getElementById('syncLabel').textContent = s==='live'?'Live':s==='error'?'Error':'Local';
+  isLive = s==='live';
+}
+
+async function initSupabase() {
+  if (!configured) { document.getElementById('setupBanner').classList.add('show'); setSyncState('local'); loadLocal(); return; }
+  try {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { data, error } = await sb.from('cards').select('*');
+    if (error) throw error;
+    if (!data || !data.length) {
+      await sb.from('cards').upsert(SEED);
+      cards = SEED;
+    } else { cards = data; }
+    setSyncState('live');
+    subscribeRealtime();
+    renderAll();
+  } catch(e) { console.error(e); setSyncState('error'); loadLocal(); }
+}
+
+function subscribeRealtime() {
+  if (!sb) return;
+  sb.channel('cards-live').on('postgres_changes',{event:'*',schema:'public',table:'cards'}, p => {
+    if (p.eventType === 'INSERT' || p.eventType === 'UPDATE') {
+      const i = cards.findIndex(c=>c.id===p.new.id);
+      if (i>=0) cards[i]=p.new; else cards.push(p.new);
+    } else if (p.eventType === 'DELETE') { cards = cards.filter(c=>c.id!==p.old.id); }
+    renderAll();
+  }).subscribe();
+}
+
+function loadLocal() {
+  try { cards = JSON.parse(localStorage.getItem('tsrs_v3')||'null') || SEED; } catch(e) { cards = SEED; }
+  renderAll();
+}
+
+function saveLocal() { try { localStorage.setItem('tsrs_v3', JSON.stringify(cards)); } catch(e) {} }
+
+async function upsertCard(card) {
+  if (isLive && sb) {
+    const {error} = await sb.from('cards').upsert(card);
+    if (error) { toast('Sync error — saved locally'); saveLocal(); }
+  } else { saveLocal(); }
+}
+
+async function removeCard(id) {
+  cards = cards.filter(c=>c.id!==id);
+  if (isLive && sb) { await sb.from('cards').delete().eq('id',id); } else { saveLocal(); }
+}
+
+/* ── HELPERS ── */
+function money(v) { return v ? '$'+Number(v).toLocaleString() : ''; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function dueCls(d) {
+  if (!d) return 'ok';
+  const diff = (new Date(d)-NOW)/86400000;
+  return diff < 0 ? 'overdue' : diff <= 3 ? 'soon' : 'ok';
+}
+function dueFmt(d) {
+  if (!d) return '';
+  const diff = Math.round((new Date(d)-NOW)/86400000);
+  if (diff < 0) return Math.abs(diff)+'d late';
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  return d.slice(5).replace('-','/');
+}
+
+/* ── RENDER ── */
+function renderAll() { renderBoard(); renderKPI(); renderProgress(); }
+function getStages() { return BOARDS[activeBoard].stages; }
+
+function matchFilter(c) {
+  if (c.board !== activeBoard) return false;
+  const q = (document.getElementById('boardSearch').value || document.getElementById('navSearch').value || '').trim().toLowerCase();
+  if (q && !c.company.toLowerCase().includes(q) && !(c.contact||'').toLowerCase().includes(q)) return false;
+  if (activeFilter === 'all') return true;
+  if (activeFilter === 'overdue') return c.actions.some(a=>!a.done&&a.due&&dueCls(a.due)==='overdue');
+  return (c.tags||[]).includes(activeFilter);
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  const vis = cards.filter(matchFilter);
+  getStages().forEach(stage => {
+    const sl = vis.filter(c=>c.stage===stage.id);
+    const sv = sl.reduce((s,c)=>s+(Number(c.value)||0),0);
+    const col = document.createElement('div');
+    col.className='col'; col.dataset.s=stage.id;
+    col.innerHTML=`
+      <div class="col-head">
+        <span class="col-dot" style="background:${stage.color}"></span>
+        <span class="col-label">${stage.label}</span>
+        <span class="col-badge">${sl.length}</span>
+        ${sv?`<span class="col-total">${money(sv)}</span>`:''}
+      </div>
+      <div class="col-cards" id="cc-${stage.id}">
+        ${sl.length?sl.map(renderCard).join(''):`<div class="empty-col"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="11" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="16" width="13" height="3" rx="1.5" fill="currentColor"/></svg>Nothing here</div>`}
+      </div>
+      <button class="col-add" onclick="openModal('${stage.id}')">+ Add</button>`;
+    const cc = col.querySelector('.col-cards');
+    cc.addEventListener('dragover',e=>{e.preventDefault();cc.classList.add('drag-over');});
+    cc.addEventListener('dragleave',()=>cc.classList.remove('drag-over'));
+    cc.addEventListener('drop',e=>{
+      e.preventDefault();cc.classList.remove('drag-over');
+      if(dragId){const c=cards.find(x=>x.id===dragId);if(c){c.stage=stage.id;upsertCard(c);renderAll();toast('Moved to '+stage.label);}dragId=null;}
+    });
+    board.appendChild(col);
+  });
+  const bc = cards.filter(c=>c.board===activeBoard);
+  const active = bc.filter(c=>!['closed-won','closed-lost','done'].includes(c.stage));
+  const tv = active.reduce((s,c)=>s+(Number(c.value)||0),0);
+  document.getElementById('pageMeta').textContent=`${active.length} active · ${money(tv)||'$0'} in progress`;
+}
+
+function renderCard(c) {
+  const av = AVS[c.assignee]||{i:c.assignee,c:'av-navy'};
+  const od = c.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length;
+  const tags = (c.tags||[]).map(t=>`<span class="tag ${TAG_CLS[t]||'t-new'}">${t}</span>`).join('');
+  const ais = c.actions.length?`
+    <div class="card-actions-block">
+      <div class="actions-hd">Actions${od?`<span class="overdue-badge">${od} overdue</span>`:''}</div>
+      ${c.actions.map(a=>`
+        <div class="action-row">
+          <input type="checkbox" ${a.done?'checked':''} onchange="toggleAction('${c.id}','${a.id}',this.checked)" onclick="event.stopPropagation()"/>
+          <span class="action-txt ${a.done?'done':''}">${esc(a.text)}</span>
+          ${a.due?`<span class="due-badge due-${dueCls(a.due)}">${dueFmt(a.due)}</span>`:''}
+        </div>`).join('')}
+    </div>`:'';
+  return `<div class="card" id="c-${c.id}" draggable="true" ondragstart="startDrag('${c.id}')" ondragend="endDrag()" onclick="editCard('${c.id}')">
+    <button class="card-del" onclick="event.stopPropagation();delCard('${c.id}')">✕</button>
+    <div class="card-co">${esc(c.company)}</div>
+    ${c.contact?`<div class="card-person">${esc(c.contact)}</div>`:''}
+    ${c.value?`<div class="card-value">${money(c.value)}</div>`:''}
+    ${tags?`<div class="card-tags">${tags}</div>`:''}
+    ${ais}
+    <div class="card-foot">
+      <div class="assignee-row"><div class="avi ${av.c}">${av.i}</div>${av.i}</div>
+      <div class="card-date">${c.created||''}</div>
+    </div>
+  </div>`;
+}
+
+function renderKPI() {
+  const bc = cards.filter(c=>c.board===activeBoard);
+  const oa = bc.reduce((s,c)=>s+c.actions.filter(a=>!a.done).length,0);
+  const od = bc.reduce((s,c)=>s+c.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length,0);
+  let tiles;
+  if (activeBoard==='sales') {
+    const tv=bc.reduce((s,c)=>s+(Number(c.value)||0),0);
+    const won=bc.filter(c=>c.stage==='closed-won');
+    const wv=won.reduce((s,c)=>s+(Number(c.value)||0),0);
+    tiles=[{v:bc.length,l:'Leads',cls:''},{v:money(tv)||'$0',l:'Pipeline Value',cls:'accent'},{v:won.length,l:'Closed Won',cls:'green'},{v:money(wv)||'$0',l:'Won Value',cls:'accent'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
+  } else {
+    tiles=[{v:bc.length,l:'Tasks',cls:''},{v:bc.filter(c=>c.stage==='inprog').length,l:'In Progress',cls:''},{v:bc.filter(c=>c.stage==='blocked').length,l:'Blocked',cls:bc.filter(c=>c.stage==='blocked').length?'red':''},{v:bc.filter(c=>c.stage==='done').length,l:'Done',cls:'green'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
+  }
+  document.getElementById('kpiStrip').innerHTML=tiles.map(t=>`<div class="kpi"><div class="kpi-val ${t.cls}">${t.v}</div><div class="kpi-lbl">${t.l}</div></div>`).join('');
+}
+
+function renderProgress() {
+  const bc=cards.filter(c=>c.board===activeBoard);
+  if (!bc.length){document.getElementById('progressBar').innerHTML='';return;}
+  document.getElementById('progressBar').innerHTML=getStages().map(s=>{
+    const pct=(bc.filter(c=>c.stage===s.id).length/bc.length*100).toFixed(1);
+    return `<div class="progress-seg" style="width:${pct}%;background:${s.color}"></div>`;
+  }).join('');
+}
+
+function renderPills() {
+  document.getElementById('filterPills').innerHTML=BOARDS[activeBoard].pills.map(p=>
+    `<button class="pill${activeFilter===p.id?' active':''}" onclick="setFilter('${p.id}',this)">${p.label}</button>`
+  ).join('');
+}
+
+/* ── BOARD SWITCH ── */
+function switchBoard(board) {
+  activeBoard=board; activeFilter='all';
+  document.getElementById('tabSales').classList.toggle('active',board==='sales');
+  document.getElementById('tabOps').classList.toggle('active',board==='operations');
+  document.getElementById('pageTitle').textContent=BOARDS[board].title;
+  renderPills(); renderAll();
+}
+
+/* ── DRAG ── */
+function startDrag(id){dragId=id;document.getElementById('c-'+id)?.classList.add('dragging');}
+function endDrag(){if(dragId)document.getElementById('c-'+dragId)?.classList.remove('dragging');dragId=null;}
+
+/* ── FILTER / SEARCH ── */
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderAll();
+}
+function onSearch(){
+  const q=document.getElementById('boardSearch').value||document.getElementById('navSearch').value;
+  document.getElementById('btnClear').style.display=q?'block':'none';
+  renderAll();
+}
+function clearSearch(){
+  document.getElementById('boardSearch').value='';
+  document.getElementById('navSearch').value='';
+  document.getElementById('btnClear').style.display='none';
+  renderAll();
+}
+
+/* ── ACTIONS ── */
+function toggleAction(cid,aid,done){
+  const c=cards.find(x=>x.id===cid);if(!c)return;
+  const a=c.actions.find(x=>x.id===aid);if(a){a.done=done;upsertCard(c);renderAll();}
+}
+async function delCard(id){await removeCard(id);renderAll();toast('Card deleted');}
+
+/* ── MODAL ── */
+function getStageColor(sid){return (getStages().find(x=>x.id===sid)||{color:'#8A96A8'}).color;}
+function updateModalDot(){document.getElementById('modalStageDot').style.background=getStageColor(document.getElementById('fStage').value);}
+function populateStageSelect(sel){
+  const el=document.getElementById('fStage');
+  el.innerHTML=getStages().map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${s.label}</option>`).join('');
+  updateModalDot();
+}
+
+function openModal(stageId){
+  editId=null;
+  document.getElementById('modalTitle').textContent='New Card';
+  document.getElementById('btnDelete').style.display='none';
+  ['fCompany','fContact','fValue','fTags','fNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fAssignee').value='JV';
+  document.getElementById('aiList').innerHTML='';
+  populateStageSelect(stageId||getStages()[0].id);
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.getElementById('fCompany').focus();
+}
+
+function editCard(id){
+  const c=cards.find(x=>x.id===id);if(!c)return;
+  editId=id;
+  document.getElementById('modalTitle').textContent=c.company||'Edit Card';
+  document.getElementById('btnDelete').style.display='block';
+  document.getElementById('fCompany').value=c.company||'';
+  document.getElementById('fContact').value=c.contact||'';
+  document.getElementById('fAssignee').value=c.assignee||'JV';
+  document.getElementById('fValue').value=c.value||'';
+  document.getElementById('fTags').value=(c.tags||[]).join(', ');
+  document.getElementById('fNotes').value=c.notes||'';
+  populateStageSelect(c.stage);
+  document.getElementById('aiList').innerHTML=(c.actions||[]).map((a,i)=>aiRowHTML(a,i)).join('');
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function aiRowHTML(a,i){
+  return `<div class="ai-row" id="ai-${i}"><input type="text" class="ai-txt" placeholder="Action item…" value="${esc(a.text)}"/><input type="date" class="ai-due" value="${a.due||''}"/><button class="ai-del" onclick="removeAI(${i})">✕</button></div>`;
+}
+
+function addAI(){
+  const list=document.getElementById('aiList');
+  const i=list.children.length;
+  const row=document.createElement('div');
+  row.className='ai-row'; row.id='ai-'+i;
+  row.innerHTML=`<input type="text" class="ai-txt" placeholder="Action item…"/><input type="date" class="ai-due"/><button class="ai-del" onclick="removeAI(${i})">✕</button>`;
+  list.appendChild(row);
+  row.querySelector('.ai-txt').focus();
+}
+
+function removeAI(i){document.getElementById('ai-'+i)?.remove();}
+
+function collectAI(existing){
+  return Array.from(document.querySelectorAll('#aiList .ai-row')).map((row,i)=>{
+    const txt=row.querySelector('.ai-txt').value.trim();
+    const due=row.querySelector('.ai-due').value;
+    const ex=existing&&existing[i];
+    return {id:ex?.id||uid(),text:txt,due,done:ex?.done||false};
+  }).filter(a=>a.text);
+}
+
+async function saveCard(){
+  const company=document.getElementById('fCompany').value.trim();
+  if(!company){document.getElementById('fCompany').focus();return;}
+  const existing=editId?cards.find(x=>x.id===editId):null;
+  const card={
+    id:editId||uid(), board:activeBoard,
+    stage:document.getElementById('fStage').value,
+    company,
+    contact:document.getElementById('fContact').value.trim(),
+    value:parseFloat(document.getElementById('fValue').value)||0,
+    assignee:document.getElementById('fAssignee').value,
+    tags:document.getElementById('fTags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    notes:document.getElementById('fNotes').value.trim(),
+    created:existing?.created||new Date().toISOString().slice(0,10),
+    actions:collectAI(existing?.actions||[]),
+    updated_at:new Date().toISOString(),
+  };
+  if(editId){const i=cards.findIndex(x=>x.id===editId);if(i>=0)cards[i]=card;else cards.push(card);}
+  else{cards.push(card);}
+  await upsertCard(card);
+  renderAll(); closeModal();
+  toast(editId?'Card updated':'Card added');
+}
+
+async function deleteFromModal(){
+  if(!editId)return;
+  await removeCard(editId);
+  renderAll(); closeModal();
+  toast('Card deleted');
+}
+
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('open');editId=null;}
+document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target===document.getElementById('modalBackdrop'))closeModal();});
+
+/* ── TOAST ── */
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+/* ── PWA ── */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('btnInstall').style.display='block';
+});
+document.getElementById('btnInstall').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  if(outcome==='accepted'){document.getElementById('btnInstall').style.display='none';toast('App installed!');}
+  deferredPrompt=null;
+});
+window.addEventListener('appinstalled',()=>{document.getElementById('btnInstall').style.display='none';});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+
+/* ── INIT ── */
+switchBoard('sales');
+initSupabase();
+</script>
+</body>
+</html>
