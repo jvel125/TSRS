@@ -1,29 +1,33 @@
-// Replacement crank handle (clear part), v2. Scaled from photos; verify with calipers
+// Replacement crank handle (clear part), v3. Overall length measured (30.5);
+// other dims scaled from photos to match; verify with calipers
 // (see crank_handle_caliper_check.pdf). All dimensions in mm.
 // Z = 0 is the underside: hub face, rib and knob pad all sit on this plane.
 
 $fn = 96;
 
-LENGTH    = 19.0;  // bore center to knob center
-HUB_D     = 9.5;   // hub outer diameter
-HUB_H     = 5.5;   // hub total height
-HOLE_D    = 3.0;   // bore (shaft + 0.2 clearance)
+OVERALL   = 30.5;  // MEASURED: hub edge to knob edge
+HUB_D     = 10.9;   // hub outer diameter
+HUB_H     = 6.3;   // hub total height
+HOLE_D    = 3.5;   // bore (shaft + 0.2 clearance)
 HOLE_FLAT = 0;     // >0 = D-shaped bore, distance cut off one side
 
 // underside hub pocket with notched inner collar
-POCKET_D     = 7.5;  // pocket outer diameter (outer wall ID)
-COLLAR_D     = 5.5;  // inner collar OD around the bore
-POCKET_DEPTH = 1.2;
-SLOT_W       = 1.0;  // 4 radial slots through the collar
+POCKET_D     = 8.6;  // pocket outer diameter (outer wall ID)
+COLLAR_D     = 6.3;  // inner collar OD around the bore
+POCKET_DEPTH = 1.4;
+SLOT_W       = 1.2;  // 4 radial slots through the collar
 SLOTS        = 4;
 
-ARM_T     = 2.2;   // arm plate thickness
-ARM_W_HUB = 7.5;   // arm width at hub end
-ARM_W_KNB = 5.5;   // arm width at knob end
-RIB_W     = 1.0;   // underside center rib width
-RIB_H     = 1.5;   // rib height (lifts the plate off the underside plane)
-KNOB_D    = 5.5;   // knob dome / underside pad diameter
-KNOB_H    = 1.8;   // knob dome height above plate top
+ARM_T     = 2.5;   // arm plate thickness
+ARM_W_HUB = 8.6;   // arm width at hub end
+ARM_W_KNB = 6.3;   // arm width at knob end
+RIB_W     = 1.2;   // underside center rib width
+RIB_H     = 1.7;   // rib height (lifts the plate off the underside plane)
+KNOB_D    = 6.3;   // knob dome / underside pad diameter
+KNOB_H    = 2.1;   // knob dome height above plate top
+
+LENGTH    = OVERALL - HUB_D/2 - KNOB_D/2;  // bore center to knob center
+echo(LENGTH = LENGTH, OVERALL_CHECK = HUB_D/2 + LENGTH + KNOB_D/2);
 
 PLATE_Z = RIB_H;
 TOP_Z   = RIB_H + ARM_T;
