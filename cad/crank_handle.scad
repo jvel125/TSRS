@@ -7,7 +7,7 @@
 $fn = 96;
 
 OVERALL   = 30.5;  // MEASURED: hub edge to knob edge
-HUB_D     = 10.9;   // hub outer diameter
+HUB_D     = 10.0;   // hub outer diameter  MEASURED
 HUB_H     = 6.3;   // hub total height
 SCREW_D   = 3.5;   // screw shank diameter (#6 = 3.5, #8 = 4.2, M3 = 3.0, M4 = 4.0)
 SCREW_CLR = 0.3;   // free-turn clearance so the clip swivels
@@ -15,14 +15,14 @@ HOLE_D    = SCREW_D + SCREW_CLR;
 HOLE_FLAT = 0;     // >0 = D-shaped bore, distance cut off one side
 
 // underside hub pocket with notched inner collar
-POCKET_D     = 8.6;  // pocket outer diameter (outer wall ID)
-COLLAR_D     = 6.3;  // inner collar OD around the bore
+POCKET_D     = 7.9;  // pocket outer diameter (outer wall ID)
+COLLAR_D     = 5.8;  // inner collar OD around the bore
 POCKET_DEPTH = 1.4;
 SLOT_W       = 1.2;  // 4 radial slots through the collar
 SLOTS        = 4;
 
 ARM_T     = 2.5;   // arm plate thickness
-ARM_W_HUB = 8.6;   // arm width at hub end
+ARM_W_HUB = 7.9;   // arm width at hub end
 ARM_W_KNB = 6.3;   // arm width at knob end
 RIB_W     = 1.2;   // underside center rib width
 RIB_H     = 1.7;   // rib height (lifts the plate off the underside plane)
