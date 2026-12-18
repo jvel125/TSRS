@@ -9,9 +9,8 @@ $fn = 96;
 OVERALL   = 30.5;  // MEASURED: hub edge to knob edge
 HUB_D     = 10.0;   // hub outer diameter  MEASURED
 HUB_H     = 6.3;   // hub total height
-SCREW_D   = 3.5;   // screw shank diameter (#6 = 3.5, #8 = 4.2, M3 = 3.0, M4 = 4.0)
-SCREW_CLR = 0.3;   // free-turn clearance so the clip swivels
-HOLE_D    = SCREW_D + SCREW_CLR;
+HOLE_D    = 3.9;   // screw hole  MEASURED on original (fits #6 / M3.5 with free-turn clearance)
+HOLE_COMP = 0.1;   // printer compensation: FDM holes print small; set 0 if your slicer compensates
 HOLE_FLAT = 0;     // >0 = D-shaped bore, distance cut off one side
 
 // underside hub pocket with notched inner collar
@@ -43,7 +42,7 @@ module arm2d()
 
 module bore()
   difference() {
-    translate([0, 0, -1]) cylinder(d = HOLE_D, h = HUB_H + 2);
+    translate([0, 0, -1]) cylinder(d = HOLE_D + HOLE_COMP, h = HUB_H + 2);
     if (HOLE_FLAT > 0)
       translate([HOLE_D/2 - HOLE_FLAT, -HOLE_D, -2]) cube([HOLE_D, 2*HOLE_D, HUB_H + 4]);
   }
