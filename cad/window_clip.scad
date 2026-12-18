@@ -1,7 +1,7 @@
 // Replacement window clip (clear part), v6 (final). Pivots on a screw through the hub.
 // Overall length measured (30.5);
 // other dims scaled from photos to match; verify with calipers
-// (see crank_handle_caliper_check.pdf). All dimensions in mm.
+// (see window_clip_caliper_check.pdf). All dimensions in mm.
 // Z = 0 is the hub underside (bench). The arm floats above it: a matching
 // dome on each side of the knob end, the lower dome stopping BENCH_GAP above Z = 0.
 // Square counterbore for the screw head is in the hub top. Center rib on top.
