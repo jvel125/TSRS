@@ -2,7 +2,8 @@
 // Overall length measured (30.5);
 // other dims scaled from photos to match; verify with calipers
 // (see crank_handle_caliper_check.pdf). All dimensions in mm.
-// Z = 0 is the underside: hub face, rib and knob pad all sit on this plane.
+// Z = 0 is the flat underside: hub face and arm plate sit on this plane.
+// Center rib and knob dome are on the top side.
 
 $fn = 96;
 
@@ -23,19 +24,18 @@ SLOTS        = 4;
 ARM_T     = 2.9;   // arm plate thickness  MEASURED
 ARM_W_HUB = 7.9;   // arm width at hub end
 ARM_W_KNB = 6.3;   // arm width at knob end
-RIB_W     = 1.2;   // underside center rib width
-RIB_H     = 2.7;   // rib height (lifts the plate off the underside plane)  MEASURED
-KNOB_D    = 6.3;   // knob dome / underside pad diameter
+RIB_W     = 1.2;   // top center rib width
+RIB_H     = 2.7;   // top rib height above plate  MEASURED (underside is flat)
+KNOB_D    = 6.3;   // knob dome diameter
 KNOB_TOP  = 6.4;   // knob top above underside plane  MEASURED
 
 LENGTH    = OVERALL - HUB_D/2 - KNOB_D/2;  // bore center to knob center
 echo(LENGTH = LENGTH, OVERALL_CHECK = HUB_D/2 + LENGTH + KNOB_D/2);
 
-KNOB_H  = KNOB_TOP - RIB_H - ARM_T;  // dome height above plate top
+KNOB_H  = KNOB_TOP - ARM_T;  // dome height above plate top
 echo(KNOB_H = KNOB_H);
 
-PLATE_Z = RIB_H;
-TOP_Z   = RIB_H + ARM_T;
+TOP_Z   = ARM_T;
 
 module arm2d()
   hull() { circle(d = ARM_W_HUB); translate([0, LENGTH]) circle(d = ARM_W_KNB); }
@@ -60,9 +60,8 @@ module pocket()
 difference() {
   union() {
     cylinder(d = HUB_D, h = HUB_H);                                    // hub
-    translate([0, 0, PLATE_Z]) linear_extrude(ARM_T) arm2d();           // arm plate
-    translate([-RIB_W/2, 0, 0]) cube([RIB_W, LENGTH, RIB_H + 0.01]);    // underside rib
-    translate([0, LENGTH, 0]) cylinder(d = KNOB_D, h = RIB_H + 0.01);   // underside knob pad
+    linear_extrude(ARM_T) arm2d();                                      // arm plate
+    translate([-RIB_W/2, 0, ARM_T - 0.01]) cube([RIB_W, LENGTH, RIB_H + 0.01]); // top rib
     translate([0, LENGTH, TOP_Z])                                       // top knob dome
       scale([1, 1, KNOB_H / (KNOB_D/2)]) sphere(d = KNOB_D);
   }
