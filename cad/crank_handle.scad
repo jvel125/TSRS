@@ -24,7 +24,7 @@ ARM_T     = 2.9;   // arm plate thickness  MEASURED
 ARM_W_HUB = 7.9;   // arm width at hub end
 ARM_W_KNB = 6.3;   // arm width at knob end
 RIB_W     = 1.2;   // underside center rib width
-RIB_H     = 1.7;   // rib height (lifts the plate off the underside plane)
+RIB_H     = 2.7;   // rib height (lifts the plate off the underside plane)  MEASURED
 KNOB_D    = 6.3;   // knob dome / underside pad diameter
 KNOB_TOP  = 6.4;   // knob top above underside plane  MEASURED
 
