@@ -3,7 +3,7 @@
 // other dims scaled from photos to match; verify with calipers
 // (see crank_handle_caliper_check.pdf). All dimensions in mm.
 // Z = 0 is the flat underside: hub face and arm plate sit on this plane.
-// Screw countersink is in the hub top.
+// Square counterbore for the screw head is in the hub top.
 // Center rib and knob dome are on the top side.
 
 $fn = 96;
@@ -15,11 +15,11 @@ HOLE_D    = 3.9;   // screw hole  MEASURED on original (screw 3.8 + 0.1)
 HOLE_COMP = 0.1;   // printer compensation: FDM holes print small; set 0 if your slicer compensates
 HOLE_FLAT = 0;     // >0 = D-shaped bore, distance cut off one side
 
-// countersink in hub top for a flat-head pivot screw
-SCREW_D   = 3.8;   // screw shank  MEASURED
-CSK_DEPTH = 2.5;   // countersink depth from hub top  MEASURED
-CSK_ANGLE = 82;    // included angle (82 = US flat head, 90 = metric)
-CSK_D     = HOLE_D + 2 * CSK_DEPTH * tan(CSK_ANGLE / 2);  // top diameter (derived)
+// square counterbore in hub top for the pivot screw head
+SCREW_D  = 3.8;   // screw shank  MEASURED
+CB_DEPTH = 2.5;   // counterbore depth from hub top  MEASURED
+CB_WALL  = 1.1;   // hub wall at counterbore edge  MEASURED
+CB_D     = HUB_D - 2 * CB_WALL;  // counterbore diameter (derived, 7.8)
 
 ARM_T     = 2.9;   // arm plate thickness  MEASURED
 ARM_W_HUB = 7.9;   // arm width at hub end
@@ -33,7 +33,7 @@ LENGTH    = OVERALL - HUB_D/2 - KNOB_D/2;  // bore center to knob center
 echo(LENGTH = LENGTH, OVERALL_CHECK = HUB_D/2 + LENGTH + KNOB_D/2);
 
 KNOB_H  = KNOB_TOP - ARM_T;  // dome height above plate top
-echo(KNOB_H = KNOB_H, CSK_D = CSK_D, CSK_WALL = (HUB_D - CSK_D) / 2);
+echo(KNOB_H = KNOB_H, CB_D = CB_D);
 
 TOP_Z   = ARM_T;
 
@@ -47,9 +47,8 @@ module bore()
       translate([HOLE_D/2 - HOLE_FLAT, -HOLE_D, -2]) cube([HOLE_D, 2*HOLE_D, HUB_H + 4]);
   }
 
-module countersink()
-  translate([0, 0, HUB_H - CSK_DEPTH])
-    cylinder(d1 = HOLE_D + HOLE_COMP, d2 = CSK_D + HOLE_COMP, h = CSK_DEPTH + 0.01);
+module counterbore()
+  translate([0, 0, HUB_H - CB_DEPTH]) cylinder(d = CB_D + HOLE_COMP, h = CB_DEPTH + 1);
 
 difference() {
   union() {
@@ -60,6 +59,6 @@ difference() {
       scale([1, 1, KNOB_H / (KNOB_D/2)]) sphere(d = KNOB_D);
   }
   bore();
-  countersink();
+  counterbore();
   translate([0, 0, -50]) cube(100, center = true);
 }
