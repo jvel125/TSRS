@@ -3,6 +3,7 @@
 // other dims scaled from photos to match; verify with calipers
 // (see crank_handle_caliper_check.pdf). All dimensions in mm.
 // Z = 0 is the flat underside: hub face and arm plate sit on this plane.
+// Screw countersink is in the hub top.
 // Center rib and knob dome are on the top side.
 
 $fn = 96;
@@ -10,16 +11,15 @@ $fn = 96;
 OVERALL   = 30.5;  // MEASURED: hub edge to knob edge
 HUB_D     = 10.0;   // hub outer diameter  MEASURED
 HUB_H     = 6.3;   // hub total height
-HOLE_D    = 3.9;   // screw hole  MEASURED on original (fits #6 / M3.5 with free-turn clearance)
+HOLE_D    = 3.9;   // screw hole  MEASURED on original (screw 3.8 + 0.1)
 HOLE_COMP = 0.1;   // printer compensation: FDM holes print small; set 0 if your slicer compensates
 HOLE_FLAT = 0;     // >0 = D-shaped bore, distance cut off one side
 
-// underside hub pocket with notched inner collar
-POCKET_D     = 7.9;  // pocket outer diameter (outer wall ID)
-COLLAR_D     = 5.8;  // inner collar OD around the bore
-POCKET_DEPTH = 1.4;
-SLOT_W       = 1.2;  // 4 radial slots through the collar
-SLOTS        = 4;
+// countersink in hub top for a flat-head pivot screw
+SCREW_D   = 3.8;   // screw shank  MEASURED
+CSK_DEPTH = 2.5;   // countersink depth from hub top  MEASURED
+CSK_ANGLE = 82;    // included angle (82 = US flat head, 90 = metric)
+CSK_D     = HOLE_D + 2 * CSK_DEPTH * tan(CSK_ANGLE / 2);  // top diameter (derived)
 
 ARM_T     = 2.9;   // arm plate thickness  MEASURED
 ARM_W_HUB = 7.9;   // arm width at hub end
@@ -33,7 +33,7 @@ LENGTH    = OVERALL - HUB_D/2 - KNOB_D/2;  // bore center to knob center
 echo(LENGTH = LENGTH, OVERALL_CHECK = HUB_D/2 + LENGTH + KNOB_D/2);
 
 KNOB_H  = KNOB_TOP - ARM_T;  // dome height above plate top
-echo(KNOB_H = KNOB_H);
+echo(KNOB_H = KNOB_H, CSK_D = CSK_D, CSK_WALL = (HUB_D - CSK_D) / 2);
 
 TOP_Z   = ARM_T;
 
@@ -47,15 +47,9 @@ module bore()
       translate([HOLE_D/2 - HOLE_FLAT, -HOLE_D, -2]) cube([HOLE_D, 2*HOLE_D, HUB_H + 4]);
   }
 
-module pocket()
-  translate([0, 0, -1]) {
-    difference() {
-      cylinder(d = POCKET_D, h = POCKET_DEPTH + 1);
-      cylinder(d = COLLAR_D, h = POCKET_DEPTH + 1);
-    }
-    for (i = [0 : SLOTS - 1]) rotate(i * 360 / SLOTS + 45)
-      translate([0, -SLOT_W/2, 0]) cube([COLLAR_D/2 + 0.1, SLOT_W, POCKET_DEPTH + 1]);
-  }
+module countersink()
+  translate([0, 0, HUB_H - CSK_DEPTH])
+    cylinder(d1 = HOLE_D + HOLE_COMP, d2 = CSK_D + HOLE_COMP, h = CSK_DEPTH + 0.01);
 
 difference() {
   union() {
@@ -66,6 +60,6 @@ difference() {
       scale([1, 1, KNOB_H / (KNOB_D/2)]) sphere(d = KNOB_D);
   }
   bore();
-  pocket();
+  countersink();
   translate([0, 0, -50]) cube(100, center = true);
 }
