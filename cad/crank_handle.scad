@@ -27,10 +27,13 @@ ARM_W_KNB = 6.3;   // arm width at knob end
 RIB_W     = 1.2;   // underside center rib width
 RIB_H     = 1.7;   // rib height (lifts the plate off the underside plane)
 KNOB_D    = 6.3;   // knob dome / underside pad diameter
-KNOB_H    = 2.1;   // knob dome height above plate top
+KNOB_TOP  = 6.4;   // knob top above underside plane  MEASURED
 
 LENGTH    = OVERALL - HUB_D/2 - KNOB_D/2;  // bore center to knob center
 echo(LENGTH = LENGTH, OVERALL_CHECK = HUB_D/2 + LENGTH + KNOB_D/2);
+
+KNOB_H  = KNOB_TOP - RIB_H - ARM_T;  // dome height above plate top
+echo(KNOB_H = KNOB_H);
 
 PLATE_Z = RIB_H;
 TOP_Z   = RIB_H + ARM_T;
