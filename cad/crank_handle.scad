@@ -1,4 +1,5 @@
-// Replacement crank handle (clear part), v3. Overall length measured (30.5);
+// Replacement window clip (clear part), v4. Pivots on a screw through the hub.
+// Overall length measured (30.5);
 // other dims scaled from photos to match; verify with calipers
 // (see crank_handle_caliper_check.pdf). All dimensions in mm.
 // Z = 0 is the underside: hub face, rib and knob pad all sit on this plane.
@@ -8,7 +9,9 @@ $fn = 96;
 OVERALL   = 30.5;  // MEASURED: hub edge to knob edge
 HUB_D     = 10.9;   // hub outer diameter
 HUB_H     = 6.3;   // hub total height
-HOLE_D    = 3.5;   // bore (shaft + 0.2 clearance)
+SCREW_D   = 3.5;   // screw shank diameter (#6 = 3.5, #8 = 4.2, M3 = 3.0, M4 = 4.0)
+SCREW_CLR = 0.3;   // free-turn clearance so the clip swivels
+HOLE_D    = SCREW_D + SCREW_CLR;
 HOLE_FLAT = 0;     // >0 = D-shaped bore, distance cut off one side
 
 // underside hub pocket with notched inner collar
