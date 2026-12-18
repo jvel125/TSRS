@@ -1,4 +1,4 @@
-// Replacement window clip (clear part), v5. Pivots on a screw through the hub.
+// Replacement window clip (clear part), v6 (final). Pivots on a screw through the hub.
 // Overall length measured (30.5);
 // other dims scaled from photos to match; verify with calipers
 // (see crank_handle_caliper_check.pdf). All dimensions in mm.
@@ -25,8 +25,6 @@ ARM_T     = 2.9;   // arm plate thickness  MEASURED
 ARM_W_HUB = 7.9;   // arm width at hub end
 ARM_W_KNB = 6.3;   // arm width at knob end
 RIB_W     = 1.2;   // top center rib width
-RIB_TO_PEAK = true; // rib top level with dome peak (fits under KNOB_TOP); false = use RIB_H_MEAS
-RIB_H_MEAS  = 2.7;  // measured rib reading (conflicts with KNOB_TOP when arm floats)
 KNOB_D    = 6.3;   // knob dome diameter
 KNOB_TOP  = 6.4;   // top dome peak above bench  MEASURED
 BENCH_GAP = 1.7;   // lower dome bottom above bench  MEASURED
@@ -37,7 +35,7 @@ echo(LENGTH = LENGTH, OVERALL_CHECK = HUB_D/2 + LENGTH + KNOB_D/2);
 // same dome both sides: BENCH_GAP + dome + plate + dome = KNOB_TOP
 KNOB_H  = (KNOB_TOP - BENCH_GAP - ARM_T) / 2;  // height of each dome
 ARM_Z   = BENCH_GAP + KNOB_H;                  // plate underside above bench
-RIB_H   = RIB_TO_PEAK ? KNOB_H : RIB_H_MEAS;  // rib height above plate
+RIB_H   = HUB_H - ARM_Z - ARM_T;              // rib top flush with hub top
 echo(KNOB_H = KNOB_H, ARM_Z = ARM_Z, RIB_TOP = ARM_Z + ARM_T + RIB_H, CB_D = CB_D);
 
 module dome(up = true)
