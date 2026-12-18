@@ -21,7 +21,7 @@ POCKET_DEPTH = 1.4;
 SLOT_W       = 1.2;  // 4 radial slots through the collar
 SLOTS        = 4;
 
-ARM_T     = 2.5;   // arm plate thickness
+ARM_T     = 2.9;   // arm plate thickness  MEASURED
 ARM_W_HUB = 7.9;   // arm width at hub end
 ARM_W_KNB = 6.3;   // arm width at knob end
 RIB_W     = 1.2;   // underside center rib width
