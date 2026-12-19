@@ -1,9 +1,10 @@
-// Replacement window clip (clear part), v6 (final). Pivots on a screw through the hub.
+// Replacement window clip (clear part), v7. Pivots on a screw through the hub.
 // Overall length measured (30.5);
 // other dims scaled from photos to match; verify with calipers
 // (see window_clip_caliper_check.pdf). All dimensions in mm.
-// Z = 0 is the hub underside (bench). The arm floats above it: a matching
-// dome on each side of the knob end, the lower dome stopping BENCH_GAP above Z = 0.
+// Z = 0 is the hub underside (bench). Arm underside is flush with the hub at the hub
+// edge and tapers up to ARM_Z at the knob center, so the lower dome stands proud,
+// stopping BENCH_GAP above Z = 0. Matching dome on top.
 // Square counterbore for the screw head is in the hub top. Center rib on top.
 
 $fn = 96;
@@ -44,6 +45,18 @@ module dome(up = true)
     translate([-KNOB_D, -KNOB_D, up ? 0 : -KNOB_D]) cube([2*KNOB_D, 2*KNOB_D, KNOB_D]);
   }
 
+// arm underside tapers: flush with hub bottom at the hub edge, rising to ARM_Z at knob center
+TAPER_START = HUB_D / 2;   // y where taper begins (hub edge)
+module arm_body()
+  difference() {
+    linear_extrude(ARM_Z + ARM_T) arm2d();
+    hull() {                                                   // sloped underside cutter
+      translate([-20, TAPER_START, -1]) cube([40, 0.01, 1]);
+      translate([-20, LENGTH, -1]) cube([40, 0.01, ARM_Z + 1]);
+    }
+    translate([-20, LENGTH, -1]) cube([40, 20, ARM_Z + 1]);   // flat beyond knob center
+  }
+
 module arm2d()
   hull() { circle(d = ARM_W_HUB); translate([0, LENGTH]) circle(d = ARM_W_KNB); }
 
@@ -60,7 +73,7 @@ module counterbore()
 difference() {
   union() {
     cylinder(d = HUB_D, h = HUB_H);                                    // hub
-    translate([0, 0, ARM_Z]) linear_extrude(ARM_T) arm2d();             // arm plate
+    arm_body();                                                         // tapered arm
     translate([-RIB_W/2, HUB_D/2 - 0.2, ARM_Z + ARM_T - 0.01])          // top rib (starts outside hub)
       cube([RIB_W, LENGTH - HUB_D/2 + 0.2, RIB_H + 0.01]);
     translate([0, LENGTH, ARM_Z + ARM_T - 0.01]) dome(true);            // top dome
