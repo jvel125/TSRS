@@ -1,10 +1,10 @@
-// Replacement window clip (clear part), v7. Pivots on a screw through the hub.
+// Replacement window clip (clear part), v8. Pivots on a screw through the hub.
 // Overall length measured (30.5);
 // other dims scaled from photos to match; verify with calipers
 // (see window_clip_caliper_check.pdf). All dimensions in mm.
-// Z = 0 is the hub underside (bench). Arm underside is flush with the hub at the hub
-// edge and tapers up to ARM_Z at the knob center, so the lower dome stands proud,
-// stopping BENCH_GAP above Z = 0. Matching dome on top.
+// Z = 0 is the hub underside (bench). Arm underside is flat at ARM_Z; the lower dome
+// stops BENCH_GAP above Z = 0. Arm top is flush with the hub top at the hub edge and
+// tapers down to the plate top at the knob center, so the top dome stands proud.
 // Square counterbore for the screw head is in the hub top. Center rib on top.
 
 $fn = 96;
@@ -45,16 +45,18 @@ module dome(up = true)
     translate([-KNOB_D, -KNOB_D, up ? 0 : -KNOB_D]) cube([2*KNOB_D, 2*KNOB_D, KNOB_D]);
   }
 
-// arm underside tapers: flush with hub bottom at the hub edge, rising to ARM_Z at knob center
+// arm top tapers: flush with hub top at the hub edge, sloping down to the plate top
+// (ARM_Z + ARM_T) at the knob center, so the top dome stands proud. Underside is flat at ARM_Z.
 TAPER_START = HUB_D / 2;   // y where taper begins (hub edge)
+PLATE_TOP   = ARM_Z + ARM_T;
 module arm_body()
   difference() {
-    linear_extrude(ARM_Z + ARM_T) arm2d();
-    hull() {                                                   // sloped underside cutter
-      translate([-20, TAPER_START, -1]) cube([40, 0.01, 1]);
-      translate([-20, LENGTH, -1]) cube([40, 0.01, ARM_Z + 1]);
+    translate([0, 0, ARM_Z]) linear_extrude(HUB_H - ARM_Z) arm2d();
+    hull() {                                                   // sloped top cutter
+      translate([-20, TAPER_START, HUB_H]) cube([40, 0.01, 1]);
+      translate([-20, LENGTH, PLATE_TOP]) cube([40, 0.01, HUB_H - PLATE_TOP + 1]);
     }
-    translate([-20, LENGTH, -1]) cube([40, 20, ARM_Z + 1]);   // flat beyond knob center
+    translate([-20, LENGTH, PLATE_TOP]) cube([40, 20, HUB_H]);  // flat beyond knob center
   }
 
 module arm2d()
