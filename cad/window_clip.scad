@@ -28,7 +28,7 @@ ARM_W_KNB = 6.3;   // arm width at knob end
 RIB_W     = 1.2;   // top center rib width
 KNOB_D    = 6.3;   // knob dome diameter
 KNOB_H    = 2.0;   // height of each dome (top and bench side)
-BENCH_GAP = 1.7;   // lower dome bottom above bench  MEASURED
+BENCH_GAP = 1.4;   // lower dome bottom above bench
 
 LENGTH    = OVERALL - HUB_D/2 - KNOB_D/2;  // bore center to knob center
 echo(LENGTH = LENGTH, OVERALL_CHECK = HUB_D/2 + LENGTH + KNOB_D/2);
