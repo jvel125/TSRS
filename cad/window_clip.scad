@@ -22,7 +22,7 @@ CB_DEPTH = 2.5;   // counterbore depth from hub top  MEASURED
 CB_WALL  = 1.1;   // hub wall at counterbore edge  MEASURED
 CB_D     = HUB_D - 2 * CB_WALL;  // counterbore diameter (derived, 7.8)
 
-ARM_T     = 2.9;   // arm plate thickness  MEASURED
+ARM_T     = 2.2;   // arm plate thickness  MEASURED
 ARM_W_HUB = 7.9;   // arm width at hub end
 ARM_W_KNB = 6.3;   // arm width at knob end
 RIB_W     = 1.2;   // top center rib width
