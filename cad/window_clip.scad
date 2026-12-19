@@ -27,17 +27,17 @@ ARM_W_HUB = 7.9;   // arm width at hub end
 ARM_W_KNB = 6.3;   // arm width at knob end
 RIB_W     = 1.2;   // top center rib width
 KNOB_D    = 6.3;   // knob dome diameter
-KNOB_TOP  = 6.4;   // top dome peak above bench  MEASURED
+KNOB_H    = 2.0;   // height of each dome (top and bench side)
 BENCH_GAP = 1.7;   // lower dome bottom above bench  MEASURED
 
 LENGTH    = OVERALL - HUB_D/2 - KNOB_D/2;  // bore center to knob center
 echo(LENGTH = LENGTH, OVERALL_CHECK = HUB_D/2 + LENGTH + KNOB_D/2);
 
-// same dome both sides: BENCH_GAP + dome + plate + dome = KNOB_TOP
-KNOB_H  = (KNOB_TOP - BENCH_GAP - ARM_T) / 2;  // height of each dome
+// same dome both sides, lower dome stops BENCH_GAP above bench
+KNOB_TOP = BENCH_GAP + 2 * KNOB_H + ARM_T;     // top dome peak above bench (derived)
 ARM_Z   = BENCH_GAP + KNOB_H;                  // plate underside above bench
 RIB_H   = HUB_H - ARM_Z - ARM_T;              // rib top flush with hub top
-echo(KNOB_H = KNOB_H, ARM_Z = ARM_Z, RIB_TOP = ARM_Z + ARM_T + RIB_H, CB_D = CB_D);
+echo(KNOB_TOP = KNOB_TOP, ARM_Z = ARM_Z, RIB_TOP = ARM_Z + ARM_T + RIB_H, CB_D = CB_D);
 
 module dome(up = true)
   intersection() {
