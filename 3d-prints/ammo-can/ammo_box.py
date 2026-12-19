@@ -58,6 +58,15 @@ def text_front(text, size, cx, cz, depth, font="DejaVu Sans", weight="bold"):
     return m.translate((0, 0.3, 0))
 
 
+def text_top(text, size, cx, cy, z_top, depth, font="DejaVu Sans", weight="bold"):
+    """Text cutter for engraving into a top (XY) face, reading from the front."""
+    tp = TextPath((0, 0), text, size=size, prop=FontProperties(family=font, weight=weight))
+    cs = CrossSection.even_odd([p for p in tp.to_polygons() if len(p) >= 3])
+    x0, y0, x1, y1 = np.ravel(cs.bounds())
+    cs = cs.translate((cx - (x0 + x1) / 2, cy - (y0 + y1) / 2))
+    return cs.extrude(depth + 1).translate((0, 0, z_top - depth))
+
+
 def build(a):
     L, W, H = a.length, a.width, a.height
     t, r, c = a.wall, a.corner, a.clearance
@@ -153,6 +162,10 @@ def build(a):
                     lx0, lx0 + lw)
     lid += Manifold.cube((lw, 3, 2)).translate((lx0, to - 3, tab_bot))       # pull lip
 
+    # engraved name on the lid top, between the handle mounts and behind the folded grip
+    if a.lid_text:
+        lid -= text_top(a.lid_text.upper(), a.lid_text_size, L / 2, W * 0.6, lid_top, 0.8)
+
     # handle mounts: separate parts that press (and glue) into two holes each in the lid top
     m_w, m_d, m_h = 10.0, 14.0, 11.0
     peg_r, mhole_r = 2.5, 2.75
@@ -224,6 +237,8 @@ def main():
     p.add_argument("--lid-headroom", type=float, default=12.6)
     p.add_argument("--text1", default="AMMUNITION")
     p.add_argument("--text2", default="HANDLE WITH CARE")
+    p.add_argument("--lid-text", default="VELASCO", help="engraved on the lid top (empty for none)")
+    p.add_argument("--lid-text-size", type=float, default=18)
     p.add_argument("--text1-size", type=float, default=16)
     p.add_argument("--text2-size", type=float, default=9)
     p.add_argument("--out", default=os.path.dirname(os.path.abspath(__file__)))
