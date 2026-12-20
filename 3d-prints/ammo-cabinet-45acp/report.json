@@ -1,6 +1,6 @@
 {
   "dims_mm": {
-    "sleeve_len": 155.8,
+    "sleeve_len": 150.8,
     "sleeve_w": 81.6,
     "sleeve_h": 154.8,
     "pad": 24.0,
@@ -11,14 +11,16 @@
     "drawer_w": 76.0,
     "drawer_h": 24.0,
     "plate_t": 5.0,
-    "plate_w": 76.0,
-    "plate_h": 35.6,
+    "plate_w": 81.6,
+    "bevel_top": 3.0,
+    "bevel_bottom": 1.2,
+    "plate_h": 37.7,
     "catch_dz": 13.0,
     "bump_reach": 0.7,
     "bays": 4,
     "bay_pitch": 38.0,
     "bay_h": 36.0,
-    "lip_out": 0.0,
+    "lip_out": 5.0,
     "hole_d": 12.69,
     "pitch": 14.4,
     "socket_depth": 12.0,
@@ -29,9 +31,9 @@
   },
   "parts": {
     "housing": {
-      "volume_cm3": 359.6,
+      "volume_cm3": 348.4,
       "size_mm": [
-        155.8,
+        150.8,
         86.9,
         160.1
       ],
@@ -39,11 +41,11 @@
       "genus": 0
     },
     "drawer": {
-      "volume_cm3": 102.9,
+      "volume_cm3": 104.2,
       "size_mm": [
         153.0,
-        77.4,
-        35.6
+        81.6,
+        37.7
       ],
       "watertight": true,
       "genus": 0
