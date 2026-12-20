@@ -6,7 +6,7 @@ Original Easton Made design: one printed housing with four pull-out drawers. Eac
 
 ![preview](preview.png)
 
-**Size:** 6.46" deep (with pulls) x 3.21" wide x 6.39" tall. Housing alone 5.94" x 3.21" x 6.09".
+**Size:** 6.38" deep (with grips) x 3.57" wide over the rails (3.21" body) x 6.39" tall.
 Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
 
 | File | Qty | Print orientation | Notes |
@@ -17,18 +17,23 @@ Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
 
 **How it works**
 - Sockets are 0.50" across (cartridge rim is 0.480") and 0.47" deep. Bays clear the 1.275" max cartridge length with 0.06" to spare.
-- Drawers have 0.016" clearance per side. Two small ribs in each bay click into grooves on the drawer so it stays shut and doesn't slide out when the cabinet is carried.
-- The housing has a low ring on top and a skirt underneath, so a second cabinet sits on top without sliding (0.3 mm play).
+- Each drawer has a round grip with three finger grooves and a half-round thumb notch on both sides of its opening.
+- Drawers have 0.016" clearance per side. Two small ribs in each bay click into grooves on the drawer so it stays shut.
+- **Stacks up:** a low ring on top and a skirt underneath, so cabinets sit on each other without sliding (0.3 mm play).
+- **Stacks side by side:** the right side has two dovetail tongues and the left side two matching channels. Slide the
+  next cabinet on from the front. Once joined they can't pull apart sideways or shift up/down (under 0.5 mm play).
+- The ribbed sides are decoration between the rails.
 
 **Checks** (`report.json`): both parts are single closed solids. With all drawers shut nothing overlaps.
 Pulling any drawer out, only the detent ribs touch it (the planned click) and it never touches the other drawers.
+Two cabinets side by side and two stacked don't overlap, and the side-by-side pair slides apart only toward the front.
 Not yet test printed.
 
-**Settings:** PETG (or PLA for indoor use), 0.2 mm layers, 3 walls, 15% infill, no supports.
+**Settings:** PLA, 0.2 mm layers, 3 walls, 15% infill, no supports. Housing stands on its back so the rails print as vertical walls.
 If the drawers click too hard or too soft, rerun with `--detent-interf 0.3` (softer) or `0.5` (firmer).
 
-**Estimate:** about 690 cm3 of plastic, roughly 720 g PETG and about 20 h on the P2S
-(housing ~8 h, each drawer ~3 h). Cost about $24 (filament $17, power $0.50, machine wear $6).
+**Estimate (PLA):** about 720 cm3 of plastic, roughly 760 g and about 24 h on the P2S
+(housing ~10 h, each drawer ~3.5 h). Cost about $25 (filament $17 at ~$20/kg, power $0.50, machine wear $7).
 Suggested price $85-95 for the cabinet; spare drawers $15 each.
 
 Other sizes: `python3 ammo_cabinet_45.py --bays 3` (150 rounds), `--rows 4` (40 per drawer).

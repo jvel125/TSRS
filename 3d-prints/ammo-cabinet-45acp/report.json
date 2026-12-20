@@ -5,7 +5,7 @@
     "sleeve_h": 154.8,
     "lock_h": 3.5,
     "skirt_h": 3.9,
-    "drawer_len": 161.0,
+    "drawer_len": 159.0,
     "drawer_body_len": 148.0,
     "drawer_w": 76.0,
     "drawer_h": 24.0,
@@ -15,7 +15,7 @@
     "bays": 4,
     "bay_pitch": 38.0,
     "bay_h": 36.0,
-    "lip_out": 9.0,
+    "lip_out": 7.0,
     "hole_d": 12.69,
     "pitch": 14.4,
     "socket_depth": 12.0,
@@ -27,19 +27,19 @@
   },
   "parts": {
     "housing": {
-      "volume_cm3": 273.6,
+      "volume_cm3": 305.5,
       "size_mm": [
         151.0,
-        81.6,
+        90.7,
         162.2
       ],
       "watertight": true,
       "genus": 0
     },
     "drawer": {
-      "volume_cm3": 104.9,
+      "volume_cm3": 104.5,
       "size_mm": [
-        161.0,
+        159.0,
         81.6,
         37.4
       ],
@@ -50,8 +50,8 @@
   "capacity_rounds": 200,
   "closed_overlap_mm3": {
     "drawer_housing": [
-      -0.0,
-      -0.0,
+      0.0,
+      0.0,
       0.0,
       0.0
     ],
@@ -64,7 +64,7 @@
   "pull_out_overlap_mm3_[housing,other_drawers]": {
     "drawer_1": {
       "0": [
-        -0.0,
+        0.0,
         0.0
       ],
       "10": [
@@ -90,7 +90,7 @@
     },
     "drawer_2": {
       "0": [
-        -0.0,
+        0.0,
         0.0
       ],
       "10": [
@@ -168,6 +168,15 @@
     }
   },
   "note_pull": "The housing value stays at the same small number while a drawer is partly out: that is the two detent ribs riding on the drawer walls (the planned click). It drops to 0 once the drawer is clear. Other drawers must always read 0.",
+  "side_by_side": {
+    "overlap_mm3": 0.0,
+    "free_travel_mm": {
+      "pull_apart_y": 0.43,
+      "up_z": 0.24,
+      "down_z": 0.24
+    },
+    "slides_out_front_x": true
+  },
   "cabinet_on_cabinet": {
     "overlap_mm3": 0.0,
     "side_play_mm": {
@@ -176,7 +185,7 @@
     }
   },
   "overall_mm": {
-    "depth": 164.0,
+    "depth": 162.0,
     "width": 81.6,
     "height": 162.2
   }
