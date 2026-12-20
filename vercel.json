@@ -46,6 +46,21 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "destination": "/portal/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/portal/",
+      "permanent": false
+    },
+    {
+      "source": "/marketing.html",
+      "destination": "/portal/",
+      "permanent": false
+    },
+    {
       "source": "/portal",
       "destination": "/portal/",
       "permanent": false
