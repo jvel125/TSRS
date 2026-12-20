@@ -6,7 +6,10 @@
   <meta name="theme-color" content="#0D2240"/>
   <meta name="robots" content="noindex,nofollow"/>
   <script>/* The portal is separate from the public website: send tsrstx.com visitors to the portal's own address. */
-  if(/(^|\.)tsrstx\.com$/.test(location.hostname)) location.replace('https://tsrs.vercel.app/portal/');</script>
+  if(/(^|\.)tsrstx\.com$/.test(location.hostname)) location.replace('https://tsrs-velasco1.vercel.app/portal/');</script>
+  <link rel="icon" type="image/png" href="/portal/icons/favicon-48.png"/>
+  <link rel="apple-touch-icon" href="/portal/icons/apple-touch-icon.png"/>
+  <meta name="apple-mobile-web-app-title" content="TSRS"/>
   <link rel="manifest" href="/portal/manifest.json"/>
   <title>TSRS Partner Portal</title>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
@@ -212,6 +215,33 @@
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a2a3a; color: #fff; border-radius: 10px; padding: 10px 18px; font: 500 13px 'Barlow', sans-serif; box-shadow: var(--shadow-lg); z-index: 999; transition: transform .25s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
+
+    /* MOBILE STAGE TABS (phones only) */
+    .stage-nav { display: none; }
+    @media (max-width: 700px) {
+      html, body { height: auto; min-height: 100%; }
+      .sub-head { padding: 10px 14px; gap: 8px; }
+      .page-meta { order: 3; flex-basis: 100%; margin-top: -4px; }
+      .pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .pills::-webkit-scrollbar { display: none; }
+      .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+      .kpi:nth-child(3n) { border-right: none; }
+      .kpi:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+      .kpi { min-width: 0; padding: 8px 2px; }
+      .kpi-val { font-size: 18px; white-space: nowrap; }
+      .kpi-lbl { font-size: 8.5px; letter-spacing: .03em; line-height: 1.2; }
+      .stage-nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px 0; scrollbar-width: none; position: sticky; top: 56px; z-index: 50; background: var(--bg); padding-bottom: 8px; }
+      .stage-nav::-webkit-scrollbar { display: none; }
+      .stage-chip { flex-shrink: 0; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 6px 12px; font: 600 13px 'Barlow', sans-serif; cursor: pointer; }
+      .stage-chip .n { background: var(--bg); border-radius: 10px; padding: 0 6px; font-size: 11px; }
+      .stage-chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+      .stage-chip.on .n { background: rgba(255,255,255,.18); }
+      .board-wrap { overflow: visible; flex: none; }
+      .board { padding: 6px 14px 24px; height: auto; min-width: 0; display: block; }
+      .col { width: 100%; max-height: none; }
+      .col:not(.m-on) { display: none; }
+      .col-cards { overflow-y: visible; }
+    }
     @media (max-width: 600px) { .nav-search { display: none; } .sync-label { display: none; } }
   </style>
 </head>
@@ -257,7 +287,8 @@
 <div class="kpi-strip" id="kpiStrip"></div>
 <div class="progress-bar" id="progressBar"></div>
 
-<div class="board-wrap">
+<div class="stage-nav" id="stageNav"></div>
+<div class="board-wrap" id="boardWrap">
   <div class="board" id="board"></div>
 </div>
 
@@ -453,7 +484,22 @@ function dueFmt(d) {
 }
 
 /* ── RENDER ── */
-function renderAll() { renderBoard(); renderKPI(); renderProgress(); }
+function renderAll() { renderBoard(); renderKPI(); renderProgress(); renderStageNav(); }
+/* ── MOBILE STAGE TABS: phones show one stage at a time ── */
+let mobileStage = null;
+function renderStageNav() {
+  const nav = document.getElementById('stageNav'); if (!nav) return;
+  const stages = getStages();
+  if (!stages.some(s => s.id === mobileStage)) mobileStage = stages[0]?.id;
+  const vis = cards.filter(matchFilter);
+  nav.innerHTML = stages.map(s => `<button class="stage-chip${s.id===mobileStage?' on':''}" data-s="${s.id}" onclick="goStage('${s.id}')">${s.label}<span class="n">${vis.filter(c=>c.stage===s.id).length}</span></button>`).join('');
+  document.querySelectorAll('.col').forEach(c => c.classList.toggle('m-on', c.dataset.s === mobileStage));
+}
+function goStage(id) {
+  mobileStage = id; renderStageNav();
+  document.querySelector(`.stage-chip[data-s="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+}
+
 function getStages() { return BOARDS[activeBoard].stages; }
 
 function matchFilter(c) {
