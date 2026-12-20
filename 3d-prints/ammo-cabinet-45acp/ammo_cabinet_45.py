@@ -219,16 +219,27 @@ def build(a):
     xf = -pt
     gz = (zb + cb + zt - ct) / 2
     lip_out = pt
-    # the face reads only ".45 ACP", centred, about a third of the face width
+    # recessed panel: inset from the face edges, 2 mm deep, walls beveled inward at 45 degrees
+    rd, rv, rs = a.recess_depth, a.recess_inset_v, a.recess_inset_side
+    outer = rrect_cs(rs, zb + rv, swd - rs, zt - rv, 1.0)
+    inner = outer.offset(-rd, quality=SEG)
+    def yz_sheet(cs, x):    # cross-section in (y, z) placed as a thin slab at x
+        return cs.extrude(0.01).transform([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((x, 0, 0))
+    recess = Manifold.batch_hull([yz_sheet(outer, xf - 0.01), yz_sheet(inner, xf + rd - 0.01)])
+    recess += outer.extrude(1.0).transform([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((xf - 1.0, 0, 0))
+    plate -= recess
+    panel_h = (zt - rv) - (zb + rv)
+    # ".45 ACP" on the panel floor, letters a.label_h tall
     lab = text_cs(".45 ACP", 10.0)
     lx0, ly0, lx1, ly1 = np.ravel(lab.bounds())
-    size = 10.0 * (swd * a.label_frac) / (lx1 - lx0)
-    plate -= engrave_on_x_face(".45 ACP", size, xf, swd / 2, gz, 0.8)
+    size = 10.0 * a.label_h / (ly1 - ly0)
+    gzp = (zb + zt) / 2
+    plate -= engrave_on_x_face(".45 ACP", size, xf + rd, swd / 2, gzp, 0.8)
     # drawer = body + plate (overlap 0.5 so they fuse)
     drawer = tray + plate
     return dict(sleeve=sleeve, drawer=drawer, bp=bp, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(
         sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, pad=pad, pad_h=ph_, grid_h=fh,
-        drawer_len=tl + pt, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=swd, bevel_top=ct, bevel_bottom=cb,
+        drawer_len=tl + pt, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=swd, panel_h=panel_h, label_h=a.label_h, bevel_top=ct, bevel_bottom=cb,
         plate_h=zt - zb, catch_dz=catch_dz, bump_reach=bump_reach, bays=a.bays, bay_pitch=bp, bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
         rows=a.rows, cols=a.cols, stack_play=a.stack_clear))
 
@@ -263,7 +274,10 @@ def main():
     p.add_argument("--notch-r", type=float, default=9.0, help="thumb notch radius")
     p.add_argument("--bevel-top", type=float, default=3.0, help="bevel on the top front edge of each drawer face")
     p.add_argument("--bevel-bottom", type=float, default=1.2, help="bevel on the bottom front edge")
-    p.add_argument("--label-frac", type=float, default=1 / 3, help="label width as a share of the face width")
+    p.add_argument("--label-h", type=float, default=9.5, help="letter height of .45 ACP on the face")
+    p.add_argument("--recess-depth", type=float, default=2.0)
+    p.add_argument("--recess-inset-v", type=float, default=3.0, help="recess inset from top and bottom of the face")
+    p.add_argument("--recess-inset-side", type=float, default=5.8, help="recess inset from the face sides")
     p.add_argument("--detent-interf", type=float, default=0.3, help="how far the catch bumps squeeze the notch fingers")
     p.add_argument("--pad", type=float, default=24.0, help="stacking square size")
     p.add_argument("--pad-h", type=float, default=2.5, help="stacking square height")

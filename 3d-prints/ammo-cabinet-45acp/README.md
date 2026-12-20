@@ -19,8 +19,8 @@ Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
 - Sockets are 0.50" across (cartridge rim is 0.480") and 0.47" deep. Bays clear the 1.275" max cartridge length with 0.06" to spare.
 - **Drawer faces are the front of the cabinet:** each face covers its whole section edge to edge, so with the
   drawers shut you only see the four faces. The top front edge of each face has a 0.12" bevel and the bottom
-  edge a 0.05" bevel, which leaves a V-groove between drawers. Each face reads only ".45 ACP", centred and about a third of
-  the face width. The housing has a half-round thumb notch on both sides of every drawer to get a finger behind the face.
+  edge a 0.05" bevel, which leaves a V-groove between drawers. Each face has a recessed panel (0.08" deep, beveled
+  walls, inset 0.12" top and bottom and 0.23" from the sides) with ".45 ACP" in 0.37" (9.5 mm) letters. The housing has a half-round thumb notch on both sides of every drawer to get a finger behind the face.
 - **Catch:** the notch splits the front of each side wall into two short fingers (above and below it). Four small
   bumps on the drawer sides, just behind the face, push those fingers out and snap into dimples in them when the drawer
   is shut. That's the click; it only resists for the first ~4 mm of pull, then the drawer slides freely
