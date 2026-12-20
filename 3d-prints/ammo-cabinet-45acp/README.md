@@ -54,3 +54,5 @@ Not yet test printed.
 Suggested price $85-95 for the cabinet; spare drawers $15 each.
 
 Other sizes: `python3 ammo_cabinet_45.py --bays 3` (150 rounds), `--rows 4` (40 per drawer).
+
+**Shop drawing:** `ammo_cabinet_45_shop_drawing.pdf` (11x17, third-angle, rev A, approval block). Built by `shop_drawing.py` from `report.json` and ortho renders.
