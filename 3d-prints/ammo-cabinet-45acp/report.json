@@ -94,7 +94,7 @@
       "genus": 0
     },
     "drawer_middle": {
-      "volume_cm3": 103.2,
+      "volume_cm3": 91.5,
       "size_mm": [
         153.0,
         81.6,
@@ -104,7 +104,7 @@
       "genus": 0
     },
     "drawer_top": {
-      "volume_cm3": 102.6,
+      "volume_cm3": 90.9,
       "size_mm": [
         153.0,
         81.6,
@@ -114,7 +114,7 @@
       "genus": 0
     },
     "drawer_bottom": {
-      "volume_cm3": 103.1,
+      "volume_cm3": 91.4,
       "size_mm": [
         153.0,
         81.6,
@@ -302,5 +302,38 @@
     "depth": 155.8,
     "width": 86.9,
     "height": 157.3
+  },
+  "fit_test": {
+    "overlap_mm3": 0.0,
+    "pull_overlap_2p5mm": 0.66,
+    "housing_cm3": 19.9,
+    "drawer_cm3": 32.2
+  },
+  "plates": {
+    "plate1_housing_top_bottom": {
+      "size_mm": [
+        179.2,
+        255.9,
+        150.8
+      ],
+      "fits_256": true,
+      "parts": [
+        "housing",
+        "drawer_top",
+        "drawer_bottom"
+      ]
+    },
+    "plate2_middle_drawers": {
+      "size_mm": [
+        179.2,
+        163.0,
+        36.3
+      ],
+      "fits_256": true,
+      "parts": [
+        "drawer_middle_1",
+        "drawer_middle_2"
+      ]
+    }
   }
 }

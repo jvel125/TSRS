@@ -147,10 +147,10 @@ c.drawString(dv.cx + 23 * mm, dv.cy - 7, inch(14.4) + " ctrs")
 bx0, by0 = 262 * mm, 104 * mm
 c.setFillColor(G); c.setFont("Helvetica-Bold", 9); c.drawString(bx0, by0 + 34 * mm, "PARTS LIST")
 rows = [("#", "Part", "Qty", "File", "Print"),
-        ("1", "Housing", "1", "housing.stl", "on its back, no supports"),
-        ("2", "Drawer, top (6 mm bevel)", "1", "drawer_top.stl", "floor down"),
-        ("3", "Drawer, middle", "2", "drawer_middle_x2.stl", "floor down"),
-        ("4", "Drawer, bottom (4 mm bevel)", "1", "drawer_bottom.stl", "floor down")]
+        ("1", "Housing", "1", "housing.stl", "plate 1, on its back"),
+        ("2", "Drawer, top (6 mm bevel)", "1", "drawer_top.stl", "plate 1, floor down"),
+        ("3", "Drawer, middle", "2", "drawer_middle_x2.stl", "plate 2, floor down"),
+        ("4", "Drawer, bottom (4 mm bevel)", "1", "drawer_bottom.stl", "plate 1, floor down")]
 cols = [0, 6, 50, 60, 100]
 for i, row in enumerate(rows):
     yy = by0 + 28 * mm - i * 5 * mm
@@ -160,15 +160,17 @@ for i, row in enumerate(rows):
     c.setStrokeColor(G); c.setLineWidth(0.3); c.line(bx0, yy - 1.6 * mm, bx0 + 150 * mm, yy - 1.6 * mm)
 
 # ---- notes
-ny = 88 * mm
+ny = 92 * mm
 c.setFillColor(G); c.setFont("Helvetica-Bold", 9); c.drawString(bx0, ny, "NOTES")
-notes = ["Material PLA. 0.2 mm layers, 3 walls, 15% infill. No supports.",
+notes = ["PLA, no supports. Bambu P1S. Housing 0.24 mm layers, drawers 0.20 mm.",
          "Holds 200 rds .45 ACP (4 drawers x 50), primer down.",
          "Walls 2.4 mm (0.09\"). One 2 mm shelf between drawers 2 and 3.",
          "Drawers ride on beveled side rails; 4 snap bumps click at the notch.",
          "Drawer faces: 2 mm recessed panel, \".45 ACP\" 9.5 mm letters.",
-         "Stacks up and side by side, 0.3 mm play. Top/bottom bevels",
-         "run all the way round. Dims in inches (mm). Scale 2:5 on 11x17."]
+         "Stacks up and side by side, 0.3 mm play. Dims in (mm). Scale 2:5 on 11x17.",
+         "Plate 1: housing + top + bottom drawer. Plate 2: 2 middle drawers.",
+         "Print fit_test.stl first (~2 h) to check rails and click.",
+         "Drawer socket blocks are cored from below (hidden), ~11% less plastic."]
 c.setFont("Helvetica", 6.5); c.setFillColor(INK)
 for i, t in enumerate(notes):
     c.drawString(bx0, ny - (5 + i * 4.2) * mm, f"{i + 1}. {t}")
@@ -181,7 +183,7 @@ c.setFillColor(CR); c.setFont("Helvetica-Bold", 14); c.drawString(tbx + 4 * mm, 
 c.setFont("Helvetica", 8.5); c.drawString(tbx + 52 * mm, tby + tbh - 7.5 * mm, ".45 ACP ammo cabinet, 4 drawers / 200 rds")
 c.setFillColor(AU); c.rect(tbx, tby + tbh - 11.6 * mm, tbw, 0.6 * mm, fill=1, stroke=0)
 c.setFillColor(INK); c.setFont("Helvetica", 7)
-cells = [("DRAWING", "EM-45ACP-200"), ("REV", "A"), ("DATE", "2026-12-20"), ("SCALE", "2:5 (11x17)"), ("UNITS", "in (mm)"), ("MATERIAL", "PLA")]
+cells = [("DRAWING", "EM-45ACP-200"), ("REV", "B"), ("DATE", "2026-12-20"), ("SCALE", "2:5 (11x17)"), ("UNITS", "in (mm)"), ("MATERIAL", "PLA")]
 for i, (k, v) in enumerate(cells):
     x_ = tbx + 4 * mm + (i % 3) * 52 * mm; y_ = tby + tbh - 17 * mm - (i // 3) * 6 * mm
     c.setFont("Helvetica-Bold", 6.5); c.drawString(x_, y_, k); c.setFont("Helvetica", 7); c.drawString(x_ + 17 * mm, y_, v)

@@ -111,6 +111,14 @@ def build(a):
             holes.append(Manifold.cylinder(1.0, hole_d / 2, hole_d / 2 + 0.8, quality=SEG)
                          .translate((cx, cy, tz0 + floor_t + grid_h - 0.999)))
     tray -= Manifold.batch_boolean(holes, OpType.Add)
+    # cored socket block: blind round cores in the gaps between every four sockets, open at the
+    # bottom (prints floor-down, so nothing to bridge but a 5.6 mm cap) and closed 1.2 mm below the
+    # top so they don't show. Saves plastic and print time without weakening the socket walls.
+    if a.core:
+        rc_ = (P / np.sqrt(2) - hole_d / 2) - a.core_wall
+        cores = [zcyl(rc_, tx0 + wall_t + (i + 1) * P, ty0 + wall_t + (j + 1) * P, tz0 - 1, tz0 + floor_t + grid_h - 1.2)
+                 for i in range(a.cols - 1) for j in range(a.rows - 1)]
+        tray -= Manifold.batch_boolean(cores, OpType.Add)
     # lead-in chamfers on the back corners so the drawer finds the detent ribs
     ch = 1.6
     for yy, sgn in ((ty0, 1), (ty0 + tw, -1)):
@@ -363,6 +371,8 @@ def main():
     p.add_argument("--recess-inset-side", type=float, default=5.8, help="recess inset from the face sides")
     p.add_argument("--detent-interf", type=float, default=0.3, help="how far the catch bumps squeeze the notch fingers")
     p.add_argument("--pad", type=float, default=24.0, help="stacking square size")
+    p.add_argument("--core", type=int, default=1, help="1 = core out the socket block between sockets")
+    p.add_argument("--core-wall", type=float, default=1.0, help="min wall between a core and a socket")
     p.add_argument("--rect-x", type=float, default=51.1, help="top/bottom stacking rectangle length (mm)")
     p.add_argument("--rect-y", type=float, default=23.3, help="top/bottom stacking rectangle width (mm)")
     p.add_argument("--rect-taper", type=float, default=1.5, help="inward bevel of the rectangle sides over its height (mm)")
@@ -471,6 +481,56 @@ def main():
     for k, dr in enumerate(drawers):
         asm += dr.translate((-60 if k == a.bays - 1 else 0, 0, 0))
     to_trimesh(asm).export(os.path.join(out, "assembly_preview.stl"))
+    # ---- fit test: the front 35 mm of one middle bay plus the front of a middle drawer.
+    # Checks the rail slide, the click and the face fit before the full print.
+    sw_, swd_ = 2.4, d["sleeve_w"]
+    zk = r["bay_z"][1]
+    za, zb_ = sw_ + zk - 0.3, sw_ + r["bay_z"][2] - 2.0 + 2.0
+    cut = 35.0
+    coupon_h = housing ^ Manifold.cube((cut + 1, swd_ + 10, zb_ - za)).translate((-1, -5, za))
+    coupon_h += Manifold.cube((cut, swd_, 2.4)).translate((0, 0, za - 2.4))
+    coupon_d = drawers[1] ^ Manifold.cube((cut + 6, swd_ + 2, 60)).translate((-6, -1, za - 5))
+    report["fit_test"] = dict(overlap_mm3=round((coupon_h ^ coupon_d).volume(), 3),
+                              pull_overlap_2p5mm=round((coupon_h ^ coupon_d.translate((-2.5, 0, 0))).volume(), 2),
+                              housing_cm3=round(coupon_h.volume() / 1000, 1), drawer_cm3=round(coupon_d.volume() / 1000, 1))
+    ch_ = coupon_h.rotate((0, -90, 0)); cb_ = np.array(ch_.bounding_box())
+    ch_ = ch_.translate((-cb_[0], -cb_[1], -cb_[2]))
+    cd_ = coupon_d; db_ = np.array(cd_.bounding_box()); cd_ = cd_.translate((-db_[0], -db_[1], -db_[2]))
+    hx = ch_.bounding_box()[3]
+    fit = ch_ + cd_.translate((hx + 8, 0, 0))
+    to_trimesh(fit).export(os.path.join(out, "fit_test.stl"))
+
+    # ---- build plates for a 256 x 256 mm bed (Bambu P1S / P1P / X1 / P2S)
+    def at_origin(m):
+        bb = np.array(m.bounding_box()); return m.translate((-bb[0], -bb[1], -bb[2]))
+    hp = at_origin(h_print)
+    hb = hp.bounding_box()
+    dt_r, dm_r, db_r = (at_origin(m.rotate((0, 0, 90))) for m in (dtop, drawer, dbot))
+    dwx, dwy = dt_r.bounding_box()[3], dt_r.bounding_box()[4]
+    m0, g = 5.0, 6.0
+    plate1 = [("housing", hp.translate((m0, m0, 0))),
+              ("drawer_top", dt_r.translate((m0, m0 + hb[4] + g, 0))),
+              ("drawer_bottom", db_r.translate((m0 + dwx + g, m0 + hb[4] + g, 0)))]
+    plate2 = [("drawer_middle_1", dm_r.translate((m0, m0, 0))),
+              ("drawer_middle_2", dm_r.translate((m0 + dwx + g, m0, 0)))]
+    plates = {}
+    for name, items in (("plate1_housing_top_bottom", plate1), ("plate2_middle_drawers", plate2)):
+        allm = Manifold.batch_boolean([m for _, m in items], OpType.Add)
+        bb = allm.bounding_box()
+        plates[name] = dict(size_mm=[round(bb[3] + m0, 1), round(bb[4] + m0, 1), round(bb[5], 1)],
+                            fits_256=bool(bb[3] + m0 <= 256 and bb[4] + m0 <= 256 and bb[5] <= 256),
+                            parts=[n for n, _ in items])
+        to_trimesh(allm).export(os.path.join(out, name + ".stl"))
+        try:
+            import trimesh as _t
+            sc = _t.Scene()
+            for n, m in items:
+                sc.add_geometry(to_trimesh(m), node_name=n, geom_name=n)
+            sc.export(os.path.join(out, name + ".3mf"))
+        except Exception as e:      # 3MF export needs lxml/networkx; the STL is always written
+            plates[name]["3mf_error"] = str(e)
+    report["plates"] = plates
+
     with open(os.path.join(out, "report.json"), "w") as f:
         json.dump(report, f, indent=2)
     print(json.dumps(report, indent=2))

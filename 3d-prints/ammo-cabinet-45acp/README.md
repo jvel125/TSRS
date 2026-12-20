@@ -47,10 +47,30 @@ Pulling any drawer out, only the catch bumps touch the housing, for the first 4 
 Two cabinets side by side and two stacked don't overlap and can only shift 0.3 mm once seated.
 Not yet test printed.
 
-**Settings:** PLA, 0.2 mm layers, 3 walls, 15% infill, no supports. Housing stands on its back so the rectangles and pockets print as vertical walls.
+## Printing on the Bambu P1S (256 x 256 mm bed)
 
-**Estimate (PLA):** about 770 cm3 of plastic, roughly 810 g and about 25 h on the P2S
-(housing ~10 h, each drawer ~3.5 h). Cost about $26 (filament $18 at ~$20/kg, power $0.50, machine wear $7).
+1. **Fit test first** (`fit_test.stl`, ~52 cm3, about 2 h): the front 35 mm of a middle bay (open
+   end down) and the front of a middle drawer. Slide it in and check that the rails run and the drawer
+   clicks shut. Too tight or loose: rerun with `--clear` (drawer clearance) or `--detent-interf` and
+   reprint the test before the full set.
+2. **Plate 1** (`plate1_housing_top_bottom.3mf` / `.stl`): housing on its back + top drawer + bottom drawer.
+3. **Plate 2** (`plate2_middle_drawers.3mf` / `.stl`): the two middle drawers.
+   The 3MF keeps each part a separate object, so Bambu Studio can set per-object settings.
+   Single parts are also exported (`housing.stl`, `drawer_*.stl`) in print orientation.
+
+**Settings (PLA, single color, no supports):**
+- Housing: 0.24 mm layers (the 2.4 mm walls print as solid perimeters, so infill barely matters), 3 walls, 15% infill.
+- Drawers: 0.20 mm layers for crisp faces and letters, 3 walls, 15% infill.
+- Seam: aligned/back. Elephant-foot compensation 0.15 mm. No brim needed.
+- Every part prints without supports: on its back the housing's pockets, rectangles, rails and bevels are
+  vertical walls; the only overhang is the bottom drawer's 45-degree bevel.
+
+**Cored drawers:** the socket block has 36 hidden round cores between the sockets, open on the bottom and
+closed 1.2 mm under the top, so nothing shows. Each drawer is ~91 cm3 instead of ~103 cm3 (about 11% less).
+Turn off with `--core 0`.
+
+**Estimate (PLA):** about 645 cm3 of plastic, roughly 680 g and about 21 h on the P1S
+(plate 1 ~15 h, plate 2 ~6 h). Cost about $22 (filament $15 at ~$20/kg, power $0.50, machine wear $6).
 Suggested price $85-95 for the cabinet; spare drawers $15 each.
 
 Other sizes: `python3 ammo_cabinet_45.py --bays 3` (150 rounds), `--rows 4` (40 per drawer).
