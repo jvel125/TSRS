@@ -14,8 +14,8 @@
     "plate_w": 81.6,
     "panel_h": 31.7,
     "label_h": 9.5,
-    "bevel_top": 3.0,
-    "bevel_bottom": 1.2,
+    "bevel_top": 0.0,
+    "bevel_bottom": 0.0,
     "plate_h": 37.7,
     "catch_dz": 13.0,
     "bump_reach": 0.7,
@@ -43,7 +43,7 @@
       "genus": 0
     },
     "drawer": {
-      "volume_cm3": 100.8,
+      "volume_cm3": 101.2,
       "size_mm": [
         153.0,
         81.6,
