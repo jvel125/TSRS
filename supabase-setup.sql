@@ -19,9 +19,7 @@ CREATE TABLE IF NOT EXISTS cards (
 -- Enable Row Level Security
 ALTER TABLE cards ENABLE ROW LEVEL SECURITY;
 
--- Allow all operations (partners access via shared URL — no auth required)
-CREATE POLICY "allow_all" ON cards
-  FOR ALL USING (true) WITH CHECK (true);
+-- Access rules: see supabase-auth.sql (signed-in partners only)
 
 -- Enable realtime
 ALTER PUBLICATION supabase_realtime ADD TABLE cards;
