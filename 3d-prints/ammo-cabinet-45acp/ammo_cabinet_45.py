@@ -2,7 +2,7 @@
 """Easton Made .45 ACP ammo cabinet: one housing, four 50-round drawers (200 rounds).
 
 Each drawer is a tray with a 5 x 10 grid of cartridge sockets and a flat
-front plate with a round finger-groove grip. The housing is printed as one
+front plate engraved .45 ACP. The housing is printed as one
 piece with four stacked bays separated by shelves, a thumb notch at each bay
 opening. Two small ribs in each bay click into grooves on
 the drawer so it stays shut.
@@ -216,17 +216,14 @@ def build(a):
     post_top = tz0 + bay_h - c
     for y0_ in (ty0, ty0 + tw - wall_t):
         plate += box(-0.5, y0_, tz0, 6.0, y0_ + wall_t, post_top)
-    # round finger grip: a recessed dish with three ribs across it
-    grip_r = a.grip_r
-    gy, gz = swd * 0.72, (zb + cb + zt - ct) / 2
-    dish_d = a.grip_depth
     xf = -pt
-    plate -= Manifold.cylinder(dish_d + 1, grip_r, quality=SEG).rotate((0, 90, 0)).translate((xf - 1, gy, gz))
-    for dz in (-5.0, 0.0, 5.0):
-        plate += box(xf + 0.6, gy - grip_r, gz + dz - 0.7, xf + dish_d + 0.01, gy + grip_r, gz + dz + 0.7) ^ \
-            Manifold.cylinder(dish_d + 0.02, grip_r - 0.01, quality=SEG).rotate((0, 90, 0)).translate((xf, gy, gz))
+    gz = (zb + cb + zt - ct) / 2
     lip_out = pt
-    plate -= engrave_on_x_face(".45 ACP", 7.5, xf, swd * 0.3, gz, 0.8)
+    # the face reads only ".45 ACP", centred, about a third of the face width
+    lab = text_cs(".45 ACP", 10.0)
+    lx0, ly0, lx1, ly1 = np.ravel(lab.bounds())
+    size = 10.0 * (swd * a.label_frac) / (lx1 - lx0)
+    plate -= engrave_on_x_face(".45 ACP", size, xf, swd / 2, gz, 0.8)
     # drawer = body + plate (overlap 0.5 so they fuse)
     drawer = tray + plate
     return dict(sleeve=sleeve, drawer=drawer, bp=bp, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(
@@ -264,10 +261,9 @@ def main():
     p.add_argument("--top-gap", type=float, default=1.6, help="space over the bullet tips")
     p.add_argument("--plate-t", type=float, default=5.0)
     p.add_argument("--notch-r", type=float, default=9.0, help="thumb notch radius")
-    p.add_argument("--grip-r", type=float, default=11.0)
     p.add_argument("--bevel-top", type=float, default=3.0, help="bevel on the top front edge of each drawer face")
     p.add_argument("--bevel-bottom", type=float, default=1.2, help="bevel on the bottom front edge")
-    p.add_argument("--grip-depth", type=float, default=2.5, help="depth of the recessed grip dish")
+    p.add_argument("--label-frac", type=float, default=1 / 3, help="label width as a share of the face width")
     p.add_argument("--detent-interf", type=float, default=0.3, help="how far the catch bumps squeeze the notch fingers")
     p.add_argument("--pad", type=float, default=24.0, help="stacking square size")
     p.add_argument("--pad-h", type=float, default=2.5, help="stacking square height")
