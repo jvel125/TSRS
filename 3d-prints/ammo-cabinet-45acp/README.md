@@ -31,7 +31,8 @@ Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
   is shut. That's the click; it only resists for the first ~4 mm of pull, then the drawer slides freely
   (0.016" clearance per side). Softer/firmer: rerun with `--detent-interf 0.2` or `0.4`.
 - **Front bevels:** one 45-degree bevel runs across the top front edge of the box and the top drawer face (6 mm /
-  0.24" down the face), and a smaller one across the bottom edge and the bottom drawer face (4 mm / 0.16"). On those
+  0.24" down the face), and a smaller one across the bottom edge and the bottom drawer face (4 mm / 0.16"). The same bevels carry on
+  along the four long edges, front to back (6 mm top, 4 mm bottom), so the top and bottom are beveled all the way round. On those
   two drawers the recessed panel moves in by the same amount so the bevel doesn't cut into it. The drawers go in
   their own slots: top drawer at the top, bottom drawer at the bottom.
 - **Stacking:** the bottom has four raised 51.1 x 23.3 mm (2.01" x 0.92") rectangles, 0.10" tall, with sides

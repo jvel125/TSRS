@@ -385,10 +385,22 @@ def main():
         return m.trim_by_plane((np.sqrt(0.5), 0.0, -np.sqrt(0.5)), -k_top * np.sqrt(0.5))
     def keep_bot(m):
         return m.trim_by_plane((np.sqrt(0.5), 0.0, np.sqrt(0.5)), k_bot * np.sqrt(0.5))
-    housing = keep_bot(keep_top(housing))
+    # the same bevels carry on along the four long edges (front to back), measured from the
+    # side walls (y = 0 and y = width) and the top of the pocket rim / the floor of the housing
+    h2 = np.sqrt(0.5)
+    z_hi = d["sleeve_h"] + d["grid_h"]
+    w_ = d["sleeve_w"]
+    bt, bb = a.cab_bevel_top, a.cab_bevel_bottom
+    def keep_long(m):
+        m = m.trim_by_plane((0.0, h2, -h2), -(z_hi - bt) * h2)          # top right:  z - y <= z_hi - bt
+        m = m.trim_by_plane((0.0, -h2, -h2), -(z_hi - bt + w_) * h2)    # top left:   z + y <= z_hi - bt + w
+        m = m.trim_by_plane((0.0, h2, h2), bb * h2)                     # bottom right: y + z >= bb
+        m = m.trim_by_plane((0.0, -h2, h2), (bb - w_) * h2)             # bottom left:  z - y >= bb - w
+        return m
+    housing = keep_long(keep_bot(keep_top(housing)))
     zt_k, zb_k = r["bay_z"][-1], r["bay_z"][0]
-    dtop = keep_top(r["drawer_top"].translate((0, 0, zt_k))).translate((0, 0, -zt_k))
-    dbot = keep_bot(r["drawer_bot"].translate((0, 0, zb_k))).translate((0, 0, -zb_k))
+    dtop = keep_long(keep_top(r["drawer_top"].translate((0, 0, zt_k)))).translate((0, 0, -zt_k))
+    dbot = keep_long(keep_bot(r["drawer_bot"].translate((0, 0, zb_k)))).translate((0, 0, -zb_k))
     kinds = [dbot] + [drawer] * (nb - 2) + [dtop]
     drawers = [kinds[k].translate((0, 0, z)) for k, z in enumerate(r["bay_z"])]
     report = dict(dims_mm={k: (round(v, 2) if isinstance(v, float) else v) for k, v in d.items()})
