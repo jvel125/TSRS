@@ -230,14 +230,11 @@ def build(a):
             return rect(cu, cv, hu + d, hv + d, 0.6).extrude(0.01).translate((0, 0, w))
         return Manifold.batch_hull([at(-0.3), at(fh + 0.3)])
 
-    # sides: one row of rectangles per drawer. Two full-size ones at the back, and a
-    # shorter one at the front that stops short of the thumb notch.
-    gap_ = 6.5
-    xb1 = sl - 4.0
-    side_cols = [(xb1 - rx / 2, rx), (xb1 - rx - gap_ - rx / 2, rx)]
-    xs0 = notch_r + 4.0
-    xs1 = xb1 - 2 * rx - 2 * gap_
-    side_cols.append(((xs0 + xs1) / 2, xs1 - xs0))
+    # sides: one row per drawer, lined up with the top/bottom columns: a full rectangle
+    # under the back column and a small square (ry x ry) centred under the front column,
+    # which keeps it clear of the thumb notch.
+    side_cols = [(top_x[1], rx), (top_x[0], ry)]
+    xs0 = top_x[0] - ry / 2
     side_rects = [(x, z, lu) for x, lu in side_cols for z in side_z]
 
     # local (u, v, w) -> world; w is the height off the face
@@ -259,7 +256,7 @@ def build(a):
     bot = rrect_cs(0, 0, sl, swd, 1.2).extrude(fh + 0.2).translate((0, 0, -0.2))
     bot -= Manifold.batch_boolean([rect_window(x, y) for x in top_x for y in top_y], OpType.Add)
     sleeve += bot.transform(to_top)
-    rgt = rrect_cs(xs0 - 3.0, 0, sl, sh, 1.2).extrude(fh + 0.2).translate((0, 0, -0.2))
+    rgt = rrect_cs(notch_r + 4.0, 0, sl, sh, 1.2).extrude(fh + 0.2).translate((0, 0, -0.2))
     rgt -= Manifold.batch_boolean([rect_window(x, z, lu) for x, z, lu in side_rects], OpType.Add)
     sleeve += rgt.transform(to_neg_y)
 

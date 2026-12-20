@@ -35,9 +35,9 @@ Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
   two drawers the recessed panel moves in by the same amount so the bevel doesn't cut into it. The drawers go in
   their own slots: top drawer at the top, bottom drawer at the bottom.
 - **Stacking:** the bottom has four raised 51.1 x 23.3 mm (2.01" x 0.92") rectangles, 0.10" tall, with sides
-  that bevel in 1.5 mm toward the tip. The top has a rim with four matching beveled pockets. The left side uses the
-  same rectangles, one row per drawer: two full-size ones toward the back and a short 18.6 mm (0.73") one at the
-  front that clears the thumb notch. The right side has matching pockets. Set one cabinet on another, or push two
+  that bevel in 1.5 mm toward the tip. The top has a rim with four matching beveled pockets. The sides line up with the
+  top and bottom: each drawer row has one full rectangle under the back column and a 23.3 mm (0.92") square centred
+  under the front column, clear of the thumb notch. Raised on the left side, matching pockets on the right. Set one cabinet on another, or push two
   together side by side, and the rectangles drop into the pockets so they can't slide (0.3 mm play).
   Pull straight apart to separate.
 
