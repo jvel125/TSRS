@@ -6,7 +6,7 @@ Original Easton Made design: one printed housing with four pull-out drawers. Eac
 
 ![preview](preview.png)
 
-**Size:** 6.13" deep x 3.42" wide over the squares (3.21" body) x 6.30" tall.
+**Size:** 6.13" deep x 3.42" wide over the squares (3.21" body) x 6.19" tall.
 Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
 
 | File | Qty | Print orientation | Notes |
@@ -17,10 +17,13 @@ Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
 
 **How it works**
 - Sockets are 0.50" across (cartridge rim is 0.480") and 0.47" deep. Bays clear the 1.275" max cartridge length with 0.06" to spare.
-- **Drawer faces are the front of the cabinet:** each face covers its whole section edge to edge, so with the
-  drawers shut you only see the four faces. The top front edge of each face has a 0.12" bevel and the bottom
-  edge a 0.05" bevel, which leaves a V-groove between drawers. Each face has a recessed panel (0.08" deep, beveled
-  walls, inset 0.12" top and bottom and 0.23" from the sides) with ".45 ACP" in 0.37" (9.5 mm) letters. The housing has a half-round thumb notch on both sides of every drawer to get a finger behind the face.
+- **Drawer faces are the front of the cabinet:** each face covers its whole section edge to edge (square edges,
+  no bevel). Each face has a recessed panel (0.08" deep, beveled walls, inset 0.12" top and bottom and 0.23" from
+  the sides) with ".45 ACP" in 0.37" (9.5 mm) letters. The housing has a half-round thumb notch on both sides of
+  every drawer to get a finger behind the face.
+- **Slide rails:** each drawer has a rail along the middle of both sides that runs in a matching groove in the
+  housing wall (groove 1.05 mm deep, 7.3 mm wide at the wall tapering to 5.7 mm, 0.2 mm clearance). Drawers 2 and 4
+  hang on these rails; drawer 1 sits on the floor and drawer 3 on the single middle shelf.
 - **Catch:** the notch splits the front of each side wall into two short fingers (above and below it). Four small
   bumps on the drawer sides, just behind the face, push those fingers out and snap into dimples in them when the drawer
   is shut. That's the click; it only resists for the first ~4 mm of pull, then the drawer slides freely

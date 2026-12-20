@@ -124,12 +124,46 @@ def build(a):
     swd = tw + 2 * c + 2 * sw
     rounds_top = floor_t + OAL                 # above the drawer bottom
     bay_h = rounds_top + a.top_gap             # clear height of one bay
-    bp = bay_h + a.shelf_t                     # bay pitch
-    sh = 2 * sw + a.bays * bay_h + (a.bays - 1) * a.shelf_t
-    sleeve = rbox(0, 0, 0, sl, swd, sh, 1.2)
+    # Only one shelf, in the middle. Elsewhere drawers sit a small gap apart and hang on
+    # side rails that run in grooves in the housing walls.
+    gap = a.drawer_gap
+    mid = a.bays // 2
+    bay_z = []                                 # drawer offsets (z of each bay floor minus sw)
+    z = 0.0
     for k in range(a.bays):
-        z = sw + k * bp
-        sleeve -= box(-1, sw, z, sl - sw, swd - sw, z + bay_h)
+        bay_z.append(z)
+        z += bay_h + (a.shelf_t if k == mid - 1 else gap)
+    bp = bay_h + gap                           # face pitch between neighbouring drawers
+    sh = 2 * sw + bay_z[-1] + bay_h
+    sleeve = rbox(0, 0, 0, sl, swd, sh, 1.2)
+    sleeve -= box(-1, sw, sw, sl - sw, swd - sw, sw + bay_z[mid - 1] + bay_h)        # lower pair
+    sleeve -= box(-1, sw, sw + bay_z[mid], sl - sw, swd - sw, sh - sw)               # upper pair
+
+    # slide rails: beveled groove in each side wall per drawer, matching rail on the drawer
+    g_d, g_wo, g_wi = a.rail_depth, a.rail_w_outer, a.rail_w_inner
+    rail_zc = tz0 + th / 2                     # middle of the drawer side wall
+    def rail_prism(yw, s_, w_out, w_in, depth, x0, x1, zc):
+        # trapezoid in (y, z): w_out wide at the wall face y=yw, w_in wide at depth (toward s_)
+        pts = [[yw, zc - w_out / 2], [yw + s_ * depth, zc - w_in / 2], [yw + s_ * depth, zc + w_in / 2], [yw, zc + w_out / 2]]
+        pts = np.array(pts, dtype=float)
+        x_, y_ = pts[:, 0], pts[:, 1]
+        if np.dot(x_, np.roll(y_, -1)) - np.dot(y_, np.roll(x_, -1)) < 0:
+            pts = pts[::-1]
+        m = CrossSection([pts]).extrude(x1 - x0)
+        return m.transform([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((x0, 0, 0))
+    grooves = []
+    for k in range(a.bays):
+        zc = rail_zc + bay_z[k]
+        grooves.append(rail_prism(sw + 0.01, -1, g_wo, g_wi, g_d + 0.01, -1, sl - sw - 0.01, zc))
+        grooves.append(rail_prism(swd - sw - 0.01, 1, g_wo, g_wi, g_d + 0.01, -1, sl - sw - 0.01, zc))
+    sleeve -= Manifold.batch_boolean(grooves, OpType.Add)
+    # drawer rails: same profile, 0.2 mm smaller all round, reaching across the side clearance
+    rc = a.rail_clear
+    for yw, s_ in ((ty0 + 0.5, -1), (ty0 + tw - 0.5, 1)):
+        reach = 0.5 + c + g_d - rc
+        w_out = g_wo - 2 * rc + 2 * (0.5 + c) * (g_wo - g_wi) / (2 * g_d)   # keep the bevel line
+        w_in = g_wi - 2 * rc
+        tray += rail_prism(yw, s_, w_out, w_in, reach, 1.0, tl - 1.0, rail_zc)
 
     # catch: the thumb notch splits the front of each side wall into two short flexible
     # fingers (above and below the notch). Small bumps on the drawer sides, just behind the
@@ -146,7 +180,7 @@ def build(a):
             b = Manifold.sphere(bump_r, SEG).translate((bump_x, yc, zc))
             bumps.append(b)
             for k in range(a.bays):
-                dimples.append(Manifold.sphere(bump_r + 0.25, SEG).translate((bump_x, yc, zc + k * bp)))
+                dimples.append(Manifold.sphere(bump_r + 0.25, SEG).translate((bump_x, yc, zc + bay_z[k])))
     sleeve -= Manifold.batch_boolean(dimples, OpType.Add)
 
     # ---- square-pad stacking (both ways)
@@ -159,7 +193,7 @@ def build(a):
     n_cols = 4
     xa, xb = 14.0, sl - 2.0
     col_x = [xa + (xb - xa) / n_cols * (i + 0.5) for i in range(n_cols)]
-    side_z = [sw + k * bp + bay_h / 2 for k in range(a.bays)]
+    side_z = [sw + bay_z[k] + bay_h / 2 for k in range(a.bays)]
     top_y = [swd / 2 - pad / 2 - 7.0, swd / 2 + pad / 2 + 7.0]
 
     def sq(cu, cv, size, r=1.0):
@@ -194,7 +228,7 @@ def build(a):
     # thumb notches: a half-round cut in both side walls at the mouth of every bay
     notch_r = a.notch_r
     for k in range(a.bays):
-        zc = sw + k * bp + bay_h / 2
+        zc = sw + bay_z[k] + bay_h / 2
         for y0_, y1_ in ((-2, sw + 0.01), (swd - sw - 0.01, swd + 2)):
             cyl = Manifold.cylinder(y1_ - y0_, notch_r, quality=SEG).rotate((-90, 0, 0)).translate((0, y0_, zc))
             sleeve -= cyl
@@ -237,10 +271,10 @@ def build(a):
     plate -= engrave_on_x_face(".45 ACP", size, xf + rd, swd / 2, gzp, 0.8)
     # drawer = body + plate (overlap 0.5 so they fuse)
     drawer = tray + plate
-    return dict(sleeve=sleeve, drawer=drawer, bp=bp, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(
+    return dict(sleeve=sleeve, drawer=drawer, bp=bp, bay_z=bay_z, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(
         sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, pad=pad, pad_h=ph_, grid_h=fh,
         drawer_len=tl + pt, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=swd, panel_h=panel_h, label_h=a.label_h, bevel_top=ct, bevel_bottom=cb,
-        plate_h=zt - zb, catch_dz=catch_dz, bump_reach=bump_reach, bays=a.bays, bay_pitch=bp, bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
+        plate_h=zt - zb, catch_dz=catch_dz, bump_reach=bump_reach, bays=a.bays, bay_pitch=bp, bay_z=[round(z, 2) for z in bay_z], bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
         rows=a.rows, cols=a.cols, stack_play=a.stack_clear))
 
 
@@ -266,7 +300,12 @@ def main():
     p.add_argument("--socket-depth", type=float, default=12.0)
     p.add_argument("--tray-height", type=float, default=24.0)
     p.add_argument("--sleeve-wall", type=float, default=2.4)
-    p.add_argument("--shelf-t", type=float, default=2.0, help="shelf between bays")
+    p.add_argument("--shelf-t", type=float, default=2.0, help="the one shelf, between drawers 2 and 3")
+    p.add_argument("--drawer-gap", type=float, default=0.6, help="space between drawers that share a bay pair")
+    p.add_argument("--rail-depth", type=float, default=1.05)
+    p.add_argument("--rail-w-outer", type=float, default=7.3, help="groove width at the wall face")
+    p.add_argument("--rail-w-inner", type=float, default=5.7, help="groove width at the bottom")
+    p.add_argument("--rail-clear", type=float, default=0.2)
     p.add_argument("--clear", type=float, default=0.4, help="drawer clearance per side")
     p.add_argument("--back-gap", type=float, default=0.4)
     p.add_argument("--top-gap", type=float, default=1.6, help="space over the bullet tips")
@@ -287,7 +326,7 @@ def main():
 
     r = build(a)
     housing, drawer, d, bp = r["sleeve"], r["drawer"], r["dims"], r["bp"]
-    drawers = [drawer.translate((0, 0, k * bp)) for k in range(a.bays)]
+    drawers = [drawer.translate((0, 0, z)) for z in r["bay_z"]]
     report = dict(dims_mm={k: (round(v, 2) if isinstance(v, float) else v) for k, v in d.items()})
     report["parts"] = dict(housing=info(housing), drawer=info(drawer))
     report["capacity_rounds"] = a.bays * a.rows * a.cols
