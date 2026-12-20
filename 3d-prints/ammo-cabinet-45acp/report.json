@@ -54,7 +54,7 @@
     "drawer_len": 153.0,
     "drawer_body_len": 148.0,
     "drawer_w": 76.0,
-    "drawer_h": 24.0,
+    "drawer_h": 16.0,
     "plate_t": 5.0,
     "plate_w": 81.6,
     "panel_h": 30.3,
@@ -94,34 +94,34 @@
       "genus": 0
     },
     "drawer_middle": {
-      "volume_cm3": 91.5,
+      "volume_cm3": 64.7,
       "size_mm": [
         153.0,
         81.6,
         36.3
       ],
       "watertight": true,
-      "genus": 0
+      "genus": 50
     },
     "drawer_top": {
-      "volume_cm3": 90.9,
+      "volume_cm3": 64.1,
       "size_mm": [
         153.0,
         81.6,
         35.6
       ],
       "watertight": true,
-      "genus": 0
+      "genus": 50
     },
     "drawer_bottom": {
-      "volume_cm3": 91.4,
+      "volume_cm3": 64.6,
       "size_mm": [
         153.0,
         81.6,
         36.3
       ],
       "watertight": true,
-      "genus": 0
+      "genus": 50
     }
   },
   "cabinet_bevel_mm": {
@@ -307,7 +307,7 @@
     "overlap_mm3": 0.0,
     "pull_overlap_2p5mm": 0.66,
     "housing_cm3": 19.9,
-    "drawer_cm3": 32.2
+    "drawer_cm3": 25.1
   },
   "plates": {
     "plate1_housing_top_bottom": {

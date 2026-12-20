@@ -111,14 +111,32 @@ def build(a):
             holes.append(Manifold.cylinder(1.0, hole_d / 2, hole_d / 2 + 0.8, quality=SEG)
                          .translate((cx, cy, tz0 + floor_t + grid_h - 0.999)))
     tray -= Manifold.batch_boolean(holes, OpType.Add)
-    # cored socket block: blind round cores in the gaps between every four sockets, open at the
-    # bottom (prints floor-down, so nothing to bridge but a 5.6 mm cap) and closed 1.2 mm below the
-    # top so they don't show. Saves plastic and print time without weakening the socket walls.
-    if a.core:
+    # Lightened socket block (prints floor-down, no supports):
+    #  core 1: round cores between every four sockets
+    #  core 2: everything between the sockets is cored, leaving each socket a tube with a
+    #          core_wall thick wall; cores are open at the bottom and capped 1.2 mm under the
+    #          top so nothing shows from above
+    #  push holes: a hole through the floor under each socket (push a round up from below);
+    #          the case head still sits on a ring ledge
+    cap_z = tz0 + floor_t + grid_h - 1.2
+    if a.core == 1:
         rc_ = (P / np.sqrt(2) - hole_d / 2) - a.core_wall
-        cores = [zcyl(rc_, tx0 + wall_t + (i + 1) * P, ty0 + wall_t + (j + 1) * P, tz0 - 1, tz0 + floor_t + grid_h - 1.2)
+        cores = [zcyl(rc_, tx0 + wall_t + (i + 1) * P, ty0 + wall_t + (j + 1) * P, tz0 - 1, cap_z)
                  for i in range(a.cols - 1) for j in range(a.rows - 1)]
         tray -= Manifold.batch_boolean(cores, OpType.Add)
+    elif a.core == 2:
+        cs = CrossSection.square((tl - 2 * wall_t, tw - 2 * wall_t)).translate((tx0 + wall_t, ty0 + wall_t))
+        for i in range(a.cols):
+            for j in range(a.rows):
+                cs -= CrossSection.circle(hole_d / 2 + a.core_wall, SEG).translate(
+                    (tx0 + wall_t + P / 2 + i * P, ty0 + wall_t + P / 2 + j * P))
+        # skip slivers too thin to print
+        cs = cs.offset(-0.6, quality=SEG).offset(0.6, quality=SEG)
+        tray -= cs.extrude(cap_z - tz0 + 1).translate((0, 0, tz0 - 1))
+    if a.push_hole > 0:
+        ph = [zcyl(a.push_hole / 2, tx0 + wall_t + P / 2 + i * P, ty0 + wall_t + P / 2 + j * P, tz0 - 1, tz0 + floor_t + 0.5)
+              for i in range(a.cols) for j in range(a.rows)]
+        tray -= Manifold.batch_boolean(ph, OpType.Add)
     # lead-in chamfers on the back corners so the drawer finds the detent ribs
     ch = 1.6
     for yy, sgn in ((ty0, 1), (ty0 + tw, -1)):
@@ -149,7 +167,7 @@ def build(a):
 
     # slide rails: beveled groove in each side wall per drawer, matching rail on the drawer
     g_d, g_wo, g_wi = a.rail_depth, a.rail_w_outer, a.rail_w_inner
-    rail_zc = tz0 + th / 2                     # middle of the drawer side wall
+    rail_zc = tz0 + a.rail_z                   # rail height on the drawer side wall
     def rail_prism(yw, s_, w_out, w_in, depth, x0, x1, zc):
         # trapezoid in (y, z): w_out wide at the wall face y=yw, w_in wide at depth (toward s_)
         pts = [[yw, zc - w_out / 2], [yw + s_ * depth, zc - w_in / 2], [yw + s_ * depth, zc + w_in / 2], [yw, zc + w_out / 2]]
@@ -348,7 +366,8 @@ def main():
     p.add_argument("--pitch", type=float, default=14.4)
     p.add_argument("--hole-clear", type=float, default=0.5)
     p.add_argument("--socket-depth", type=float, default=12.0)
-    p.add_argument("--tray-height", type=float, default=24.0)
+    p.add_argument("--tray-height", type=float, default=16.0, help="drawer side wall height (rounds are held by the sockets)")
+    p.add_argument("--rail-z", type=float, default=12.0, help="rail centre above the drawer bottom")
     p.add_argument("--sleeve-wall", type=float, default=2.4)
     p.add_argument("--shelf-t", type=float, default=2.0, help="the one shelf, between drawers 2 and 3")
     p.add_argument("--drawer-gap", type=float, default=0.6, help="space between drawers that share a bay pair")
@@ -371,8 +390,9 @@ def main():
     p.add_argument("--recess-inset-side", type=float, default=5.8, help="recess inset from the face sides")
     p.add_argument("--detent-interf", type=float, default=0.3, help="how far the catch bumps squeeze the notch fingers")
     p.add_argument("--pad", type=float, default=24.0, help="stacking square size")
-    p.add_argument("--core", type=int, default=1, help="1 = core out the socket block between sockets")
-    p.add_argument("--core-wall", type=float, default=1.0, help="min wall between a core and a socket")
+    p.add_argument("--core", type=int, default=2, help="0 solid, 1 round cores, 2 thin-wall socket tubes")
+    p.add_argument("--push-hole", type=float, default=9.0, help="hole through the floor under each socket (0 = none)")
+    p.add_argument("--core-wall", type=float, default=0.9, help="socket tube wall (about 2 lines with a 0.4 nozzle)")
     p.add_argument("--rect-x", type=float, default=51.1, help="top/bottom stacking rectangle length (mm)")
     p.add_argument("--rect-y", type=float, default=23.3, help="top/bottom stacking rectangle width (mm)")
     p.add_argument("--rect-taper", type=float, default=1.5, help="inward bevel of the rectangle sides over its height (mm)")
