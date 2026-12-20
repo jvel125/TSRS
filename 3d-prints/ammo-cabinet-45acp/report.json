@@ -1,5 +1,67 @@
 {
   "dims_mm": {
+    "side_rects": [
+      [
+        121.25,
+        20.4,
+        51.1
+      ],
+      [
+        121.25,
+        57.0,
+        51.1
+      ],
+      [
+        121.25,
+        95.0,
+        51.1
+      ],
+      [
+        121.25,
+        131.6,
+        51.1
+      ],
+      [
+        63.65,
+        20.4,
+        51.1
+      ],
+      [
+        63.65,
+        57.0,
+        51.1
+      ],
+      [
+        63.65,
+        95.0,
+        51.1
+      ],
+      [
+        63.65,
+        131.6,
+        51.1
+      ],
+      [
+        22.3,
+        20.4,
+        18.6
+      ],
+      [
+        22.3,
+        57.0,
+        18.6
+      ],
+      [
+        22.3,
+        95.0,
+        18.6
+      ],
+      [
+        22.3,
+        131.6,
+        18.6
+      ]
+    ],
     "sleeve_len": 150.8,
     "sleeve_w": 81.6,
     "sleeve_h": 152.0,
@@ -42,7 +104,7 @@
   },
   "parts": {
     "housing": {
-      "volume_cm3": 292.2,
+      "volume_cm3": 293.9,
       "size_mm": [
         150.8,
         86.9,
@@ -218,12 +280,12 @@
   "side_by_side": {
     "overlap_mm3": 0.0,
     "free_travel_mm": {
-      "forward_x": 0.3,
-      "back_x": 0.3,
-      "up_z": 0.3,
-      "down_z": 0.3
+      "forward_x": 0.29,
+      "back_x": 0.29,
+      "up_z": 0.29,
+      "down_z": 0.29
     },
-    "note": "Squares hold the pair in line front/back and up/down; you separate them by pulling sideways."
+    "note": "Rectangles hold the pair in line front/back and up/down; you separate them by pulling sideways."
   },
   "cabinet_on_cabinet": {
     "overlap_mm3": 0.0,

@@ -6,7 +6,7 @@ Original Easton Made design: one printed housing with four pull-out drawers. Eac
 
 ![preview](preview.png)
 
-**Size:** 6.13" deep x 3.42" wide over the side squares (3.21" body) x 6.19" tall.
+**Size:** 6.13" deep x 3.42" wide over the side rectangles (3.21" body) x 6.19" tall.
 Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
 
 | File | Qty | Print orientation | Notes |
@@ -29,9 +29,10 @@ Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
   is shut. That's the click; it only resists for the first ~4 mm of pull, then the drawer slides freely
   (0.016" clearance per side). Softer/firmer: rerun with `--detent-interf 0.2` or `0.4`.
 - **Stacking:** the bottom has four raised 51.1 x 23.3 mm (2.01" x 0.92") rectangles, 0.10" tall, with sides
-  that bevel in 1.5 mm toward the tip. The top has a rim with four matching beveled pockets. The left side has raised
-  0.94" squares and the right side has a grid of matching square pockets. Set one cabinet on another, or push two
-  together side by side, and they drop into the pockets so they can't slide (0.3 mm play).
+  that bevel in 1.5 mm toward the tip. The top has a rim with four matching beveled pockets. The left side uses the
+  same rectangles, one row per drawer: two full-size ones toward the back and a short 18.6 mm (0.73") one at the
+  front that clears the thumb notch. The right side has matching pockets. Set one cabinet on another, or push two
+  together side by side, and the rectangles drop into the pockets so they can't slide (0.3 mm play).
   Pull straight apart to separate.
 
 **Checks** (`report.json`): both parts are single closed solids. With all drawers shut nothing overlaps.
@@ -39,7 +40,7 @@ Pulling any drawer out, only the catch bumps touch the housing, for the first 4 
 Two cabinets side by side and two stacked don't overlap and can only shift 0.3 mm once seated.
 Not yet test printed.
 
-**Settings:** PLA, 0.2 mm layers, 3 walls, 15% infill, no supports. Housing stands on its back so the rectangles, squares and pockets print as vertical walls.
+**Settings:** PLA, 0.2 mm layers, 3 walls, 15% infill, no supports. Housing stands on its back so the rectangles and pockets print as vertical walls.
 
 **Estimate (PLA):** about 770 cm3 of plastic, roughly 810 g and about 25 h on the P2S
 (housing ~10 h, each drawer ~3.5 h). Cost about $26 (filament $18 at ~$20/kg, power $0.50, machine wear $7).

@@ -183,10 +183,11 @@ def build(a):
                 dimples.append(Manifold.sphere(bump_r + 0.25, SEG).translate((bump_x, yc, zc + bay_z[k])))
     sleeve -= Manifold.batch_boolean(dimples, OpType.Add)
 
+    notch_r = a.notch_r
     # ---- stacking (both ways)
     # Bottom: four raised rectangles (rect_x by rect_y) whose sides bevel inward toward the tip.
     # Top: a rim with matching beveled rectangular pockets.
-    # Left (+Y) side: raised squares; right (-Y) side: grid with square pockets.
+    # Left (+Y) side: raised rectangles; right (-Y) side: rim with matching pockets.
     # Pads of one cabinet drop into the windows of the next, so stacked or
     # side-by-side cabinets can't slide around.
     pad, ph_, ch_ = a.pad, a.pad_h, 1.0          # side square size, height, top chamfer
@@ -215,17 +216,29 @@ def build(a):
 
     slope = tb / ph_                             # inward bevel per mm of height
 
-    def rect_pad(cu, cv):
+    def rect_pad(cu, cv, lu=None):
+        hu, hv = (lu or rx) / 2, ry / 2
         return Manifold.batch_hull([
-            rect(cu, cv, rx / 2 + 0.2 * slope, ry / 2 + 0.2 * slope).extrude(0.01).translate((0, 0, -0.2)),
-            rect(cu, cv, rx / 2 - tb, ry / 2 - tb, 0.6).extrude(0.01).translate((0, 0, ph_ - 0.01))])
+            rect(cu, cv, hu + 0.2 * slope, hv + 0.2 * slope).extrude(0.01).translate((0, 0, -0.2)),
+            rect(cu, cv, hu - tb, hv - tb, 0.6).extrude(0.01).translate((0, 0, ph_ - 0.01))])
 
-    def rect_window(cu, cv):
+    def rect_window(cu, cv, lu=None):
         # w is measured from the housing face; the outer face of the grid is at w = fh.
+        hu, hv = (lu or rx) / 2, ry / 2
         def at(w):
             d = c_ - slope * (fh - w)
-            return rect(cu, cv, rx / 2 + d, ry / 2 + d, 0.6).extrude(0.01).translate((0, 0, w))
+            return rect(cu, cv, hu + d, hv + d, 0.6).extrude(0.01).translate((0, 0, w))
         return Manifold.batch_hull([at(-0.3), at(fh + 0.3)])
+
+    # sides: one row of rectangles per drawer. Two full-size ones at the back, and a
+    # shorter one at the front that stops short of the thumb notch.
+    gap_ = 6.5
+    xb1 = sl - 4.0
+    side_cols = [(xb1 - rx / 2, rx), (xb1 - rx - gap_ - rx / 2, rx)]
+    xs0 = notch_r + 4.0
+    xs1 = xb1 - 2 * rx - 2 * gap_
+    side_cols.append(((xs0 + xs1) / 2, xs1 - xs0))
+    side_rects = [(x, z, lu) for x, lu in side_cols for z in side_z]
 
     # local (u, v, w) -> world; w is the height off the face
     to_top = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, sh]]
@@ -234,7 +247,7 @@ def build(a):
     to_neg_y = [[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0]]
 
     pads_top = Manifold.batch_boolean([rect_pad(x, y) for x in top_x for y in top_y], OpType.Add)
-    pads_side = Manifold.batch_boolean([pad_solid(x, z) for x in col_x for z in side_z], OpType.Add)
+    pads_side = Manifold.batch_boolean([rect_pad(x, z, lu) for x, z, lu in side_rects], OpType.Add)
     sleeve += pads_top.transform(to_bot) + pads_side.transform(to_pos_y)
 
     def grid(u0, v0, u1, v1, centres):
@@ -246,11 +259,12 @@ def build(a):
     bot = rrect_cs(0, 0, sl, swd, 1.2).extrude(fh + 0.2).translate((0, 0, -0.2))
     bot -= Manifold.batch_boolean([rect_window(x, y) for x in top_x for y in top_y], OpType.Add)
     sleeve += bot.transform(to_top)
-    sleeve += grid(12.0, 0, sl, sh, [(x, z) for x in col_x for z in side_z]).transform(to_neg_y)
+    rgt = rrect_cs(xs0 - 3.0, 0, sl, sh, 1.2).extrude(fh + 0.2).translate((0, 0, -0.2))
+    rgt -= Manifold.batch_boolean([rect_window(x, z, lu) for x, z, lu in side_rects], OpType.Add)
+    sleeve += rgt.transform(to_neg_y)
 
 
     # thumb notches: a half-round cut in both side walls at the mouth of every bay
-    notch_r = a.notch_r
     for k in range(a.bays):
         zc = sw + bay_z[k] + bay_h / 2
         for y0_, y1_ in ((-2, sw + 0.01), (swd - sw - 0.01, swd + 2)):
@@ -295,7 +309,7 @@ def build(a):
     plate -= engrave_on_x_face(".45 ACP", size, xf + rd, swd / 2, gzp, 0.8)
     # drawer = body + plate (overlap 0.5 so they fuse)
     drawer = tray + plate
-    return dict(sleeve=sleeve, drawer=drawer, bp=bp, bay_z=bay_z, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(
+    return dict(sleeve=sleeve, drawer=drawer, bp=bp, bay_z=bay_z, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(side_rects=[[round(x, 2), round(z, 2), round(lu, 2)] for x, z, lu in side_rects],
         sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, pad=pad, pad_h=ph_, grid_h=fh, rect_x=rx, rect_y=ry, rect_taper=tb,
         drawer_len=tl + pt, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=swd, panel_h=panel_h, label_h=a.label_h, bevel_top=ct, bevel_bottom=cb,
         plate_h=zt - zb, catch_dz=catch_dz, bump_reach=bump_reach, bays=a.bays, bay_pitch=bp, bay_z=[round(z, 2) for z in bay_z], bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
@@ -400,7 +414,7 @@ def main():
         return round(lo, 2)
     sb["free_travel_mm"] = {"forward_x": free((-1, 0, 0)), "back_x": free((1, 0, 0)),
                             "up_z": free((0, 0, 1)), "down_z": free((0, 0, -1))}
-    sb["note"] = "Squares hold the pair in line front/back and up/down; you separate them by pulling sideways."
+    sb["note"] = "Rectangles hold the pair in line front/back and up/down; you separate them by pulling sideways."
     report["side_by_side"] = sb
     report["cabinet_on_cabinet"] = dict(overlap_mm3=round((housing ^ upper).volume(), 3), side_play_mm=play)
     report["overall_mm"] = dict(depth=round(d["sleeve_len"] + d["plate_t"], 1),
