@@ -133,6 +133,30 @@ def build(a):
         # skip slivers too thin to print
         cs = cs.offset(-0.6, quality=SEG).offset(0.6, quality=SEG)
         tray -= cs.extrude(cap_z - tz0 + 1).translate((0, 0, tz0 - 1))
+    elif a.core == 3:
+        # open tray: no socket block. A floor with a shallow seat under each round, and a
+        # free-standing star-shaped post at every point where four rounds meet. Each round is
+        # held by the posts around it (and the walls at the edges).
+        tray -= box(tx0 + wall_t, ty0 + wall_t, tz0 + floor_t, tx0 + tl - wall_t, ty0 + tw - wall_t, tz0 + th + 1)
+        posts = []
+        for i in range(a.cols - 1):
+            for j in range(a.rows - 1):
+                px_, py_ = tx0 + wall_t + (i + 1) * P, ty0 + wall_t + (j + 1) * P
+                cs = CrossSection.circle(a.post_r, SEG).translate((px_, py_))
+                for di in (-0.5, 0.5):
+                    for dj in (-0.5, 0.5):
+                        cs -= CrossSection.circle(hole_d / 2, SEG).translate((px_ + di * P, py_ + dj * P))
+                posts.append(cs)
+        pc = posts[0]
+        for q in posts[1:]:
+            pc += q
+        post_h = grid_h
+        tray += pc.extrude(post_h - 0.6 + 0.01).translate((0, 0, tz0 + floor_t - 0.01))
+        tray += pc.offset(-0.45, quality=SEG).extrude(0.6).translate((0, 0, tz0 + floor_t + post_h - 0.6))
+        seats = [zcyl(hole_d / 2, tx0 + wall_t + P / 2 + i * P, ty0 + wall_t + P / 2 + j * P,
+                      tz0 + floor_t - a.seat_depth, tz0 + floor_t + 0.5)
+                 for i in range(a.cols) for j in range(a.rows)]
+        tray -= Manifold.batch_boolean(seats, OpType.Add)
     if a.push_hole > 0:
         ph = [zcyl(a.push_hole / 2, tx0 + wall_t + P / 2 + i * P, ty0 + wall_t + P / 2 + j * P, tz0 - 1, tz0 + floor_t + 0.5)
               for i in range(a.cols) for j in range(a.rows)]
@@ -390,8 +414,10 @@ def main():
     p.add_argument("--recess-inset-side", type=float, default=5.8, help="recess inset from the face sides")
     p.add_argument("--detent-interf", type=float, default=0.3, help="how far the catch bumps squeeze the notch fingers")
     p.add_argument("--pad", type=float, default=24.0, help="stacking square size")
-    p.add_argument("--core", type=int, default=2, help="0 solid, 1 round cores, 2 thin-wall socket tubes")
-    p.add_argument("--push-hole", type=float, default=9.0, help="hole through the floor under each socket (0 = none)")
+    p.add_argument("--core", type=int, default=3, help="0 solid, 1 round cores, 2 thin-wall tubes, 3 open tray with star posts")
+    p.add_argument("--post-r", type=float, default=6.6, help="star post reach from its centre (keeps posts separate)")
+    p.add_argument("--seat-depth", type=float, default=0.8, help="shallow round seat in the floor under each round")
+    p.add_argument("--push-hole", type=float, default=0.0, help="hole through the floor under each socket (0 = none)")
     p.add_argument("--core-wall", type=float, default=0.9, help="socket tube wall (about 2 lines with a 0.4 nozzle)")
     p.add_argument("--rect-x", type=float, default=51.1, help="top/bottom stacking rectangle length (mm)")
     p.add_argument("--rect-y", type=float, default=23.3, help="top/bottom stacking rectangle width (mm)")

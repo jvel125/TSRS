@@ -170,7 +170,7 @@ notes = ["PLA, no supports. Bambu P1S. Housing 0.24 mm layers, drawers 0.20 mm."
          "Stacks up and side by side, 0.3 mm play. Dims in (mm). Scale 2:5 on 11x17.",
          "Plate 1: housing + top + bottom drawer. Plate 2: 2 middle drawers.",
          "Print fit_test.stl first (~2 h) to check rails and click.",
-         "Drawers: thin-wall socket tubes cored from below, 9 mm push-out holes, 16 mm walls."]
+         "Drawers: open tray, 36 star posts between rounds, 0.8 mm floor seats, 16 mm walls."]
 c.setFont("Helvetica", 6.5); c.setFillColor(INK)
 for i, t in enumerate(notes):
     c.drawString(bx0, ny - (5 + i * 4.2) * mm, f"{i + 1}. {t}")
@@ -183,7 +183,7 @@ c.setFillColor(CR); c.setFont("Helvetica-Bold", 14); c.drawString(tbx + 4 * mm, 
 c.setFont("Helvetica", 8.5); c.drawString(tbx + 52 * mm, tby + tbh - 7.5 * mm, ".45 ACP ammo cabinet, 4 drawers / 200 rds")
 c.setFillColor(AU); c.rect(tbx, tby + tbh - 11.6 * mm, tbw, 0.6 * mm, fill=1, stroke=0)
 c.setFillColor(INK); c.setFont("Helvetica", 7)
-cells = [("DRAWING", "EM-45ACP-200"), ("REV", "C"), ("DATE", "2026-12-20"), ("SCALE", "2:5 (11x17)"), ("UNITS", "in (mm)"), ("MATERIAL", "PLA")]
+cells = [("DRAWING", "EM-45ACP-200"), ("REV", "D"), ("DATE", "2026-12-20"), ("SCALE", "2:5 (11x17)"), ("UNITS", "in (mm)"), ("MATERIAL", "PLA")]
 for i, (k, v) in enumerate(cells):
     x_ = tbx + 4 * mm + (i % 3) * 52 * mm; y_ = tby + tbh - 17 * mm - (i // 3) * 6 * mm
     c.setFont("Helvetica-Bold", 6.5); c.drawString(x_, y_, k); c.setFont("Helvetica", 7); c.drawString(x_ + 17 * mm, y_, v)

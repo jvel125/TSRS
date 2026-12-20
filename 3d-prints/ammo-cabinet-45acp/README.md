@@ -65,16 +65,15 @@ Not yet test printed.
 - Every part prints without supports: on its back the housing's pockets, rectangles, rails and bevels are
   vertical walls; the only overhang is the bottom drawer's 45-degree bevel.
 
-**Light drawers (default):** each drawer is ~65 cm3 instead of the original ~103 cm3 (about 37% less):
-- the socket block is cored from below so each socket is a 0.9 mm thin-wall tube; the cores stop 1.2 mm under
-  the top, so from above it looks the same (`--core 2`; `--core 1` = small round cores, `--core 0` = solid);
-- a 9 mm push-out hole under every socket (the case head still sits on a ring ledge), handy for unloading
-  (`--push-hole 0` to close them);
-- side walls are 16 mm tall instead of 24 mm (the sockets hold the rounds; rails stay at 12 mm).
+**Open tray drawers (default, `--core 3`):** no solid socket block. The floor has a shallow 0.8 mm seat under
+each round, and a free-standing star-shaped post (12 mm tall, small top chamfer) stands at every point where four
+rounds meet (36 posts); the walls hold the outer rounds. Each drawer is ~76 cm3 (was ~103 cm3 solid).
+Other options: `--core 2` thin-wall tubes (~65 cm3, more perimeters), `--core 1` round cores, `--core 0` solid;
+`--push-hole 9` adds a push-out hole under every round. Side walls are 16 mm (rails stay at 12 mm).
 See `drawer_light.png`.
 
-**Estimate (PLA):** about 540 cm3 of plastic, roughly 570 g and about 18 h on the P1S
-(plate 1 ~13 h, plate 2 ~4.5 h). Cost about $18 (filament $12.50 at ~$20/kg, power $0.40, machine wear $5.40).
+**Estimate (PLA):** about 585 cm3 of plastic, roughly 615 g and about 19 h on the P1S
+(plate 1 ~13.5 h, plate 2 ~5 h). Cost about $19 (filament $13.50 at ~$20/kg, power $0.40, machine wear $5.70).
 Suggested price $85-95 for the cabinet; spare drawers $15 each.
 
 Other sizes: `python3 ammo_cabinet_45.py --bays 3` (150 rounds), `--rows 4` (40 per drawer).
