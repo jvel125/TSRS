@@ -10,6 +10,7 @@ Usage:  pip install manifold3d trimesh numpy fonttools
         default: scale 1.5, plaque sized with an even margin (about 150 x 175 mm).
         Give plaque_width/height to match your frame opening plus its lip, e.g.
         python build_model.py 1.5 152.4 177.8     (6 x 7 in)
+        python build_model.py ornament             (small hanging ornament, about 2.5 x 4 in)
 """
 import sys
 import numpy as np
@@ -20,10 +21,13 @@ import os
 from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 
-SCALE = float(sys.argv[1]) if len(sys.argv) > 1 else 1.5
-PLAQUE_MM = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) > 3 else None
-PLAQUE_T = 3.0 / SCALE      # plaque thickness: 3 mm in the printed size
-PLAQUE_MARGIN = 9.0 / SCALE # default margin around the building: 9 mm printed
+ORNAMENT = "ornament" in sys.argv[1:]
+_args = [a for a in sys.argv[1:] if a != "ornament"]
+SCALE = float(_args[0]) if _args else (0.66 if ORNAMENT else 1.5)
+PLAQUE_MM = (float(_args[1]), float(_args[2])) if len(_args) > 2 else None
+PLAQUE_T = (2.4 if ORNAMENT else 3.0) / SCALE      # plaque thickness in the printed size
+PLAQUE_MARGIN = (4.0 if ORNAMENT else 9.0) / SCALE # margin around the building, printed mm
+OUT = "ornament" if ORNAMENT else "."               # output folder
 
 MAIN_W = 52.0      # projecting front block (the 4-window block)
 MAIN_D = 6.5       # back plane of the relief
@@ -31,6 +35,17 @@ BAY_X0, BAY_X1 = 52.0, 76.0
 BAY_Y = 2.5        # entry bay is recessed behind the main block's face
 RECESS, FRAME = 1.2, 0.9
 G_P, G_H, G_D = 1.3, 0.45, 0.3   # brick coursing pitch / height / depth
+# Ornament: details are coarsened so nothing is finer than a 0.4 mm nozzle can draw
+SCORE_W, SCORE_P = 0.25, 1.0     # soldier-band score lines: width / pitch
+FRAME_OUT = 0.5                  # white window frame: width outside the opening
+STRIPE_W, STRIPE_P = 0.4, 1.6    # awning stripes: width / pitch
+TEXT_GROW = 0.0                  # outward offset that thickens thin letter strokes
+if ORNAMENT:
+    G_P, G_H, G_D = 2.0, 0.9, 0.6
+    SCORE_W, SCORE_P = 0.65, 1.7
+    FRAME_OUT = 0.75
+    STRIPE_W, STRIPE_P = 0.7, 2.1
+    TEXT_GROW = 0.2
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -92,10 +107,10 @@ walls = [main, bay,
 
 # =============================== MAIN FACADE TRIM ===============================
 F = 0.0
-def scored_band(x0, x1, z0, z1, proud=0.6, pitch=1.0):
+def scored_band(x0, x1, z0, z1, proud=0.6):
     trim.append(tag("soldier", box(x0, x1, F - proud, F + 0.5, z0, z1)))
-    for x in np.arange(x0 + 0.4, x1 - 0.2, pitch):
-        cut.append(box(x, x + 0.25, F - proud - 1, F - proud + 0.3, z0, z1))
+    for x in np.arange(x0 + 0.4, x1 - 0.2, SCORE_P):
+        cut.append(box(x, x + SCORE_W, F - proud - 1, F - proud + 0.3, z0, z1))
 
 scored_band(-0.2, MAIN_W + 0.2, 76.6, 79.0)                   # parapet soldier band (below the cartouche)
 for x in (16.0, 31.0):                                        # stone squares in the band
@@ -113,8 +128,9 @@ def window_group(x0, x1, z0, z1, n, face):
         cut.append(box(a + FRAME, b - FRAME, face - 2, face + RECESS, zm + FRAME / 2, z1 - FRAME))
         cut.append(box(a + FRAME, b - FRAME, face - 2, face + RECESS, z0 + FRAME, zm - FRAME / 2))
     tag("glass", box(x0 + 0.3, x1 - 0.3, face + RECESS - 0.01, face + RECESS + 0.6, z0 + 0.3, z1 - 0.3))  # one slab under the panes
-    tag("white", box(x0 - 0.5, x1 + 0.5, face - 1, face + RECESS, z0 - 0.2, z1 + 0.2))
-    trim.append(box(x0 - 0.5, x1 + 0.5, face - 0.45, face + 0.5, z0 - 0.2, z1 + 0.2)
+    fo = FRAME_OUT
+    tag("white", box(x0 - fo, x1 + fo, face - 1, face + RECESS, z0 - fo + 0.3, z1 + fo - 0.3))
+    trim.append(box(x0 - fo, x1 + fo, face - 0.45, face + 0.5, z0 - fo + 0.3, z1 + fo - 0.3)
                 - box(x0, x1, face - 1, face + 1, z0, z1))     # white frame
     cut.append(box(x0, x1, face - 1, face + G_D + 0.05, z0, z1))  # smooth inside the frame
 
@@ -151,7 +167,7 @@ trim += [tag("stone", box(57.4, 59.0, B - 0.8, B + 0.5, 57.0, 58.8)),   # stone 
 trim.append(tag("stone", prism_xz([(63.6, 67.6), (64.9, 70.0), (63.6, 72.4), (62.3, 70.0)], B - 0.8, B + 0.5)))
 
 # "2044" house number: raised digits on the backing plaque, above the building
-NUM_H = 8.0                        # height of the house-number digits
+NUM_H = 10.0 if ORNAMENT else 8.0  # height of the house-number digits
 NUM_Z = 98.8                       # bottom of the digits (parapet top is z=95.6)
 
 # door: recessed slab with oval light and lower panel, frame, stone quoins both sides
@@ -171,10 +187,11 @@ for k, z in enumerate(np.arange(8.4, 26.0, 2.4)):
 # awning: solid wedge (prints fine face-up), standing-seam ribs, scalloped valance
 trim.append(tag("awning", prism_yz([(B + 0.7, 28.0), (B + 0.7, 33.3), (B - 4.6, 29.7),
                       (B - 4.6, 28.5), (B - 3.8, 28.5)], 54.8, 70.6)))
-for x in np.arange(55.7, 70.2, 1.6):
-    detail.append(tag("white", prism_yz([(B + 0.7, 33.0), (B + 0.7, 33.7), (B - 4.6, 30.1), (B - 4.6, 29.4)], x, x + 0.4)))
-for x in np.arange(55.45, 70.0, 1.3):   # scalloped valance under the front edge
-    disc = CrossSection.circle(0.55, 24).translate([x + 0.55, 28.4])
+for x in np.arange(55.7, 70.6 - STRIPE_W, STRIPE_P):
+    detail.append(tag("white", prism_yz([(B + 0.7, 33.0), (B + 0.7, 33.7), (B - 4.6, 30.1), (B - 4.6, 29.4)], x, x + STRIPE_W)))
+SC_R = 0.75 if ORNAMENT else 0.55
+for x in np.arange(55.45, 70.0, 1.3 / 0.55 * SC_R):   # scalloped valance under the front edge
+    disc = CrossSection.circle(SC_R, 24).translate([x + SC_R, 28.95 - SC_R])
     detail.append(tag("white", prism_xz(disc, B - 4.45, B - 4.0)))
 
 # stoop: three steps in the recess, low brick wall with stone cap on the right
@@ -232,9 +249,12 @@ def script_text(text, width=None, height=None, font_file="DancingScript-Bold.ttf
         cs = cs + c
     x0, y0, x1, y1 = cs.bounds()
     k = width / (x1 - x0) if width else height / (y1 - y0)
-    return cs.translate([-x0, -y0]).scale([k, k]), (y1 - y0) * k
+    cs = cs.translate([-x0, -y0]).scale([k, k])
+    if TEXT_GROW:
+        cs = cs.offset(TEXT_GROW, JoinType.Round).translate([TEXT_GROW, TEXT_GROW])
+    return cs, cs.bounds()[3]
 
-SCRIPT_W = 54.0                                   # width of "Casa Velasco"
+SCRIPT_W = 64.0 if ORNAMENT else 54.0                                  # width of "Casa Velasco"
 script, script_h = script_text("Casa Velasco", SCRIPT_W)
 # house number in Libre Baskerville Bold (SIL OFL - see fonts/OFL-LibreBaskerville.txt)
 number, _ = script_text("2044", height=NUM_H, font_file="LibreBaskerville-Bold.ttf")
@@ -246,7 +266,7 @@ script_z0 = SCRIPT_TOP - script_h
 detail.append(tag("lettering", prism_xz(script.translate([38.0 - SCRIPT_W / 2, script_z0]), MAIN_D - 1.0, MAIN_D + 0.1)))
 
 # "Est. 1983" in small serif under the script
-EST_H = 3.6                        # height of the line (capital E / figures)
+EST_H = 5.6 if ORNAMENT else 3.6  # height of the line (capital E / figures)
 est, _ = script_text("Est. 1983", height=EST_H, font_file="LibreBaskerville-Bold.ttf")
 ex0, _, ex1, _ = est.bounds()
 est_z0 = script_z0 - 2.4 - EST_H
@@ -265,7 +285,19 @@ if PLAQUE_MM:
 else:
     m = PLAQUE_MARGIN
     px0, px1, pz0, pz1 = bx0 - m, bx1 + m, bz0 - m, bz1 + m
-plaque = box(px0, px1, MAIN_D - 0.01, MAIN_D + PLAQUE_T, pz0, pz1)
+if ORNAMENT:
+    # rounded corners and a hanging loop at the top centre (5 mm hole for a hook or ribbon)
+    rc = 3.0 / SCALE
+    shape = CrossSection.square([px1 - px0 - 2 * rc, pz1 - pz0 - 2 * rc]).translate([px0 + rc, pz0 + rc]) \
+        .offset(rc, JoinType.Round, circular_segments=48)
+    lr, hr, cx = 5.0 / SCALE, 2.5 / SCALE, (px0 + px1) / 2
+    lz = pz1 + lr - 1.5 / SCALE
+    shape = (shape + CrossSection.circle(lr, 64).translate([cx, lz])
+             + CrossSection.square([2 * lr, lz - pz1 + 0.01]).translate([cx - lr, pz1 - 0.01])
+             ) - CrossSection.circle(hr, 64).translate([cx, lz])
+    plaque = prism_xz(shape, MAIN_D - 0.01, MAIN_D + PLAQUE_T)
+else:
+    plaque = box(px0, px1, MAIN_D - 0.01, MAIN_D + PLAQUE_T, pz0, pz1)
 trim.append(tag("plaque", plaque))
 
 model = ((union(walls) + union(trim)) - union(cut)) + union(detail)
@@ -297,22 +329,27 @@ def to_trimesh(m):
     t = trimesh.Trimesh(vertices=np.asarray(mm.vert_properties)[:, :3],
                         faces=np.asarray(mm.tri_verts), process=False)
     t.merge_vertices(digits_vertex=6)
+    bodies = t.split(only_watertight=False)
+    if len(bodies) > 1:   # drop flat 2-triangle slivers left after vertex merging
+        t = trimesh.util.concatenate([b for b in bodies if abs(b.volume) > 1e-3])
     return t
 
 tm = to_trimesh(model)
 shift = -tm.bounds[0]            # one shared offset so the color parts line up
 tm.apply_translation(shift)
-out = "casa_velasco_2044_relief.stl"
+tag_ = "ornament" if ORNAMENT else "2044"
+os.makedirs(OUT, exist_ok=True)
+out = os.path.join(OUT, f"casa_velasco_{tag_}_relief.stl")
 tm.export(out)
 print(out, "watertight:", tm.is_watertight, "bodies:", len(tm.split(only_watertight=False)),
       "triangles:", len(tm.faces), "size mm (W, D, H):", np.round(tm.extents, 1))
 
-os.makedirs("color_parts", exist_ok=True)
+os.makedirs(os.path.join(OUT, "color_parts"), exist_ok=True)
 color_meshes = []
 for color, parts in groups.items():
     t = to_trimesh(union(parts))
     t.apply_translation(shift)
-    path = os.path.join("color_parts", f"casa_velasco_{color}.stl")
+    path = os.path.join(OUT, "color_parts", f"casa_velasco_{color}.stl")
     t.export(path)
     color_meshes.append((color, t))
     print(f"  {path}: {len(t.faces)} triangles, {t.volume / 1000:.1f} cm3")
@@ -351,5 +388,5 @@ def export_3mf(path, named_meshes):
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)
 
-export_3mf("casa_velasco_2044_color.3mf", color_meshes)
-print("  casa_velasco_2044_color.3mf")
+export_3mf(os.path.join(OUT, f"casa_velasco_{tag_}_color.3mf"), color_meshes)
+print(" ", os.path.join(OUT, f"casa_velasco_{tag_}_color.3mf"))

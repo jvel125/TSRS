@@ -16,6 +16,15 @@ A shallow, flat-backed relief of the facade, made to be framed like a picture
   one origin, for slicers that prefer STLs.
 - `render_preview.py`: makes the preview PNGs.
 
+## Ornament version
+
+`ornament/` holds a small hanging version: **62 × 107 mm (about 2.4 × 4.2 in)** including the loop,
+9.7 mm deep, with rounded corners and a 5 mm hole for a hook or ribbon. Same 4 colors and files
+(`casa_velasco_ornament_color.3mf`, `color_parts/`, a one-color STL). At this size the brick lines,
+score lines, awning stripes and window frames are made coarser and the lettering is thickened and enlarged,
+so every detail is at least about 0.4 mm wide. Rebuild with `python build_model.py ornament`
+(add a scale, e.g. `python build_model.py ornament 0.8`, to make it bigger).
+
 ## Colors
 
 | Filament | Used for |
