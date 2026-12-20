@@ -216,6 +216,22 @@
     .toast.show { transform: translateX(-50%) translateY(0); }
 
 
+
+    /* SIGN-IN GATE */
+    .login-gate { position: fixed; inset: 0; z-index: 1000; background: var(--navy); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .login-gate.show { display: flex; }
+    .login-card { width: 100%; max-width: 360px; background: #fff; border-radius: 14px; padding: 28px 24px; border-top: 4px solid var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+    .login-card img { display: block; height: 64px; margin: 0 auto 10px; }
+    .login-card h1 { font: 800 22px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; text-align: center; color: #0D2240; margin-bottom: 18px; }
+    .login-card label { display: block; font: 600 11px 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #5B6B80; margin: 12px 0 5px; }
+    .login-card input { width: 100%; box-sizing: border-box; border: 1.5px solid #D8DEE7; border-radius: 9px; padding: 11px 12px; font: 400 16px 'Barlow', sans-serif; color: #0D2240; background: #fff; }
+    .login-card input:focus { outline: none; border-color: #0D2240; }
+    .login-card button { width: 100%; margin-top: 18px; border: none; border-radius: 9px; padding: 12px; background: #0D2240; color: #fff; font: 700 15px 'Barlow', sans-serif; cursor: pointer; }
+    .login-card button:disabled { opacity: .6; cursor: default; }
+    .login-err { min-height: 18px; margin-top: 10px; color: #C62828; font: 500 13px 'Barlow', sans-serif; text-align: center; }
+    .btn-signout { border: 1px solid rgba(255,255,255,.25); background: transparent; color: rgba(255,255,255,.85); border-radius: 7px; padding: 5px 10px; font: 600 12px 'Barlow', sans-serif; cursor: pointer; flex-shrink: 0; }
+    .btn-signout:hover { color: #fff; border-color: rgba(255,255,255,.5); }
+
     /* MOBILE STAGE TABS (phones only) */
     .stage-nav { display: none; }
     @media (max-width: 700px) {
@@ -262,7 +278,21 @@
     <span class="sync-label" id="syncLabel">Local</span>
   </div>
   <button class="btn-install" id="btnInstall">Install App</button>
+  <button class="btn-signout" id="btnSignOut" onclick="doSignOut()" style="display:none">Sign out</button>
 </nav>
+
+<div class="login-gate" id="loginGate">
+  <form class="login-card" onsubmit="doLogin(event)">
+    <img src="/portal/icons/apple-touch-icon.png" alt="TSRS"/>
+    <h1>Partner Portal</h1>
+    <label for="loginEmail">Email</label>
+    <input type="email" id="loginEmail" autocomplete="username" required/>
+    <label for="loginPass">Password</label>
+    <input type="password" id="loginPass" autocomplete="current-password" required/>
+    <button type="submit" id="loginBtn">Sign in</button>
+    <div class="login-err" id="loginErr"></div>
+  </form>
+</div>
 
 <div class="setup-banner" id="setupBanner">
   ⚡ Live sync not active — data stored locally only. Add your Supabase URL &amp; key to enable real-time collaboration.
@@ -385,27 +415,8 @@ const TAG_CLS = { rail:'t-rail', new:'t-new', ops:'t-ops' };
 function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
 
 /* ── SEED DATA ── */
-const SEED = [
-  // SALES
-  {id:uid(),board:'sales',stage:'prospect',company:'Road and Rail',contact:'Frankie Hernandez',value:0,assignee:'JV',tags:['rail'],notes:'Will send work once ICL is received. Referred Neil Fraser at InterOceanic Corporation. Status of shipped castings not confirmed.',created:'2026-12-03',actions:[{id:uid(),text:'Confirm status of shipped castings',due:'2026-12-15',done:false},{id:uid(),text:'Follow up once ICL received',due:'2027-01-10',done:false}]},
-  {id:uid(),board:'sales',stage:'prospect',company:'SA Rail',contact:'Sam',value:0,assignee:'JV',tags:['rail'],notes:'No response to outreach. Another attempt planned. Early morning works best.',created:'2026-12-03',actions:[{id:uid(),text:'Follow up with Sam — try early morning',due:'2026-12-15',done:false}]},
-  {id:uid(),board:'sales',stage:'prospect',company:'BNSF Fort Worth',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Contact received shirts and hats; replied he would keep team posted. Post-ICL follow up planned.',created:'2026-12-03',actions:[{id:uid(),text:'Follow up post-ICL with capabilities update',due:'2027-01-15',done:false}]},
-  {id:uid(),board:'sales',stage:'prospect',company:'InterOceanic Corporation',contact:'Neil Fraser',value:0,assignee:'ER',tags:['rail'],notes:'Referred by Frankie Hernandez. Group call to be arranged by Ernie.',created:'2026-12-03',actions:[{id:uid(),text:'Contact Neil Fraser and arrange group call',due:'2026-12-20',done:false}]},
-  {id:uid(),board:'sales',stage:'qualified',company:'HC Chandler',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Has price sheet and vendor form. ~3 castings/month potential, not a commitment.',created:'2026-12-03',actions:[{id:uid(),text:'Confirm vendor setup status',due:'2026-12-15',done:false}]},
-  {id:uid(),board:'sales',stage:'qualified',company:'Curry Rail',contact:'',value:0,assignee:'JV',tags:['rail'],notes:'Waiting on ICL. Vendor setup status unclear.',created:'2026-12-03',actions:[{id:uid(),text:'Check vendor setup status',due:'2026-12-15',done:false},{id:uid(),text:'Follow up once ICL received',due:'2027-01-10',done:false}]},
-  {id:uid(),board:'sales',stage:'qualified',company:'Comet',contact:'',value:0,assignee:'LN',tags:['rail'],notes:"Vendor setup pending. Need Matt's contact info to proceed.",created:'2026-12-03',actions:[{id:uid(),text:"Resend Matt's Comet contact info for vendor setup",due:'2026-12-15',done:false}]},
-  {id:uid(),board:'sales',stage:'proposal',company:'Mexico Gauge Request',contact:'Alberto (referral)',value:0,assignee:'LN',tags:['rail'],notes:"Pricing nearly final at 50% markup. Winchester terms pending. PDF to go out with Gladys's qualification form.",created:'2026-12-03',actions:[{id:uid(),text:"Send Mexico gauge pricing PDF + Gladys's qualification form",due:'2026-12-10',done:false},{id:uid(),text:'Ask Winchester about terms for Truck Systems and Central California Railcar',due:'2026-12-04',done:false}]},
-  {id:uid(),board:'sales',stage:'prospect',company:'Patterson Site',contact:'',value:27000,assignee:'JV',tags:['rail'],notes:'Members supported concept. Budget deferred to early January 2027. Core cost ~$24K, up to $30K.',created:'2026-12-03',actions:[{id:uid(),text:'Price gauges through Liberty and Greenbrier; compare vs. cutting/calibrating locally',due:'2026-12-31',done:false},{id:uid(),text:'Revisit Patterson budget — each partner to consider contribution',due:'2027-01-10',done:false}]},
-  {id:uid(),board:'sales',stage:'prospect',company:'Post-ICL Outreach',contact:'',value:0,assignee:'JV',tags:['rail','new'],notes:'Plan: update website with ICL cert and video stills, refresh flyer/one-pager, Salesforce blast to ~1,000 contacts.',created:'2026-12-03',actions:[{id:uid(),text:'Update website with ICL certification and video stills',due:'2027-01-15',done:false},{id:uid(),text:'Refresh sales flyer/one-pager',due:'2027-01-15',done:false},{id:uid(),text:'Salesforce blast to ~1,000 contacts',due:'2027-01-20',done:false}]},
-  // OPERATIONS
-  {id:uid(),board:'operations',stage:'backlog',company:'Bolster/Side Frame Flowcharts',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Integrate with shop computer for step-by-step procedures and forms. Target Q1–Q2 2027.',created:'2026-12-03',actions:[{id:uid(),text:'Draft procedure integration plan for shop computer',due:'2027-02-01',done:false}]},
-  {id:uid(),board:'operations',stage:'backlog',company:'One-Sheet Completion Packet',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Proposed at Dec 3 meeting. Standardize job completion documentation.',created:'2026-12-03',actions:[{id:uid(),text:'Draft one-sheet packet template',due:'2027-01-15',done:false}]},
-  {id:uid(),board:'operations',stage:'backlog',company:'Gauge Tags — Printing & QR Codes',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Tags drafted. Evaluating improved printing method or QR codes.',created:'2026-12-03',actions:[{id:uid(),text:'Evaluate QR code vs. improved print options',due:'2026-12-31',done:false}]},
-  {id:uid(),board:'operations',stage:'backlog',company:'Drive Audit vs. Master Doc List',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'Audit planned but not yet run. Align Google Drive against master document list.',created:'2026-12-03',actions:[{id:uid(),text:'Run Drive audit against master document list',due:'2027-01-15',done:false}]},
-  {id:uid(),board:'operations',stage:'backlog',company:'Admin Document Separation — Procedure 2.7',contact:'',value:0,assignee:'JV',tags:['ops'],notes:"Decided Dec 3: separate admin docs from quality docs. Add admin prefix, store under Sales. Revise Procedure 2.7.",created:'2026-12-03',actions:[{id:uid(),text:'Revise Procedure 2.7 to add admin prefix and separate storage',due:'2026-12-20',done:false}]},
-  {id:uid(),board:'operations',stage:'backlog',company:'Dayton Staffing — Prospective Hire',contact:'Matt Rose',value:0,assignee:'ER',tags:['ops'],notes:"Matt Rose, formerly of Greenbrier's Rule 1 program in Empire, discussed as prospective hire. Dayton remains understaffed.",created:'2026-12-03',actions:[{id:uid(),text:'Follow up on Matt Rose hiring conversation',due:'2027-01-10',done:false}]},
-  {id:uid(),board:'operations',stage:'backlog',company:'QA Conference Prep',contact:'',value:0,assignee:'JV',tags:['ops'],notes:'QA conference is February 2027. Prep and registration needed.',created:'2026-12-03',actions:[{id:uid(),text:'Register for QA conference — February 2027',due:'2027-01-15',done:false}]},
-];
+/* Card data lives only in Supabase now, behind sign-in. Nothing sensitive ships in this page. */
+const SEED = [];
 
 /* ── STATE ── */
 let cards = [], activeBoard = 'sales', activeFilter = 'all', dragId = null, editId = null;
@@ -422,23 +433,58 @@ function setSyncState(s) {
 
 async function initSupabase() {
   if (!configured) { document.getElementById('setupBanner').classList.add('show'); setSyncState('local'); loadLocal(); return; }
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' || !session) showLogin();
+  });
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) startBoard(session); else showLogin();
+}
+
+let realtimeChan = null;
+async function startBoard(session) {
+  hideLogin(session);
+  try { localStorage.removeItem('tsrs_v3'); } catch(e) {}
   try {
-    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const { data, error } = await sb.from('cards').select('*');
     if (error) throw error;
-    if (!data || !data.length) {
-      await sb.from('cards').upsert(SEED);
-      cards = SEED;
-    } else { cards = data; }
+    cards = data || [];
     setSyncState('live');
-    subscribeRealtime();
+    if (!realtimeChan) subscribeRealtime();
     renderAll();
-  } catch(e) { console.error(e); setSyncState('error'); loadLocal(); }
+  } catch(e) { console.error(e); setSyncState('error'); toast('Could not load the board. Check your connection.'); }
 }
+
+/* ── SIGN-IN ── */
+function showLogin() {
+  cards = []; renderAll();
+  if (realtimeChan) { sb.removeChannel(realtimeChan); realtimeChan = null; }
+  document.getElementById('loginGate').classList.add('show');
+  document.getElementById('btnSignOut').style.display = 'none';
+  setTimeout(() => document.getElementById('loginEmail').focus(), 50);
+}
+function hideLogin(session) {
+  document.getElementById('loginGate').classList.remove('show');
+  const b = document.getElementById('btnSignOut');
+  b.style.display = ''; b.title = 'Signed in as ' + (session?.user?.email || '');
+}
+async function doLogin(ev) {
+  ev.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr'), btn = document.getElementById('loginBtn');
+  err.textContent = ''; btn.disabled = true; btn.textContent = 'Signing in…';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = 'Sign in';
+  if (error) { err.textContent = 'That email and password don\'t match. Ask Jorge if you need access.'; return; }
+  document.getElementById('loginPass').value = '';
+  startBoard(data.session);
+}
+async function doSignOut() { await sb.auth.signOut(); }
 
 function subscribeRealtime() {
   if (!sb) return;
-  sb.channel('cards-live').on('postgres_changes',{event:'*',schema:'public',table:'cards'}, p => {
+  realtimeChan = sb.channel('cards-live').on('postgres_changes',{event:'*',schema:'public',table:'cards'}, p => {
     if (p.eventType === 'INSERT' || p.eventType === 'UPDATE') {
       const i = cards.findIndex(c=>c.id===p.new.id);
       if (i>=0) cards[i]=p.new; else cards.push(p.new);
