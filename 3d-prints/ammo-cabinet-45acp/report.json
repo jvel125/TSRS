@@ -6,6 +6,9 @@
     "pad": 24.0,
     "pad_h": 2.5,
     "grid_h": 2.8,
+    "rect_x": 51.1,
+    "rect_y": 23.3,
+    "rect_taper": 1.5,
     "drawer_len": 153.0,
     "drawer_body_len": 148.0,
     "drawer_w": 76.0,
@@ -39,7 +42,7 @@
   },
   "parts": {
     "housing": {
-      "volume_cm3": 291.4,
+      "volume_cm3": 292.2,
       "size_mm": [
         150.8,
         86.9,
@@ -225,8 +228,8 @@
   "cabinet_on_cabinet": {
     "overlap_mm3": 0.0,
     "side_play_mm": {
-      "x": 0.3,
-      "y": 0.3
+      "x": 0.29,
+      "y": 0.29
     }
   },
   "overall_mm": {

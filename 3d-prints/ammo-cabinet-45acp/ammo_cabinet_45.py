@@ -183,21 +183,29 @@ def build(a):
                 dimples.append(Manifold.sphere(bump_r + 0.25, SEG).translate((bump_x, yc, zc + bay_z[k])))
     sleeve -= Manifold.batch_boolean(dimples, OpType.Add)
 
-    # ---- square-pad stacking (both ways)
-    # Raised square pads on the top and the +Y side. The bottom and the -Y side carry a
-    # raised grid with square windows. Pads of one cabinet drop into the windows of the
-    # next, so stacked or side-by-side cabinets can't slide around.
-    pad, ph_, ch_ = a.pad, a.pad_h, 1.0          # pad size, height, top chamfer
+    # ---- stacking (both ways)
+    # Bottom: four raised rectangles (rect_x by rect_y) whose sides bevel inward toward the tip.
+    # Top: a rim with matching beveled rectangular pockets.
+    # Left (+Y) side: raised squares; right (-Y) side: grid with square pockets.
+    # Pads of one cabinet drop into the windows of the next, so stacked or
+    # side-by-side cabinets can't slide around.
+    pad, ph_, ch_ = a.pad, a.pad_h, 1.0          # side square size, height, top chamfer
     fh = a.pad_h + 0.3                           # grid height (= gap between cabinets)
-    win = pad + 2 * a.stack_clear                # window size
+    c_ = a.stack_clear
+    win = pad + 2 * c_                           # side window size
     n_cols = 4
     xa, xb = 14.0, sl - 2.0
     col_x = [xa + (xb - xa) / n_cols * (i + 0.5) for i in range(n_cols)]
     side_z = [sw + bay_z[k] + bay_h / 2 for k in range(a.bays)]
-    top_y = [swd / 2 - pad / 2 - 7.0, swd / 2 + pad / 2 + 7.0]
+    rx, ry, tb = a.rect_x, a.rect_y, a.rect_taper
+    top_x = [sl / 4, 3 * sl / 4]
+    top_y = [swd / 2 - ry / 2 - 7.0, swd / 2 + ry / 2 + 7.0]
 
     def sq(cu, cv, size, r=1.0):
         return rrect_cs(cu - size / 2, cv - size / 2, cu + size / 2, cv + size / 2, r)
+
+    def rect(cu, cv, hu, hv, r=1.0):
+        return rrect_cs(cu - hu, cv - hv, cu + hu, cv + hv, r)
 
     def pad_solid(cu, cv):
         base = sq(cu, cv, pad).extrude(ph_ - ch_ + 0.2).translate((0, 0, -0.2))
@@ -205,15 +213,29 @@ def build(a):
                                    sq(cu, cv, pad - 2 * ch_, 0.5).extrude(0.01).translate((0, 0, ph_ - 0.01))])
         return base + top
 
+    slope = tb / ph_                             # inward bevel per mm of height
+
+    def rect_pad(cu, cv):
+        return Manifold.batch_hull([
+            rect(cu, cv, rx / 2 + 0.2 * slope, ry / 2 + 0.2 * slope).extrude(0.01).translate((0, 0, -0.2)),
+            rect(cu, cv, rx / 2 - tb, ry / 2 - tb, 0.6).extrude(0.01).translate((0, 0, ph_ - 0.01))])
+
+    def rect_window(cu, cv):
+        # w is measured from the housing face; the outer face of the grid is at w = fh.
+        def at(w):
+            d = c_ - slope * (fh - w)
+            return rect(cu, cv, rx / 2 + d, ry / 2 + d, 0.6).extrude(0.01).translate((0, 0, w))
+        return Manifold.batch_hull([at(-0.3), at(fh + 0.3)])
+
     # local (u, v, w) -> world; w is the height off the face
     to_top = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, sh]]
     to_bot = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 0]]
     to_pos_y = [[1, 0, 0, 0], [0, 0, 1, swd], [0, 1, 0, 0]]
     to_neg_y = [[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0]]
 
-    pads_top = Manifold.batch_boolean([pad_solid(x, y) for x in col_x for y in top_y], OpType.Add)
+    pads_top = Manifold.batch_boolean([rect_pad(x, y) for x in top_x for y in top_y], OpType.Add)
     pads_side = Manifold.batch_boolean([pad_solid(x, z) for x in col_x for z in side_z], OpType.Add)
-    sleeve += pads_top.transform(to_top) + pads_side.transform(to_pos_y)
+    sleeve += pads_top.transform(to_bot) + pads_side.transform(to_pos_y)
 
     def grid(u0, v0, u1, v1, centres):
         cs = rrect_cs(u0, v0, u1, v1, 1.2)
@@ -221,7 +243,9 @@ def build(a):
             cs -= sq(cu, cv, win, 1.2)
         return cs.extrude(fh + 0.2).translate((0, 0, -0.2))
 
-    sleeve += grid(0, 0, sl, swd, [(x, y) for x in col_x for y in top_y]).transform(to_bot)
+    bot = rrect_cs(0, 0, sl, swd, 1.2).extrude(fh + 0.2).translate((0, 0, -0.2))
+    bot -= Manifold.batch_boolean([rect_window(x, y) for x in top_x for y in top_y], OpType.Add)
+    sleeve += bot.transform(to_top)
     sleeve += grid(12.0, 0, sl, sh, [(x, z) for x in col_x for z in side_z]).transform(to_neg_y)
 
 
@@ -233,8 +257,8 @@ def build(a):
             cyl = Manifold.cylinder(y1_ - y0_, notch_r, quality=SEG).rotate((-90, 0, 0)).translate((0, y0_, zc))
             sleeve -= cyl
 
-    # branding engraved in the strip between the top pads
-    top_txt = text_cs("EASTON MADE  \u00b7  .45 ACP  \u00b7  200 RDS", 5.0).extrude(1.0).translate((sl / 2, swd / 2, sh - 0.6))
+    # branding engraved in the strip between the top pockets
+    top_txt = text_cs("EASTON MADE  \u00b7  .45 ACP  \u00b7  200 RDS", 5.0).extrude(1.0).translate((sl / 2, swd / 2, sh + fh - 0.6))
     sleeve -= top_txt
 
     # ---- drawer face: covers the whole front of its section, so the closed drawers ARE the
@@ -272,7 +296,7 @@ def build(a):
     # drawer = body + plate (overlap 0.5 so they fuse)
     drawer = tray + plate
     return dict(sleeve=sleeve, drawer=drawer, bp=bp, bay_z=bay_z, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(
-        sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, pad=pad, pad_h=ph_, grid_h=fh,
+        sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, pad=pad, pad_h=ph_, grid_h=fh, rect_x=rx, rect_y=ry, rect_taper=tb,
         drawer_len=tl + pt, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=swd, panel_h=panel_h, label_h=a.label_h, bevel_top=ct, bevel_bottom=cb,
         plate_h=zt - zb, catch_dz=catch_dz, bump_reach=bump_reach, bays=a.bays, bay_pitch=bp, bay_z=[round(z, 2) for z in bay_z], bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
         rows=a.rows, cols=a.cols, stack_play=a.stack_clear))
@@ -319,6 +343,9 @@ def main():
     p.add_argument("--recess-inset-side", type=float, default=5.8, help="recess inset from the face sides")
     p.add_argument("--detent-interf", type=float, default=0.3, help="how far the catch bumps squeeze the notch fingers")
     p.add_argument("--pad", type=float, default=24.0, help="stacking square size")
+    p.add_argument("--rect-x", type=float, default=51.1, help="top/bottom stacking rectangle length (mm)")
+    p.add_argument("--rect-y", type=float, default=23.3, help="top/bottom stacking rectangle width (mm)")
+    p.add_argument("--rect-taper", type=float, default=1.5, help="inward bevel of the rectangle sides over its height (mm)")
     p.add_argument("--pad-h", type=float, default=2.5, help="stacking square height")
     p.add_argument("--stack-clear", type=float, default=0.3)
     p.add_argument("--out", default=os.path.dirname(os.path.abspath(__file__)))
