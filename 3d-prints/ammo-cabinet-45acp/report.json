@@ -1,22 +1,24 @@
 {
   "dims_mm": {
-    "sleeve_len": 151.0,
+    "sleeve_len": 155.8,
     "sleeve_w": 81.6,
     "sleeve_h": 154.8,
     "pad": 24.0,
     "pad_h": 2.5,
     "grid_h": 2.8,
-    "drawer_len": 159.0,
+    "drawer_len": 153.0,
     "drawer_body_len": 148.0,
     "drawer_w": 76.0,
     "drawer_h": 24.0,
-    "plate_t": 4.0,
-    "plate_w": 81.6,
-    "plate_h": 37.4,
+    "plate_t": 5.0,
+    "plate_w": 76.0,
+    "plate_h": 35.6,
+    "catch_dz": 13.0,
+    "bump_reach": 0.7,
     "bays": 4,
     "bay_pitch": 38.0,
     "bay_h": 36.0,
-    "lip_out": 7.0,
+    "lip_out": 0.0,
     "hole_d": 12.69,
     "pitch": 14.4,
     "socket_depth": 12.0,
@@ -27,9 +29,9 @@
   },
   "parts": {
     "housing": {
-      "volume_cm3": 349.0,
+      "volume_cm3": 359.6,
       "size_mm": [
-        151.0,
+        155.8,
         86.9,
         160.1
       ],
@@ -37,11 +39,11 @@
       "genus": 0
     },
     "drawer": {
-      "volume_cm3": 104.5,
+      "volume_cm3": 102.9,
       "size_mm": [
-        159.0,
-        81.6,
-        37.4
+        153.0,
+        77.4,
+        35.6
       ],
       "watertight": true,
       "genus": 0
@@ -67,23 +69,31 @@
         0.0,
         0.0
       ],
-      "10": [
-        14.23,
+      "0.5": [
+        0.06,
         0.0
       ],
-      "40": [
-        14.23,
+      "1.5": [
+        1.17,
         0.0
       ],
-      "80": [
-        14.23,
+      "2.5": [
+        0.66,
         0.0
       ],
-      "140": [
+      "4": [
         0.0,
         0.0
       ],
-      "170": [
+      "10": [
+        0.0,
+        0.0
+      ],
+      "80": [
+        0.0,
+        0.0
+      ],
+      "160": [
         0.0,
         0.0
       ]
@@ -93,23 +103,31 @@
         0.0,
         0.0
       ],
-      "10": [
-        14.23,
+      "0.5": [
+        0.06,
         0.0
       ],
-      "40": [
-        14.23,
+      "1.5": [
+        1.17,
         0.0
       ],
-      "80": [
-        14.23,
+      "2.5": [
+        0.66,
         0.0
       ],
-      "140": [
+      "4": [
         0.0,
         0.0
       ],
-      "170": [
+      "10": [
+        0.0,
+        0.0
+      ],
+      "80": [
+        0.0,
+        0.0
+      ],
+      "160": [
         0.0,
         0.0
       ]
@@ -119,23 +137,31 @@
         0.0,
         0.0
       ],
-      "10": [
-        14.23,
+      "0.5": [
+        0.06,
         0.0
       ],
-      "40": [
-        14.23,
+      "1.5": [
+        1.17,
         0.0
       ],
-      "80": [
-        14.23,
+      "2.5": [
+        0.66,
         0.0
       ],
-      "140": [
+      "4": [
         0.0,
         0.0
       ],
-      "170": [
+      "10": [
+        0.0,
+        0.0
+      ],
+      "80": [
+        0.0,
+        0.0
+      ],
+      "160": [
         0.0,
         0.0
       ]
@@ -145,29 +171,37 @@
         0.0,
         0.0
       ],
-      "10": [
-        14.23,
+      "0.5": [
+        0.06,
         0.0
       ],
-      "40": [
-        14.23,
+      "1.5": [
+        1.17,
         0.0
       ],
-      "80": [
-        14.23,
+      "2.5": [
+        0.66,
         0.0
       ],
-      "140": [
+      "4": [
         0.0,
         0.0
       ],
-      "170": [
+      "10": [
+        0.0,
+        0.0
+      ],
+      "80": [
+        0.0,
+        0.0
+      ],
+      "160": [
         0.0,
         0.0
       ]
     }
   },
-  "note_pull": "The housing value stays at the same small number while a drawer is partly out: that is the two detent ribs riding on the drawer walls (the planned click). It drops to 0 once the drawer is clear. Other drawers must always read 0.",
+  "note_pull": "Only during the first ~4 mm of pull does the housing value go above 0: that is the four catch bumps on the drawer face pushing past the notch fingers (the planned click). After that the drawer slides free. Other drawers must always read 0.",
   "side_by_side": {
     "overlap_mm3": 0.0,
     "free_travel_mm": {
@@ -186,7 +220,7 @@
     }
   },
   "overall_mm": {
-    "depth": 162.0,
+    "depth": 155.8,
     "width": 86.9,
     "height": 160.1
   }

@@ -95,7 +95,8 @@ def build(a):
     th = a.tray_height
     ty0 = sw + c
     tz0 = sw
-    tx0 = 0.0
+    pt = a.plate_t
+    tx0 = pt                 # drawer body starts behind the flush face
     tray = rbox(tx0, ty0, tz0, tx0 + tl, ty0 + tw, tz0 + th, 1.0)
     # hollow above the socket block
     tray -= box(tx0 + wall_t, ty0 + wall_t, tz0 + floor_t + grid_h, tx0 + tl - wall_t, ty0 + tw - wall_t, tz0 + th + 1)
@@ -119,7 +120,7 @@ def build(a):
         tray -= CrossSection([pts]).extrude(th + 2).translate((0, 0, tz0 - 1))
 
     # ---- housing with `bays` stacked bays
-    sl = tl + a.back_gap + sw
+    sl = pt + tl + a.back_gap + sw
     swd = tw + 2 * c + 2 * sw
     rounds_top = floor_t + OAL                 # above the drawer bottom
     bay_h = rounds_top + a.top_gap             # clear height of one bay
@@ -130,22 +131,23 @@ def build(a):
         z = sw + k * bp
         sleeve -= box(-1, sw, z, sl - sw, swd - sw, z + bay_h)
 
-    # detent ribs inside each bay's side walls, grooves in the drawer
-    rib_x = a.detent_x
-    rib_r = 1.0
-    rib_proud = c + a.detent_interf    # how far the rib reaches past the side wall face
-    ribs, grooves = [], []
-    for yw, s_ in ((sw, 1), (swd - sw, -1)):
-        yc = yw + s_ * (rib_proud - rib_r)
-        for k in range(a.bays):
-            z = tz0 + k * bp
-            rib = zcyl(rib_r, rib_x, yc, z + 4, z + th - 4)
-            rib = rib ^ box(rib_x - 2, min(yw, yw + 2 * s_), z, rib_x + 2, max(yw, yw + 2 * s_), z + th)
-            ribs.append(rib)
-        grooves.append(zcyl(rib_r + 0.3, rib_x, yc, tz0 - 1, tz0 + th + 1))
-    for rb in ribs:
-        sleeve += rb
-    tray -= grooves[0] + grooves[1]
+    # catch: the thumb notch splits the front of each side wall into two short flexible
+    # fingers (above and below the notch). A small bump on each side edge of the drawer
+    # face pushes those fingers apart and snaps into a dimple in them when the face is flush.
+    bump_r = 1.3
+    bump_reach = c + a.detent_interf           # how far the bump stands off the drawer side
+    catch_dz = a.notch_r + 4.0                 # above/below the notch centre
+    bump_x = pt / 2
+    bumps, dimples = [], []
+    for yw, s_ in ((ty0, -1), (ty0 + tw, 1)):
+        yc = yw + s_ * (bump_reach - bump_r)
+        for dz in (-catch_dz, catch_dz):
+            zc = tz0 + (bay_h) / 2 + dz - 0.0
+            b = Manifold.sphere(bump_r, SEG).translate((bump_x, yc, zc))
+            bumps.append(b)
+            for k in range(a.bays):
+                dimples.append(Manifold.sphere(bump_r + 0.25, SEG).translate((bump_x, yc, zc + k * bp)))
+    sleeve -= Manifold.batch_boolean(dimples, OpType.Add)
 
     # ---- square-pad stacking (both ways)
     # Raised square pads on the top and the +Y side. The bottom and the -Y side carry a
@@ -201,31 +203,30 @@ def build(a):
     top_txt = text_cs("EASTON MADE  \u00b7  .45 ACP  \u00b7  200 RDS", 5.0).extrude(1.0).translate((sl / 2, swd / 2, sh - 0.6))
     sleeve -= top_txt
 
-    # ---- drawer front plate + round grip
-    pt = a.plate_t
-    # plates of neighbouring drawers leave a 0.6 mm gap
-    plate_top = tz0 + bp - 0.6
-    plate = rbox(-pt, 0, tz0, 0.0, swd, plate_top, 1.2)
-    grip_r, grip_out = a.grip_r, a.grip_out
-    gy, gz = swd * 0.73, (tz0 + plate_top) / 2
-    # flat-bottomed teardrop so it prints without support (drawer prints floor-down)
-    t = grip_r * np.tan(np.radians(22.5))
-    tear = CrossSection.batch_hull([CrossSection.circle(grip_r, SEG),
-                                    CrossSection.square((2 * t, 0.01)).translate((-t, -grip_r * 1.08))])
-    grip = tear.extrude(grip_out + 0.5)                       # local (y, z, -x)
-    grip = grip.transform([[0, 0, -1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((-pt + 0.5, gy, gz))
-    # three horizontal finger grooves across the grip face
+    # ---- drawer face: sits inside the bay, flush with the front of the housing
+    face_top = tz0 + bay_h - c
+    plate = rbox(0.0, ty0, tz0, pt + 0.5, ty0 + tw, face_top, 0.8)
+    plate += Manifold.batch_boolean(bumps, OpType.Add)
+    # round finger grip: a recessed dish with three ribs across it, so the face stays flush
+    grip_r = a.grip_r
+    gy, gz = ty0 + tw * 0.72, (tz0 + face_top) / 2
+    dish_d = a.grip_depth
+    dish = Manifold.cylinder(dish_d + 1, grip_r, quality=SEG).rotate((0, 90, 0)).translate((-1, gy, gz))
+    plate -= dish
     for dz in (-5.0, 0.0, 5.0):
-        grip -= box(-pt - grip_out - 1, gy - grip_r - 1, gz + dz - 0.8, -pt - grip_out + 1.0, gy + grip_r + 1, gz + dz + 0.8)
-    plate += grip
-    lip_out = grip_out
-    plate -= engrave_on_x_face(".45 ACP", 7.5, -pt, swd * 0.3, gz, 0.8)
+        plate += box(dish_d - 0.01 - dish_d, gy - grip_r, gz + dz - 0.7, dish_d + 0.01, gy + grip_r, gz + dz + 0.7) ^ \
+            Manifold.cylinder(dish_d + 0.02, grip_r - 0.01, quality=SEG).rotate((0, 90, 0)).translate((-0.01, gy, gz))
+    # ribs stop 0.6 mm short of the face so a thumb can roll the drawer out
+    plate -= box(-1, gy - grip_r - 1, gz - grip_r - 1, 0.6, gy + grip_r + 1, gz + grip_r + 1) ^ \
+        Manifold.cylinder(2, grip_r, quality=SEG).rotate((0, 90, 0)).translate((-1, gy, gz))
+    lip_out = 0.0
+    plate -= engrave_on_x_face(".45 ACP", 7.5, 0.0, ty0 + tw * 0.3, gz, 0.8)
     # drawer = body + plate (overlap 0.5 so they fuse)
-    drawer = tray + rbox(-0.01, ty0, tz0, 0.5, ty0 + tw, tz0 + th, 0.5) + plate
+    drawer = tray + plate
     return dict(sleeve=sleeve, drawer=drawer, bp=bp, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(
         sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, pad=pad, pad_h=ph_, grid_h=fh,
-        drawer_len=tl + pt + lip_out, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=swd,
-        plate_h=plate_top - tz0, bays=a.bays, bay_pitch=bp, bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
+        drawer_len=tl + pt, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=tw,
+        plate_h=face_top - tz0, catch_dz=catch_dz, bump_reach=bump_reach, bays=a.bays, bay_pitch=bp, bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
         rows=a.rows, cols=a.cols, stack_play=a.stack_clear))
 
 
@@ -253,14 +254,13 @@ def main():
     p.add_argument("--sleeve-wall", type=float, default=2.4)
     p.add_argument("--shelf-t", type=float, default=2.0, help="shelf between bays")
     p.add_argument("--clear", type=float, default=0.4, help="drawer clearance per side")
-    p.add_argument("--back-gap", type=float, default=0.6)
+    p.add_argument("--back-gap", type=float, default=0.4)
     p.add_argument("--top-gap", type=float, default=1.6, help="space over the bullet tips")
-    p.add_argument("--plate-t", type=float, default=4.0)
-    p.add_argument("--detent-x", type=float, default=16.0)
+    p.add_argument("--plate-t", type=float, default=5.0)
     p.add_argument("--notch-r", type=float, default=9.0, help="thumb notch radius")
     p.add_argument("--grip-r", type=float, default=11.0)
-    p.add_argument("--grip-out", type=float, default=7.0)
-    p.add_argument("--detent-interf", type=float, default=0.4)
+    p.add_argument("--grip-depth", type=float, default=2.5, help="depth of the recessed grip dish")
+    p.add_argument("--detent-interf", type=float, default=0.3, help="how far the catch bumps squeeze the notch fingers")
     p.add_argument("--pad", type=float, default=24.0, help="stacking square size")
     p.add_argument("--pad-h", type=float, default=2.5, help="stacking square height")
     p.add_argument("--stack-clear", type=float, default=0.3)
@@ -288,11 +288,11 @@ def main():
                 others += dr
         slide[f"drawer_{k + 1}"] = {str(dx): [round((housing ^ drawers[k].translate((-dx, 0, 0))).volume(), 2),
                                               round((others ^ drawers[k].translate((-dx, 0, 0))).volume(), 2)]
-                                    for dx in (0, 10, 40, 80, 140, 170)}
+                                    for dx in (0, 0.5, 1.5, 2.5, 4, 10, 80, 160)}
     report["pull_out_overlap_mm3_[housing,other_drawers]"] = slide
-    report["note_pull"] = ("The housing value stays at the same small number while a drawer is partly out: that is the "
-                           "two detent ribs riding on the drawer walls (the planned click). It drops to 0 once the "
-                           "drawer is clear. Other drawers must always read 0.")
+    report["note_pull"] = ("Only during the first ~4 mm of pull does the housing value go above 0: that is the four catch "
+                           "bumps on the drawer face pushing past the notch fingers (the planned click). After that the "
+                           "drawer slides free. Other drawers must always read 0.")
 
     # two cabinets on top of each other: top squares into the bottom grid
     upper = housing.translate((0, 0, r["up_pitch"]))
@@ -319,7 +319,7 @@ def main():
     sb["note"] = "Squares hold the pair in line front/back and up/down; you separate them by pulling sideways."
     report["side_by_side"] = sb
     report["cabinet_on_cabinet"] = dict(overlap_mm3=round((housing ^ upper).volume(), 3), side_play_mm=play)
-    report["overall_mm"] = dict(depth=round(d["drawer_len"] + d["sleeve_len"] - d["drawer_body_len"], 1),
+    report["overall_mm"] = dict(depth=round(d["sleeve_len"], 1),
                                 width=round(d["sleeve_w"] + d["pad_h"] + d["grid_h"], 1),
                                 height=round(d["sleeve_h"] + d["pad_h"] + d["grid_h"], 1))
 

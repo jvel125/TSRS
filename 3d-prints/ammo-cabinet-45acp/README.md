@@ -6,31 +6,34 @@ Original Easton Made design: one printed housing with four pull-out drawers. Eac
 
 ![preview](preview.png)
 
-**Size:** 6.38" deep (with grips) x 3.42" wide over the squares (3.21" body) x 6.30" tall.
+**Size:** 6.13" deep x 3.42" wide over the squares (3.21" body) x 6.30" tall. Drawer faces sit flush with the front.
 Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
 
 | File | Qty | Print orientation | Notes |
 |---|---|---|---|
 | `housing.stl` | 1 | Standing on its closed back, openings up (as exported) | Shelves and walls print as vertical walls, so no supports and no bridges |
-| `drawer_x4.stl` | 4 | Floor down (as exported) | Pull lip has a 45 degree underside, no supports |
+| `drawer_x4.stl` | 4 | Floor down (as exported) | Flat face, prints with no supports |
 | `assembly_preview.stl` | - | Don't print | Housing with all drawers, third one pulled out |
 
 **How it works**
 - Sockets are 0.50" across (cartridge rim is 0.480") and 0.47" deep. Bays clear the 1.275" max cartridge length with 0.06" to spare.
-- Each drawer has a round grip with three finger grooves and a half-round thumb notch on both sides of its opening.
-- Drawers have 0.016" clearance per side. Two small ribs in each bay click into grooves on the drawer so it stays shut.
+- Drawer faces sit flush inside the housing. Each face has a recessed round grip with three ribs, and the
+  housing has a half-round thumb notch on both sides of every opening so you can pinch the face and pull.
+- **Catch:** the notch splits the front of each side wall into two short fingers (above and below it). Four small
+  bumps on the side edges of the drawer face push those fingers out and snap into dimples in them when the face
+  is flush. That's the click; it only resists for the first ~4 mm of pull, then the drawer slides freely
+  (0.016" clearance per side). Softer/firmer: rerun with `--detent-interf 0.2` or `0.4`.
 - **Stacking squares:** the top and the right side have raised 0.94" squares (0.10" tall, chamfered edges).
   The bottom and the left side have a raised grid with matching square windows. Set one cabinet on another,
   or push two together side by side, and the squares drop into the windows so they can't slide (0.3 mm play).
   Pull straight apart to separate.
 
 **Checks** (`report.json`): both parts are single closed solids. With all drawers shut nothing overlaps.
-Pulling any drawer out, only the detent ribs touch it (the planned click) and it never touches the other drawers.
+Pulling any drawer out, only the catch bumps touch the housing, for the first 4 mm (the planned click) and it never touches the other drawers.
 Two cabinets side by side and two stacked don't overlap and can only shift 0.3 mm once seated.
 Not yet test printed.
 
 **Settings:** PLA, 0.2 mm layers, 3 walls, 15% infill, no supports. Housing stands on its back so the squares and grids print as vertical walls.
-If the drawers click too hard or too soft, rerun with `--detent-interf 0.3` (softer) or `0.5` (firmer).
 
 **Estimate (PLA):** about 770 cm3 of plastic, roughly 810 g and about 25 h on the P2S
 (housing ~10 h, each drawer ~3.5 h). Cost about $26 (filament $18 at ~$20/kg, power $0.50, machine wear $7).
