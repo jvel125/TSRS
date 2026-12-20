@@ -12,7 +12,9 @@ Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
 | File | Qty | Print orientation | Notes |
 |---|---|---|---|
 | `housing.stl` | 1 | Standing on its closed back, openings up (as exported) | Shelves and walls print as vertical walls, so no supports and no bridges |
-| `drawer_x4.stl` | 4 | Floor down (as exported) | Flat face, prints with no supports |
+| `drawer_top.stl` | 1 | Floor down (as exported) | Top drawer, 6 mm bevel on the face's top edge |
+| `drawer_middle_x2.stl` | 2 | Floor down (as exported) | Middle drawers, flat face |
+| `drawer_bottom.stl` | 1 | Floor down (as exported) | Bottom drawer, 4 mm bevel on the face's bottom edge |
 | `assembly_preview.stl` | - | Don't print | Housing with all drawers, third one pulled out |
 
 **How it works**
@@ -28,6 +30,10 @@ Sizes for every feature are on `ammo_cabinet_45_dimensions.pdf`.
   bumps on the drawer sides, just behind the face, push those fingers out and snap into dimples in them when the drawer
   is shut. That's the click; it only resists for the first ~4 mm of pull, then the drawer slides freely
   (0.016" clearance per side). Softer/firmer: rerun with `--detent-interf 0.2` or `0.4`.
+- **Front bevels:** one 45-degree bevel runs across the top front edge of the box and the top drawer face (6 mm /
+  0.24" down the face), and a smaller one across the bottom edge and the bottom drawer face (4 mm / 0.16"). On those
+  two drawers the recessed panel moves in by the same amount so the bevel doesn't cut into it. The drawers go in
+  their own slots: top drawer at the top, bottom drawer at the bottom.
 - **Stacking:** the bottom has four raised 51.1 x 23.3 mm (2.01" x 0.92") rectangles, 0.10" tall, with sides
   that bevel in 1.5 mm toward the tip. The top has a rim with four matching beveled pockets. The left side uses the
   same rectangles, one row per drawer: two full-size ones toward the back and a short 18.6 mm (0.73") one at the

@@ -277,39 +277,46 @@ def build(a):
 
     # ---- drawer face: covers the whole front of its section, so the closed drawers ARE the
     # front of the cabinet. Front top edge has a large bevel, bottom edge a small one.
-    zb, zt = tz0, tz0 + bp - 0.3                  # 0.3 mm gap to the next drawer face
-    ct, cb = a.bevel_top, a.bevel_bottom
-    prof = CrossSection([np.array([[0.0, zb], [0.0, zt], [-pt + ct, zt], [-pt, zt - ct],
-                                   [-pt, zb + cb], [-pt + cb, zb]], dtype=float)])
-    plate = prof.extrude(swd).transform([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]])   # (x, z, y) -> (x, y, z)
-    plate += Manifold.batch_boolean(bumps, OpType.Add)
-    plate += rbox(-0.5, ty0, tz0, 0.5, ty0 + tw, tz0 + th, 0.5)   # ties the face to the drawer body
-    # full-height side posts just behind the face carry the upper catch bumps
-    post_top = tz0 + bay_h - c
-    for y0_ in (ty0, ty0 + tw - wall_t):
-        plate += box(-0.5, y0_, tz0, 6.0, y0_ + wall_t, post_top)
-    xf = -pt
-    gz = (zb + cb + zt - ct) / 2
-    lip_out = pt
-    # recessed panel: inset from the face edges, 2 mm deep, walls beveled inward at 45 degrees
-    rd, rv, rs = a.recess_depth, a.recess_inset_v, a.recess_inset_side
-    outer = rrect_cs(rs, zb + rv, swd - rs, zt - rv, 1.0)
-    inner = outer.offset(-rd, quality=SEG)
-    def yz_sheet(cs, x):    # cross-section in (y, z) placed as a thin slab at x
-        return cs.extrude(0.01).transform([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((x, 0, 0))
-    recess = Manifold.batch_hull([yz_sheet(outer, xf - 0.01), yz_sheet(inner, xf + rd - 0.01)])
-    recess += outer.extrude(1.0).transform([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((xf - 1.0, 0, 0))
-    plate -= recess
-    panel_h = (zt - rv) - (zb + rv)
-    # ".45 ACP" on the panel floor, letters a.label_h tall
-    lab = text_cs(".45 ACP", 10.0)
-    lx0, ly0, lx1, ly1 = np.ravel(lab.bounds())
-    size = 10.0 * a.label_h / (ly1 - ly0)
-    gzp = (zb + zt) / 2
-    plate -= engrave_on_x_face(".45 ACP", size, xf + rd, swd / 2, gzp, 0.8)
-    # drawer = body + plate (overlap 0.5 so they fuse)
-    drawer = tray + plate
-    return dict(sleeve=sleeve, drawer=drawer, bp=bp, bay_z=bay_z, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(side_rects=[[round(x, 2), round(z, 2), round(lu, 2)] for x, z, lu in side_rects],
+    def make_drawer(et=0.0, eb=0.0):
+        # et / eb: extra inset of the recessed panel where the cabinet bevel crosses the face
+        zb, zt = tz0, tz0 + bp - 0.3                  # 0.3 mm gap to the next drawer face
+        ct, cb = a.bevel_top, a.bevel_bottom
+        prof = CrossSection([np.array([[0.0, zb], [0.0, zt], [-pt + ct, zt], [-pt, zt - ct],
+                                       [-pt, zb + cb], [-pt + cb, zb]], dtype=float)])
+        plate = prof.extrude(swd).transform([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]])   # (x, z, y) -> (x, y, z)
+        plate += Manifold.batch_boolean(bumps, OpType.Add)
+        plate += rbox(-0.5, ty0, tz0, 0.5, ty0 + tw, tz0 + th, 0.5)   # ties the face to the drawer body
+        # full-height side posts just behind the face carry the upper catch bumps
+        post_top = tz0 + bay_h - c
+        for y0_ in (ty0, ty0 + tw - wall_t):
+            plate += box(-0.5, y0_, tz0, 6.0, y0_ + wall_t, post_top)
+        xf = -pt
+        gz = (zb + cb + zt - ct) / 2
+        lip_out = pt
+        # recessed panel: inset from the face edges, 2 mm deep, walls beveled inward at 45 degrees
+        rd, rv, rs = a.recess_depth, a.recess_inset_v, a.recess_inset_side
+        outer = rrect_cs(rs, zb + rv + eb, swd - rs, zt - rv - et, 1.0)
+        inner = outer.offset(-rd, quality=SEG)
+        def yz_sheet(cs, x):    # cross-section in (y, z) placed as a thin slab at x
+            return cs.extrude(0.01).transform([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((x, 0, 0))
+        recess = Manifold.batch_hull([yz_sheet(outer, xf - 0.01), yz_sheet(inner, xf + rd - 0.01)])
+        recess += outer.extrude(1.0).transform([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((xf - 1.0, 0, 0))
+        plate -= recess
+        panel_h = (zt - rv - et) - (zb + rv + eb)
+        # ".45 ACP" on the panel floor, letters a.label_h tall
+        lab = text_cs(".45 ACP", 10.0)
+        lx0, ly0, lx1, ly1 = np.ravel(lab.bounds())
+        size = 10.0 * a.label_h / (ly1 - ly0)
+        gzp = (zb + rv + eb + zt - rv - et) / 2
+        plate -= engrave_on_x_face(".45 ACP", size, xf + rd, swd / 2, gzp, 0.8)
+        # drawer = body + plate (overlap 0.5 so they fuse)
+        drawer = tray + plate
+        return drawer, panel_h, zb, zt, ct, cb, gz, lip_out
+
+    drawer, panel_h, zb, zt, ct, cb, gz, lip_out = make_drawer()
+    drawer_top = make_drawer(et=a.cab_bevel_top)[0]
+    drawer_bot = make_drawer(eb=a.cab_bevel_bottom)[0]
+    return dict(sleeve=sleeve, drawer=drawer, drawer_top=drawer_top, drawer_bot=drawer_bot, bp=bp, tz0=tz0, pt=pt, bay_z=bay_z, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(side_rects=[[round(x, 2), round(z, 2), round(lu, 2)] for x, z, lu in side_rects],
         sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, pad=pad, pad_h=ph_, grid_h=fh, rect_x=rx, rect_y=ry, rect_taper=tb,
         drawer_len=tl + pt, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=swd, panel_h=panel_h, label_h=a.label_h, bevel_top=ct, bevel_bottom=cb,
         plate_h=zt - zb, catch_dz=catch_dz, bump_reach=bump_reach, bays=a.bays, bay_pitch=bp, bay_z=[round(z, 2) for z in bay_z], bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
@@ -350,6 +357,8 @@ def main():
     p.add_argument("--plate-t", type=float, default=5.0)
     p.add_argument("--notch-r", type=float, default=9.0, help="thumb notch radius")
     p.add_argument("--bevel-top", type=float, default=0.0, help="bevel on the top front edge of each drawer face")
+    p.add_argument("--cab-bevel-top", type=float, default=6.0, help="45-degree bevel across the top front of the cabinet, measured down the top drawer face")
+    p.add_argument("--cab-bevel-bottom", type=float, default=4.0, help="45-degree bevel across the bottom front, measured up the bottom drawer face")
     p.add_argument("--bevel-bottom", type=float, default=0.0, help="bevel on the bottom front edge")
     p.add_argument("--label-h", type=float, default=9.5, help="letter height of .45 ACP on the face")
     p.add_argument("--recess-depth", type=float, default=2.0)
@@ -367,9 +376,27 @@ def main():
 
     r = build(a)
     housing, drawer, d, bp = r["sleeve"], r["drawer"], r["dims"], r["bp"]
-    drawers = [drawer.translate((0, 0, z)) for z in r["bay_z"]]
+    # one 45-degree bevel runs across the front top edge of the housing and the top drawer face,
+    # and a smaller one across the bottom edge and the bottom drawer face
+    pt_, nb = r["pt"], a.bays
+    zt_top = r["tz0"] + r["bay_z"][-1] + d["plate_h"]           # top edge of the top drawer face
+    zb_bot = r["tz0"] + r["bay_z"][0]                           # bottom edge of the bottom drawer face
+    # keep z - x <= k_top  and  z + x >= k_bot
+    k_top = zt_top - a.cab_bevel_top + pt_
+    k_bot = zb_bot + a.cab_bevel_bottom - pt_
+    def keep_top(m):
+        return m.trim_by_plane((np.sqrt(0.5), 0.0, -np.sqrt(0.5)), -k_top * np.sqrt(0.5))
+    def keep_bot(m):
+        return m.trim_by_plane((np.sqrt(0.5), 0.0, np.sqrt(0.5)), k_bot * np.sqrt(0.5))
+    housing = keep_bot(keep_top(housing))
+    zt_k, zb_k = r["bay_z"][-1], r["bay_z"][0]
+    dtop = keep_top(r["drawer_top"].translate((0, 0, zt_k))).translate((0, 0, -zt_k))
+    dbot = keep_bot(r["drawer_bot"].translate((0, 0, zb_k))).translate((0, 0, -zb_k))
+    kinds = [dbot] + [drawer] * (nb - 2) + [dtop]
+    drawers = [kinds[k].translate((0, 0, z)) for k, z in enumerate(r["bay_z"])]
     report = dict(dims_mm={k: (round(v, 2) if isinstance(v, float) else v) for k, v in d.items()})
-    report["parts"] = dict(housing=info(housing), drawer=info(drawer))
+    report["parts"] = dict(housing=info(housing), drawer_middle=info(drawer), drawer_top=info(dtop), drawer_bottom=info(dbot))
+    report["cabinet_bevel_mm"] = dict(top=a.cab_bevel_top, bottom=a.cab_bevel_bottom)
     report["capacity_rounds"] = a.bays * a.rows * a.cols
 
     # all drawers closed: no drawer touches the housing or another drawer
@@ -423,7 +450,10 @@ def main():
 
     out = a.out
     os.makedirs(out, exist_ok=True)
-    to_trimesh(drawer).export(os.path.join(out, "drawer_x4.stl"))   # prints floor-down as exported
+    # drawers print floor-down as exported
+    to_trimesh(dtop).export(os.path.join(out, "drawer_top.stl"))
+    to_trimesh(drawer).export(os.path.join(out, "drawer_middle_x2.stl"))
+    to_trimesh(dbot).export(os.path.join(out, "drawer_bottom.stl"))
     # housing prints standing on its closed back, openings facing up
     h_print = housing.rotate((0, -90, 0))
     b = np.array(h_print.bounding_box())

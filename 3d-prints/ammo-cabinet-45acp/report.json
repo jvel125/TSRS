@@ -104,7 +104,7 @@
   },
   "parts": {
     "housing": {
-      "volume_cm3": 293.9,
+      "volume_cm3": 292.5,
       "size_mm": [
         150.8,
         86.9,
@@ -113,7 +113,7 @@
       "watertight": true,
       "genus": 0
     },
-    "drawer": {
+    "drawer_middle": {
       "volume_cm3": 103.2,
       "size_mm": [
         153.0,
@@ -122,7 +122,31 @@
       ],
       "watertight": true,
       "genus": 0
+    },
+    "drawer_top": {
+      "volume_cm3": 102.6,
+      "size_mm": [
+        153.0,
+        81.6,
+        35.6
+      ],
+      "watertight": true,
+      "genus": 0
+    },
+    "drawer_bottom": {
+      "volume_cm3": 103.1,
+      "size_mm": [
+        153.0,
+        81.6,
+        36.3
+      ],
+      "watertight": true,
+      "genus": 0
     }
+  },
+  "cabinet_bevel_mm": {
+    "top": 6.0,
+    "bottom": 4.0
   },
   "capacity_rounds": 200,
   "closed_overlap_mm3": {
