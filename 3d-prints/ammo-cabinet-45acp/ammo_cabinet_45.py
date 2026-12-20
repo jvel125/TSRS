@@ -4,12 +4,11 @@
 Each drawer is a tray with a 5 x 10 grid of cartridge sockets and a flat
 front plate with a round finger-groove grip. The housing is printed as one
 piece with four stacked bays separated by shelves, a thumb notch at each bay
-opening, and ribbed sides. Two small ribs in each bay click into grooves on
+opening. Two small ribs in each bay click into grooves on
 the drawer so it stays shut.
 
-Cabinets stack both ways: a ring on top fits the skirt underneath the next
-cabinet, and dovetail tongues on the +Y side slide (front to back) into
-channels on the -Y side of the neighbour.
+Cabinets stack both ways: raised squares on the top and +Y side drop into a
+square grid on the bottom and -Y side of the next cabinet.
 
     python3 ammo_cabinet_45.py              # writes STLs, report.json
     python3 ammo_cabinet_45.py --bays 3
@@ -148,27 +147,47 @@ def build(a):
         sleeve += rb
     tray -= grooves[0] + grooves[1]
 
-    # ---- stacking: ring on top, skirt below
-    lk = a.lock_h
-    ring_in = sw + c + 0.6         # inner edge of ring, measured from outside
-    ring_w = a.ring_w
-    sk_t = sw - 0.2                # skirt wall thickness (its inner face sets the fit)
-    fit = a.stack_clear
-    outer_ring = rrect_cs(ring_in, ring_in, sl - ring_in, swd - ring_in, 1.0)
-    ring_cs = outer_ring - rrect_cs(ring_in + ring_w, ring_in + ring_w, sl - ring_in - ring_w, swd - ring_in - ring_w, 0.5)
-    ring = ring_cs.extrude(lk).translate((0, 0, sh))
-    # 45 degree lead-in on the ring's outer top edge (rounded rect is convex, so a hull works)
-    bev = 0.8
-    inner_cs = rrect_cs(ring_in + ring_w, ring_in + ring_w, sl - ring_in - ring_w, swd - ring_in - ring_w, 0.5)
-    ring = outer_ring.extrude(lk - bev).translate((0, 0, sh))
-    ring += Manifold.batch_hull([outer_ring.extrude(0.01).translate((0, 0, sh + lk - bev - 0.01)),
-                                 outer_ring.offset(-bev, quality=SEG).extrude(0.01).translate((0, 0, sh + lk - 0.01))])
-    ring -= inner_cs.extrude(lk + 2).translate((0, 0, sh - 1))
-    sleeve += ring
-    skirt_inner = outer_ring.offset(fit, quality=SEG)
-    skirt_cs = rrect_cs(0, 0, sl, swd, 1.2) - skirt_inner
-    skirt = skirt_cs.extrude(lk + a.skirt_extra).translate((0, 0, -(lk + a.skirt_extra)))
-    sleeve += skirt
+    # ---- square-pad stacking (both ways)
+    # Raised square pads on the top and the +Y side. The bottom and the -Y side carry a
+    # raised grid with square windows. Pads of one cabinet drop into the windows of the
+    # next, so stacked or side-by-side cabinets can't slide around.
+    pad, ph_, ch_ = a.pad, a.pad_h, 1.0          # pad size, height, top chamfer
+    fh = a.pad_h + 0.3                           # grid height (= gap between cabinets)
+    win = pad + 2 * a.stack_clear                # window size
+    n_cols = 4
+    xa, xb = 14.0, sl - 2.0
+    col_x = [xa + (xb - xa) / n_cols * (i + 0.5) for i in range(n_cols)]
+    side_z = [sw + k * bp + bay_h / 2 for k in range(a.bays)]
+    top_y = [swd / 2 - pad / 2 - 7.0, swd / 2 + pad / 2 + 7.0]
+
+    def sq(cu, cv, size, r=1.0):
+        return rrect_cs(cu - size / 2, cv - size / 2, cu + size / 2, cv + size / 2, r)
+
+    def pad_solid(cu, cv):
+        base = sq(cu, cv, pad).extrude(ph_ - ch_ + 0.2).translate((0, 0, -0.2))
+        top = Manifold.batch_hull([sq(cu, cv, pad).extrude(0.01).translate((0, 0, ph_ - ch_ - 0.01)),
+                                   sq(cu, cv, pad - 2 * ch_, 0.5).extrude(0.01).translate((0, 0, ph_ - 0.01))])
+        return base + top
+
+    # local (u, v, w) -> world; w is the height off the face
+    to_top = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, sh]]
+    to_bot = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 0]]
+    to_pos_y = [[1, 0, 0, 0], [0, 0, 1, swd], [0, 1, 0, 0]]
+    to_neg_y = [[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0]]
+
+    pads_top = Manifold.batch_boolean([pad_solid(x, y) for x in col_x for y in top_y], OpType.Add)
+    pads_side = Manifold.batch_boolean([pad_solid(x, z) for x in col_x for z in side_z], OpType.Add)
+    sleeve += pads_top.transform(to_top) + pads_side.transform(to_pos_y)
+
+    def grid(u0, v0, u1, v1, centres):
+        cs = rrect_cs(u0, v0, u1, v1, 1.2)
+        for cu, cv in centres:
+            cs -= sq(cu, cv, win, 1.2)
+        return cs.extrude(fh + 0.2).translate((0, 0, -0.2))
+
+    sleeve += grid(0, 0, sl, swd, [(x, y) for x in col_x for y in top_y]).transform(to_bot)
+    sleeve += grid(12.0, 0, sl, sh, [(x, z) for x in col_x for z in side_z]).transform(to_neg_y)
+
 
     # thumb notches: a half-round cut in both side walls at the mouth of every bay
     notch_r = a.notch_r
@@ -178,60 +197,9 @@ def build(a):
             cyl = Manifold.cylinder(y1_ - y0_, notch_r, quality=SEG).rotate((-90, 0, 0)).translate((0, y0_, zc))
             sleeve -= cyl
 
-    # ---- side-by-side lock: dovetail tongues on the +Y side, matching channels on the -Y side.
-    # They run front-to-back, so one cabinet slides onto its neighbour from the front, and the
-    # undercuts print as vertical walls when the housing stands on its back.
-    G = a.side_gap                      # gap between two joined cabinets = channel bar height
-    dl = G - 0.3                        # tongue length
-    wb = a.tongue_w                     # tongue width at the wall
-    grow = np.tan(np.radians(30)) * dl  # extra half-width at the tip
-    sc = 0.3                            # clearance around the tongue
-    rx0, rx1 = a.rail_x0, sl - 2.0
-    rail_z = [sw + bp - a.shelf_t / 2, sw + (a.bays - 1) * bp - a.shelf_t / 2] if a.bays > 1 else [sh / 2]
-    bar_hw = wb / 2 + grow + sc + 3.0
-    zone_hw = bar_hw + 1.0
-
-    def yz_cs(pts):
-        pts = np.array(pts, dtype=float)
-        x, y = pts[:, 0], pts[:, 1]
-        if np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)) < 0:   # make counter-clockwise
-            pts = pts[::-1]
-        return CrossSection([pts])
-
-    def yz_prism(cs):
-        if not isinstance(cs, CrossSection):
-            cs = yz_cs(cs)
-        m = cs.extrude(rx1 - rx0)
-        return m.transform([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]).translate((rx0, 0, 0))
-
-    for zr in rail_z:
-        # tongue on +Y side
-        sleeve += yz_prism([[swd - 0.2, zr - wb / 2], [swd + dl, zr - wb / 2 - grow],
-                            [swd + dl, zr + wb / 2 + grow], [swd - 0.2, zr + wb / 2]])
-        # channel bars on -Y side
-        bars = yz_prism([[0.2, zr - bar_hw], [-G, zr - bar_hw], [-G, zr + bar_hw], [0.2, zr + bar_hw]])
-        tongue_nb = yz_cs([[-G, zr - wb / 2], [-G + dl, zr - wb / 2 - grow],
-                           [-G + dl, zr + wb / 2 + grow], [-G, zr + wb / 2]])
-        mouth = yz_cs([[-G - 1, zr - wb / 2], [-G + 0.5, zr - wb / 2], [-G + 0.5, zr + wb / 2], [-G - 1, zr + wb / 2]])
-        chan = yz_prism((tongue_nb + mouth).offset(sc, quality=SEG)) .translate((-1, 0, 0))
-        chan = chan + chan.translate((2, 0, 0))   # run the channel past both ends of the bars
-        sleeve += bars - chan
-
-    # ribbed sides: horizontal ribs between the rails on both sides
-    rp = a.rib_proud
-    for zc in np.arange(8.0, sh - 6.0, a.rib_pitch):
-        if any(abs(zc - zr) < zone_hw for zr in rail_z):
-            continue
-        rib_cs = rrect_cs(a.notch_r + 5, zc - 1.0, sl - 5, zc + 1.0, 0.9)
-        for sgn in (-1, 1):
-            m = rib_cs.extrude(rp + 0.2).transform([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]])
-            m = m.mirror((0, 1, 0)).translate((0, 0.2, 0)) if sgn < 0 else m.translate((0, swd - 0.2, 0))
-            sleeve += m
-
-    # branding engraved on the top, inside the stacking ring
-    top_txt = text_cs("EASTON MADE", 8.0).extrude(1.0).translate((sl / 2, swd / 2 + 6, sh - 0.6))
-    top_txt2 = text_cs(".45 ACP  \u00b7  200 RDS", 5.5).extrude(1.0).translate((sl / 2, swd / 2 - 7, sh - 0.6))
-    sleeve -= top_txt + top_txt2
+    # branding engraved in the strip between the top pads
+    top_txt = text_cs("EASTON MADE  \u00b7  .45 ACP  \u00b7  200 RDS", 5.0).extrude(1.0).translate((sl / 2, swd / 2, sh - 0.6))
+    sleeve -= top_txt
 
     # ---- drawer front plate + round grip
     pt = a.plate_t
@@ -249,17 +217,16 @@ def build(a):
     # three horizontal finger grooves across the grip face
     for dz in (-5.0, 0.0, 5.0):
         grip -= box(-pt - grip_out - 1, gy - grip_r - 1, gz + dz - 0.8, -pt - grip_out + 1.0, gy + grip_r + 1, gz + dz + 0.8)
-    # raised ring around the grip face
     plate += grip
     lip_out = grip_out
     plate -= engrave_on_x_face(".45 ACP", 7.5, -pt, swd * 0.3, gz, 0.8)
     # drawer = body + plate (overlap 0.5 so they fuse)
     drawer = tray + rbox(-0.01, ty0, tz0, 0.5, ty0 + tw, tz0 + th, 0.5) + plate
-    return dict(sleeve=sleeve, drawer=drawer, bp=bp, side_pitch=swd + G, dims=dict(
-        sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, lock_h=lk, skirt_h=lk + a.skirt_extra,
+    return dict(sleeve=sleeve, drawer=drawer, bp=bp, side_pitch=swd + fh, up_pitch=sh + fh, dims=dict(
+        sleeve_len=sl, sleeve_w=swd, sleeve_h=sh, pad=pad, pad_h=ph_, grid_h=fh,
         drawer_len=tl + pt + lip_out, drawer_body_len=tl, drawer_w=tw, drawer_h=th, plate_t=pt, plate_w=swd,
         plate_h=plate_top - tz0, bays=a.bays, bay_pitch=bp, bay_h=bay_h, lip_out=lip_out, hole_d=hole_d, pitch=P, socket_depth=grid_h, rounds=a.rows * a.cols,
-        rows=a.rows, cols=a.cols, stack_play=fit, ring_w=ring_w))
+        rows=a.rows, cols=a.cols, stack_play=a.stack_clear))
 
 
 def to_trimesh(m):
@@ -291,17 +258,11 @@ def main():
     p.add_argument("--plate-t", type=float, default=4.0)
     p.add_argument("--detent-x", type=float, default=16.0)
     p.add_argument("--notch-r", type=float, default=9.0, help="thumb notch radius")
-    p.add_argument("--rib-proud", type=float, default=1.2, help="side rib height")
-    p.add_argument("--rib-pitch", type=float, default=6.0)
-    p.add_argument("--side-gap", type=float, default=4.7, help="gap between cabinets joined side by side")
-    p.add_argument("--tongue-w", type=float, default=8.0)
-    p.add_argument("--rail-x0", type=float, default=12.0)
     p.add_argument("--grip-r", type=float, default=11.0)
     p.add_argument("--grip-out", type=float, default=7.0)
     p.add_argument("--detent-interf", type=float, default=0.4)
-    p.add_argument("--lock-h", type=float, default=3.5, help="height of the stacking ring")
-    p.add_argument("--skirt-extra", type=float, default=0.4)
-    p.add_argument("--ring-w", type=float, default=3.0)
+    p.add_argument("--pad", type=float, default=24.0, help="stacking square size")
+    p.add_argument("--pad-h", type=float, default=2.5, help="stacking square height")
     p.add_argument("--stack-clear", type=float, default=0.3)
     p.add_argument("--out", default=os.path.dirname(os.path.abspath(__file__)))
     a = p.parse_args()
@@ -333,8 +294,8 @@ def main():
                            "two detent ribs riding on the drawer walls (the planned click). It drops to 0 once the "
                            "drawer is clear. Other drawers must always read 0.")
 
-    # two cabinets on top of each other: skirt over ring
-    upper = housing.translate((0, 0, d["sleeve_h"] + d["skirt_h"]))
+    # two cabinets on top of each other: top squares into the bottom grid
+    upper = housing.translate((0, 0, r["up_pitch"]))
     play = {}
     for name, (vx, vy) in dict(x=(1, 0), y=(0, 1)).items():
         lo, hi = 0.0, 10.0
@@ -343,7 +304,7 @@ def main():
             v = (housing ^ upper.translate((vx * mid, vy * mid, 0))).volume()
             lo, hi = (mid, hi) if v < 1e-3 else (lo, mid)
         play[name] = round(lo, 2)
-    # side by side: neighbour on the -Y side, slid fully home
+    # side by side: neighbour on the -Y side, squares seated in its grid
     side = housing.translate((0, -r["side_pitch"], 0))
     sb = dict(overlap_mm3=round((housing ^ side).volume(), 3))
     def free(vec, lim=6.0):
@@ -353,12 +314,14 @@ def main():
             v = (housing ^ side.translate(tuple(np.array(vec) * mid))).volume()
             lo, hi = (mid, hi) if v < 1e-3 else (lo, mid)
         return round(lo, 2)
-    sb["free_travel_mm"] = {"pull_apart_y": free((0, -1, 0)), "up_z": free((0, 0, 1)), "down_z": free((0, 0, -1))}
-    sb["slides_out_front_x"] = round((housing ^ side.translate((-40, 0, 0))).volume(), 3) == 0
+    sb["free_travel_mm"] = {"forward_x": free((-1, 0, 0)), "back_x": free((1, 0, 0)),
+                            "up_z": free((0, 0, 1)), "down_z": free((0, 0, -1))}
+    sb["note"] = "Squares hold the pair in line front/back and up/down; you separate them by pulling sideways."
     report["side_by_side"] = sb
     report["cabinet_on_cabinet"] = dict(overlap_mm3=round((housing ^ upper).volume(), 3), side_play_mm=play)
     report["overall_mm"] = dict(depth=round(d["drawer_len"] + d["sleeve_len"] - d["drawer_body_len"], 1),
-                                width=round(d["sleeve_w"], 1), height=round(d["sleeve_h"] + d["lock_h"] + d["skirt_h"], 1))
+                                width=round(d["sleeve_w"] + d["pad_h"] + d["grid_h"], 1),
+                                height=round(d["sleeve_h"] + d["pad_h"] + d["grid_h"], 1))
 
     out = a.out
     os.makedirs(out, exist_ok=True)

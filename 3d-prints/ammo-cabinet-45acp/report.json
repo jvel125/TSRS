@@ -3,8 +3,9 @@
     "sleeve_len": 151.0,
     "sleeve_w": 81.6,
     "sleeve_h": 154.8,
-    "lock_h": 3.5,
-    "skirt_h": 3.9,
+    "pad": 24.0,
+    "pad_h": 2.5,
+    "grid_h": 2.8,
     "drawer_len": 159.0,
     "drawer_body_len": 148.0,
     "drawer_w": 76.0,
@@ -22,16 +23,15 @@
     "rounds": 50,
     "rows": 5,
     "cols": 10,
-    "stack_play": 0.3,
-    "ring_w": 3.0
+    "stack_play": 0.3
   },
   "parts": {
     "housing": {
-      "volume_cm3": 305.5,
+      "volume_cm3": 349.0,
       "size_mm": [
         151.0,
-        90.7,
-        162.2
+        86.9,
+        160.1
       ],
       "watertight": true,
       "genus": 0
@@ -171,11 +171,12 @@
   "side_by_side": {
     "overlap_mm3": 0.0,
     "free_travel_mm": {
-      "pull_apart_y": 0.43,
-      "up_z": 0.24,
-      "down_z": 0.24
+      "forward_x": 0.3,
+      "back_x": 0.3,
+      "up_z": 0.3,
+      "down_z": 0.3
     },
-    "slides_out_front_x": true
+    "note": "Squares hold the pair in line front/back and up/down; you separate them by pulling sideways."
   },
   "cabinet_on_cabinet": {
     "overlap_mm3": 0.0,
@@ -186,7 +187,7 @@
   },
   "overall_mm": {
     "depth": 162.0,
-    "width": 81.6,
-    "height": 162.2
+    "width": 86.9,
+    "height": 160.1
   }
 }
