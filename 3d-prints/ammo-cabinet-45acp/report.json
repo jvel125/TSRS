@@ -1,0 +1,183 @@
+{
+  "dims_mm": {
+    "sleeve_len": 151.0,
+    "sleeve_w": 81.6,
+    "sleeve_h": 154.8,
+    "lock_h": 3.5,
+    "skirt_h": 3.9,
+    "drawer_len": 161.0,
+    "drawer_body_len": 148.0,
+    "drawer_w": 76.0,
+    "drawer_h": 24.0,
+    "plate_t": 4.0,
+    "plate_w": 81.6,
+    "plate_h": 37.4,
+    "bays": 4,
+    "bay_pitch": 38.0,
+    "bay_h": 36.0,
+    "lip_out": 9.0,
+    "hole_d": 12.69,
+    "pitch": 14.4,
+    "socket_depth": 12.0,
+    "rounds": 50,
+    "rows": 5,
+    "cols": 10,
+    "stack_play": 0.3,
+    "ring_w": 3.0
+  },
+  "parts": {
+    "housing": {
+      "volume_cm3": 273.6,
+      "size_mm": [
+        151.0,
+        81.6,
+        162.2
+      ],
+      "watertight": true,
+      "genus": 0
+    },
+    "drawer": {
+      "volume_cm3": 104.9,
+      "size_mm": [
+        161.0,
+        81.6,
+        37.4
+      ],
+      "watertight": true,
+      "genus": 0
+    }
+  },
+  "capacity_rounds": 200,
+  "closed_overlap_mm3": {
+    "drawer_housing": [
+      -0.0,
+      -0.0,
+      0.0,
+      0.0
+    ],
+    "drawer_drawer": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "pull_out_overlap_mm3_[housing,other_drawers]": {
+    "drawer_1": {
+      "0": [
+        -0.0,
+        0.0
+      ],
+      "10": [
+        14.23,
+        0.0
+      ],
+      "40": [
+        14.23,
+        0.0
+      ],
+      "80": [
+        14.23,
+        0.0
+      ],
+      "140": [
+        0.0,
+        0.0
+      ],
+      "170": [
+        0.0,
+        0.0
+      ]
+    },
+    "drawer_2": {
+      "0": [
+        -0.0,
+        0.0
+      ],
+      "10": [
+        14.23,
+        0.0
+      ],
+      "40": [
+        14.23,
+        0.0
+      ],
+      "80": [
+        14.23,
+        0.0
+      ],
+      "140": [
+        0.0,
+        0.0
+      ],
+      "170": [
+        0.0,
+        0.0
+      ]
+    },
+    "drawer_3": {
+      "0": [
+        0.0,
+        0.0
+      ],
+      "10": [
+        14.23,
+        0.0
+      ],
+      "40": [
+        14.23,
+        0.0
+      ],
+      "80": [
+        14.23,
+        0.0
+      ],
+      "140": [
+        0.0,
+        0.0
+      ],
+      "170": [
+        0.0,
+        0.0
+      ]
+    },
+    "drawer_4": {
+      "0": [
+        0.0,
+        0.0
+      ],
+      "10": [
+        14.23,
+        0.0
+      ],
+      "40": [
+        14.23,
+        0.0
+      ],
+      "80": [
+        14.23,
+        0.0
+      ],
+      "140": [
+        0.0,
+        0.0
+      ],
+      "170": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "note_pull": "The housing value stays at the same small number while a drawer is partly out: that is the two detent ribs riding on the drawer walls (the planned click). It drops to 0 once the drawer is clear. Other drawers must always read 0.",
+  "cabinet_on_cabinet": {
+    "overlap_mm3": 0.0,
+    "side_play_mm": {
+      "x": 0.3,
+      "y": 0.3
+    }
+  },
+  "overall_mm": {
+    "depth": 164.0,
+    "width": 81.6,
+    "height": 162.2
+  }
+}
