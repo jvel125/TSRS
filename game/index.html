@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Side frame shop</title>
+<meta name="claude:search" content="A browser arcade game about reconditioning freight railcar truck side frames. The player blasts off rust, hunts cracks under a blacklight, gouges and welds, grinds wear surfaces to gauge and pairs the finished casting, over a three-frame shift. Navy and gold railroad repair shop scene, played with mouse, touch or keyboard. Also: train truck repair game, welding simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081729">
+<link rel="icon" href="monogram.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#0D2240;--deep:#081729;--line:#2a4468;--gold:#e0aa35;--ink:#f4f5f7;--soft:#b9c6d8;--ok:#6fd3a0;--bad:#ff8a6b;--head:'Inter Tight',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+header{display:flex;align-items:center;gap:14px;padding:8px 16px}
+header img{height:38px;width:auto}
+h1{font:700 21px/1.1 var(--head);margin:0;flex:1}
+.stat{font-size:14px;color:var(--soft);white-space:nowrap}
+.stat b{color:var(--ink);font:700 17px var(--head);font-variant-numeric:tabular-nums}
+button{font:600 16px var(--head);color:var(--ink);background:#1b3a66;border:0;border-radius:8px;min-height:46px;padding:0 18px;cursor:pointer}
+button:hover{background:#25497d}
+button.go{background:var(--gold);color:#1a1403}
+button.go:hover{background:#f0bd4d}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#snd{min-height:44px;padding:0 12px;font-size:14px;background:none;color:var(--soft)}
+ol{display:flex;list-style:none;margin:0;padding:0 16px 8px;gap:6px}
+ol li{flex:1;font:600 14px var(--head);color:#8fa3bd;border-top:4px solid var(--line);padding-top:4px}
+ol li.on{color:var(--ink);border-color:var(--gold)}
+ol li.done{color:var(--soft);border-color:#8d9bb0}
+#stage{position:relative;flex:1;min-height:250px;overflow:hidden;background:#17345c}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--deep);padding:8px 16px;border-radius:8px;font:600 16px var(--head);opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:92%;text-align:center}
+#toast.show{opacity:1}
+#toast.ok{color:var(--ok)}#toast.bad{color:var(--bad)}
+#panel{background:var(--navy);padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;min-height:132px}
+#panel h2{font:700 20px/1.2 var(--head);margin:0}
+#hint{margin:2px 0 0;color:var(--soft);max-width:66ch;font-size:15px}
+#acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#meter{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:14px;align-items:center}
+#bar{position:relative;height:18px;background:#050f1c;border-radius:4px;overflow:hidden}
+#band{position:absolute;inset-block:0;background:#2f8f64}
+#fill{position:absolute;inset-block:0;left:0;background:var(--gold)}
+#pin{position:absolute;inset-block:0;width:5px;margin-left:-2px;background:#fff}
+#read{font:700 16px var(--head);font-variant-numeric:tabular-nums;text-align:right}
+#over{position:absolute;inset:0;background:#081729d9;display:grid;place-items:center;overflow:auto;padding:12px}
+#card{width:min(560px,100%);background:var(--navy);border-radius:14px;padding:22px 24px}
+#card h2{font:800 32px/1.05 var(--head);margin:0 0 8px}
+#card p{margin:0 0 14px;color:var(--soft)}
+#card table{width:100%;border-collapse:collapse;margin:0 0 14px}
+#card td{padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+#card td:last-child{text-align:right;font:700 16px var(--head)}
+#card .row{display:flex;gap:10px;flex-wrap:wrap}
+.big{font:800 46px/1 var(--head);color:var(--gold)}
+.mate{display:flex;align-items:center;gap:6px;background:#4b5868}
+.mate:hover{background:#5d6c7f}
+.mate i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9aa7b5 60%,#4d5a69)}
+footer{background:var(--navy);color:#9fb0c6;font-size:13px;padding:0 16px 10px}
+@media(max-width:640px){#stage{max-height:118vw}#over{position:fixed;z-index:2}#panel{grid-template-columns:minmax(0,1fr);align-content:start;flex:1}#acts{justify-content:stretch}#acts button{flex:1;padding:0 10px;justify-content:center}header{gap:10px;padding:6px 12px}h1{font-size:17px}header img{height:30px}#snd{padding:0 4px}ol{padding:0 12px 6px}ol li{font-size:13px}#card{padding:18px}#card h2{font-size:26px}#card p{margin-bottom:10px}#card td{padding:3px 0}}
+@media(max-width:640px){.clock{display:none}h1{font-size:0}}
+</style>
+</head>
+<body>
+<header>
+  <img src="monogram.png" alt="TSRS">
+  <h1>Side frame shop</h1>
+  <span class="stat">Frame <b id="sJob">1/3</b></span>
+  <span class="stat clock">Clock <b id="sTime">0:00</b></span>
+  <span class="stat">Score <b id="sScore">0</b></span>
+  <button id="snd" aria-pressed="true">Sound on</button>
+</header>
+<ol id="steps"><li>Blast</li><li>Inspect</li><li>Weld</li><li>Grind</li><li>Pair</li></ol>
+<main id="stage">
+  <canvas id="cv" tabindex="0" aria-label="Shop floor with the side frame. Move the tool with the pointer or arrow keys, and hold the pointer or the space bar to work."></canvas>
+  <div id="toast" role="status"></div>
+  <div id="over"><div id="card">
+    <h2>Three worn side frames. One shift.</h2>
+    <p>Blast each casting clean, find the cracks, weld the repairs and grind the wear surfaces to gauge. Not every frame deserves saving, so make the scrap call when you have to.</p>
+    <p>Hold and drag to work. On a keyboard, use the arrow keys and the space bar.</p>
+    <div class="row"><button class="go" id="start">Start shift</button></div>
+    <p id="best" style="margin:12px 0 0"></p>
+  </div></div>
+</main>
+<section id="panel">
+  <div><h2 id="ttl">Ready when you are</h2><p id="hint">Your first frame is on the stand.</p></div>
+  <div id="acts"></div>
+  <div id="meter" hidden><div id="bar"><div id="band"></div><div id="fill"></div><div id="pin"></div></div><div id="read"></div></div>
+</section>
+<footer>Arcade rules and tolerances, not a repair procedure. Real castings are worked to AAR M-214.</footer>
+<script>
+{
+const $=i=>document.getElementById(i), cv=$('cv'), c=cv.getContext('2d');
+const TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
+const dist=(x,y,p,q)=>Math.hypot(x-p,y-q);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- casting geometry, in a 1000 x 520 world, symmetric about x=500 ---------- */
+const FRAME=new Path2D(`M500 70H390C330 70 290 112 210 124H90Q48 126 45 168V282Q45 292 55 292H86Q95 292 95 282V225Q95 215 105 215H195Q205 215 205 225V292Q206 306 222 310Q240 314 254 326L352 412Q374 430 400 430H600Q626 430 648 412L746 326Q760 314 778 310Q794 306 795 292V225Q795 215 805 215H895Q905 215 905 225V282Q905 292 914 292H945Q955 292 955 282V168Q952 126 910 124H790C710 112 670 70 610 70Z
+M420 126H580Q600 126 600 146V272Q600 284 612 290Q630 298 630 314V344Q630 360 614 360H386Q370 360 370 344V314Q370 298 388 290Q400 284 400 272V146Q400 126 420 126Z
+M262 186L326 150Q345 140 345 160V306Q345 330 326 316L250 242Q230 220 262 186Z
+M738 186L674 150Q655 140 655 160V306Q655 330 674 316L750 242Q770 220 738 186Z`);
+const inside=(x,y)=>{c.save();c.setTransform(1,0,0,1,0,0);const r=c.isPointInPath(FRAME,x,y,'evenodd');c.restore();return r};
+const SPOTS=[ // possible indications; t = bottom tension member
+  [[448,74],[455,88],[449,100],[455,114]], [[298,102],[306,116],[299,130],[306,148]],
+  [[208,212],[214,202],[224,198],[232,184]], [[92,212],[84,204],[80,192],[70,186]],
+  [[349,222],[360,228],[372,223],[386,230]] ];
+const TENS=[ [[470,427],[476,412],[469,398],[475,378]], [[300,358],[312,350],[312,338],[326,330]] ];
+const flip=p=>p.map(([x,y])=>[1000-x,y]);
+const SURF=[
+  {name:'left column wear plate',a:[400,152],b:[400,264],n:[1,0]},
+  {name:'right column wear plate',a:[600,152],b:[600,264],n:[-1,0]},
+  {name:'left pedestal roof',a:[108,215],b:[192,215],n:[0,1]},
+  {name:'right pedestal roof',a:[808,215],b:[892,215],n:[0,1]} ];
+const along=(pts,s)=>{for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],l=dist(...a,...b);if(s<=l||i==pts.length-1){const t=clamp(s/l,0,1);return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)]}s-=l}};
+const plen=pts=>pts.slice(1).reduce((n,p,i)=>n+dist(...p,...pts[i]),0);
+
+/* ---------- pre-drawn steel and rust ---------- */
+const Q=2, layer=()=>{const k=document.createElement('canvas');k.width=1000*Q;k.height=520*Q;const x=k.getContext('2d');x.scale(Q,Q);return[k,x]};
+const [steel,sx]=layer(), [rust,rx]=layer();
+function relief(x,hi,lo){
+  x.save();x.clip(FRAME,'evenodd');
+  x.lineWidth=9;x.strokeStyle=lo;x.save();x.translate(-2.5,-3);x.stroke(FRAME);x.restore();
+  x.lineWidth=5;x.strokeStyle=hi;x.save();x.translate(2,2.5);x.stroke(FRAME);x.restore();
+  x.lineCap='round';
+  for(const m of[1,-1]){x.save();x.translate(500,0);x.scale(m,1);
+    x.lineWidth=5;x.strokeStyle=lo;x.beginPath();x.moveTo(-130,392);x.lineTo(-236,300);x.moveTo(-120,96);x.quadraticCurveTo(-190,118,-262,152);x.stroke();
+    x.lineWidth=2;x.strokeStyle=hi;x.beginPath();x.moveTo(-130,396);x.lineTo(-236,304);x.moveTo(-120,100);x.quadraticCurveTo(-190,122,-262,156);x.stroke();x.restore()}
+  x.lineWidth=5;x.strokeStyle=lo;x.strokeRect(392,384,216,26);
+  x.font='800 25px "Inter Tight",sans-serif';x.textAlign='center';x.fillStyle=lo;x.fillText('TSRS',502,108);x.fillStyle=hi;x.fillText('TSRS',500,106);
+  x.restore();
+}
+function paintSteel(){
+  sx.clearRect(0,0,1000,520);
+  const g=sx.createLinearGradient(0,60,0,430);g.addColorStop(0,'#b4bdc8');g.addColorStop(.5,'#8a95a3');g.addColorStop(1,'#667181');
+  sx.fillStyle=g;sx.fill(FRAME,'evenodd');
+  sx.save();sx.clip(FRAME,'evenodd');for(let i=0;i<5000;i++){sx.fillStyle=i%2?'#ffffff16':'#1d28361c';sx.fillRect(rnd(40,960),rnd(65,435),2,2)}sx.restore();
+  relief(sx,'#dde4ec','#566273');
+}
+function paintRust(){
+  rx.globalCompositeOperation='source-over';rx.clearRect(0,0,1000,520);
+  const g=rx.createLinearGradient(0,60,0,430);g.addColorStop(0,'#a9602f');g.addColorStop(1,'#6d3519');rx.fillStyle=g;rx.fill(FRAME,'evenodd');
+  rx.save();rx.clip(FRAME,'evenodd');
+  for(let i=0;i<620;i++){rx.fillStyle=['#c9783a40','#58270f3d','#8a421d4d','#de97522b'][i%4];rx.beginPath();rx.ellipse(rnd(40,960),rnd(65,435),rnd(3,24),rnd(2,12),rnd(0,3),0,TAU);rx.fill()}
+  for(let i=0;i<3500;i++){rx.fillStyle=i%2?'#e2a06030':'#3a180a40';rx.fillRect(rnd(40,960),rnd(65,435),2,2)}
+  rx.restore();relief(rx,'#cf8a50','#542610');
+}
+const CELL=[];for(let y=70;y<432;y+=11)for(let x=44;x<958;x+=11)if(inside(x,y))CELL.push({x,y,d:1});
+
+/* ---------- state ---------- */
+const G={stage:-1,n:0,res:[],play:false,job:null,over:true};
+const P={x:640,y:330,down:false,sx:0,sy:0}, cam={x:500,y:248,z:1}, keys={};
+let parts=[], W=0,H=0,D=1,base=1, sound=true, worker=760, flash=0;
+
+function newJob(n){
+  const scrap=n==G.scrapAt, cr=shuffle(SPOTS.flatMap(p=>[p,flip(p)]));
+  const cracks=cr.splice(0,scrap?1:n+1).map(p=>({p,mark:false}));
+  if(scrap){const t=TENS[Math.random()*2|0];cracks.push({p:Math.random()<.5?t:flip(t),mark:false,t:true})}
+  const col=Math.random()*2|0, roof=2+(Math.random()*2|0);
+  CELL.forEach(k=>k.d=1);paintRust();
+  const btn=2+(Math.random()*4|0);
+  return{scrap,cracks,seams:cr.splice(0,1+(n>0)).map(p=>({p:[p[0],p[3]],mark:false})),btn,falses:0,time:0,sc:{},
+    surf:[SURF[col],SURF[roof]].map(s=>({...s,state:'worn',h:0,q:0})),i:0,sub:'',missed:0};
+}
+
+/* ---------- interface helpers ---------- */
+const say=(t,h)=>{$('ttl').textContent=t;$('hint').textContent=h};
+let tt;const toast=(m,k='')=>{const e=$('toast');e.textContent=m;e.className='show '+k;clearTimeout(tt);tt=setTimeout(()=>e.className='',2300)};
+function acts(list){$('acts').replaceChildren(...list.map(([t,f,go])=>{const b=document.createElement('button');if(t instanceof Node)b.append(t);else b.textContent=t;b.className=go||'';b.onclick=f;return b}))}
+function meter(o){$('meter').hidden=!o;if(!o)return;
+  $('band').hidden=!o.band;if(o.band){$('band').style.left=o.band[0]*100+'%';$('band').style.width=(o.band[1]-o.band[0])*100+'%'}
+  $('fill').hidden=o.fill==null;$('fill').style.width=clamp(o.fill||0,0,1)*100+'%';
+  $('pin').hidden=o.pin==null;$('pin').style.left=clamp(o.pin||0,.005,.995)*100+'%';
+  $('read').textContent=o.text}
+const total=()=>G.res.reduce((a,r)=>a+r.score,0);
+function hud(){$('sJob').textContent=G.n+1+'/3';$('sScore').textContent=total();
+  const t=G.job?G.job.time|0:0;$('sTime').textContent=(t/60|0)+':'+String(t%60).padStart(2,'0')}
+function steps(){[...$('steps').children].forEach((l,i)=>l.className=i==G.stage?'on':i<G.stage?'done':'')}
+function card(build){G.over=true;P.down=false;const k=$('card');k.replaceChildren();build(k);$('over').hidden=false;const b=k.querySelector('button');if(b)b.focus({preventScroll:true})}
+const el=(t,x,cl)=>{const e=document.createElement(t);e.textContent=x;if(cl)e.className=cl;return e};
+
+/* ---------- sound ---------- */
+let ac,noise,ng,nf,hum,hg;
+function audio(){if(ac||!sound)return;try{ac=new (self.AudioContext||self.webkitAudioContext)();
+  const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  noise=ac.createBufferSource();noise.buffer=b;noise.loop=true;nf=ac.createBiquadFilter();nf.type='bandpass';ng=ac.createGain();ng.gain.value=0;noise.connect(nf).connect(ng).connect(ac.destination);noise.start();
+  hum=ac.createOscillator();hum.type='sawtooth';hg=ac.createGain();hg.gain.value=0;hum.connect(hg).connect(ac.destination);hum.start()}catch(e){ac=null}}
+function hiss(kind){if(!ac)return;const s={blast:[2600,.16,60,0],gouge:[900,.2,90,.02],weld:[3400,.09,120,.03],grind:[4200,.1,210,.03]}[sound&&kind]||[1000,0,100,0],t=ac.currentTime;
+  nf.frequency.setTargetAtTime(s[0],t,.02);ng.gain.setTargetAtTime(s[1]*(kind=='weld'?rnd(.5,1.4):1),t,.02);hum.frequency.setTargetAtTime(s[2],t,.02);hg.gain.setTargetAtTime(s[3],t,.02)}
+function ding(good){if(!ac||!sound)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=good?'triangle':'square';o.frequency.value=good?880:150;g.gain.setValueAtTime(good?.18:.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(ac.destination);o.start();o.stop(t+.5)}
+
+/* ---------- stages ---------- */
+const cov=()=>1-CELL.reduce((a,k)=>a+k.d,0)/CELL.length;
+function setStage(s){G.stage=s;steps();P.down=false;meter(null);[blast,inspect,weld,grind,pair][s]()}
+function blast(){say('Blast off the rust','Hold and sweep the nozzle across the casting. Rust you leave behind can hide a crack.');
+  acts([['Send to inspection',()=>{const v=cov();G.job.sc.Blast=Math.round(clamp(60+(v-.85)/.13*40,60,100));setStage(1)},'go']]);$('acts').firstChild.disabled=true}
+function inspect(){say('Find the cracks','Sweep the blacklight. Cracks glow thin and jagged: tap to mark them. Soft straight glows are only casting seams. A crack in the bottom tension member scraps the frame.');
+  acts([['Scrap frame',()=>dispo(true)],['Send to weld',()=>dispo(false),'go']])}
+function dispo(scrap){const J=G.job;
+  J.missed=J.cracks.filter(k=>!k.mark).length;J.sc.Inspect=clamp(100-25*J.missed-10*J.falses,0,100);
+  if(scrap)return J.scrap?finish('Good call. That one is scrap.','A cracked tension member never goes back under a car. You kept a bad casting out of service.',1)
+    :finish('That frame was repairable.','Every crack was outside the tension member. A good casting went in the scrap bin.',.25);
+  if(J.scrap)return finish('Rejected at final audit.','There was a crack in the bottom tension member. That frame had to be scrapped, not welded.',0);
+  if(J.missed){toast(`Second inspector found ${J.missed} you missed`,'bad');ding(false)}else{toast('All cracks found','ok');ding(true)}
+  setStage(2)}
+function weld(){const J=G.job;J.joints=[...J.cracks.map(k=>({kind:'crack',p:k.p,k})),...J.surf.map(s=>({kind:'surf',p:[s.a,s.b],f:s}))];
+  J.joints.forEach(j=>{j.len=plen(j.p);j.s=0;j.bead=[];j.good=0;j.g=0});J.i=0;joint()}
+function joint(){const J=G.job,j=J.joints[J.i];P.down=false;acts([]);
+  if(!j){J.sc.Weld=Math.round(J.joints.reduce((a,j)=>a+j.q,0)/J.joints.length);return setStage(3)}
+  const m=j.p.length>2?along(j.p,j.len/2):[(j.p[0][0]+j.p[1][0])/2,(j.p[0][1]+j.p[1][1])/2];j.mid=m;P.x=m[0]+30;P.y=m[1]+30;
+  if(j.kind=='crack'){J.sub='gouge';j.band=[rnd(.5,.66),0];j.band[1]=j.band[0]+.17-.02*G.n;say(`Gouge out the crack (${J.i+1} of ${J.joints.length})`,'Hold to cut, and let go inside the green. Too shallow leaves crack behind. Too deep means more weld.')}
+  else arc()}
+function arc(){const J=G.job,j=J.joints[J.i];J.sub='arc';j.v=0;j.t=0;P.down=false;P.x=j.p[0][0]+4;P.y=j.p[0][1]+4;
+  say(j.kind=='crack'?`Weld the repair (${J.i+1} of ${J.joints.length})`:`Build up the ${j.f.name} (${J.i+1} of ${J.joints.length})`,'Hold at the gold dot and draw the bead along the joint. Keep a steady travel speed in the green.')}
+function grind(){const J=G.job;J.i=0;J.surf.forEach(s=>{s.h=s.max=rnd(.13,.18)});grindOne()}
+function grindOne(){const J=G.job,s=J.surf[J.i];P.down=false;
+  if(!s){J.sc.Grind=Math.round(J.surf.reduce((a,s)=>a+s.q,0)/2);return setStage(4)}
+  J.rate=0;P.x=(s.a[0]+s.b[0])/2+s.n[0]*18;P.y=(s.a[1]+s.b[1])/2+s.n[1]*18;
+  say(`Grind the ${s.name} to gauge`,'Hold to remove metal. The longer you hold, the faster it cuts, so feather it with short taps near zero.');
+  acts([['Check gauge',()=>{if(s.h>.01){toast('Gauge will not go: still high','bad');ding(false);return}
+    if(s.h<-.01){s.q=40;toast('Undercut: welded back and ground again','bad');ding(false)}else{s.q=Math.round(100-Math.abs(s.h)*800);toast('Gauge fits','ok');ding(true)}
+    s.h=0;s.state='done';J.i++;grindOne()},'go']])}
+function pair(){const J=G.job;let score=100;meter(null);P.x=330;P.y=350;
+  say('Match its mate','Count the raised buttons on the left pedestal. They mark the wheelbase, and both frames in a truck need to match. Pick the mate with the same count.');
+  const opts=shuffle([J.btn,...shuffle([1,2,3,4,5,6].filter(v=>v!=J.btn)).slice(0,2)]);
+  acts(opts.map(v=>{const f=document.createDocumentFragment();for(let i=0;i<v;i++)f.append(document.createElement('i'));
+    return[f,e=>{if(v==J.btn){J.sc.Pair=score;ding(true);finish('Released for service.','Clean, sound, to gauge and paired with its mate.',null)}else{score=Math.max(0,score-50);e.currentTarget.disabled=true;toast('Wheelbase does not match','bad');ding(false)}},'mate']}));
+  [...$('acts').children].forEach((b,i)=>b.setAttribute('aria-label',`Mate with ${opts[i]} buttons`))}
+function finish(title,text,mult){const J=G.job,par=mult==null?70+18*J.joints.length:75;
+  J.sc.Pace=Math.round(clamp(100-(J.time-par)/par*100,0,100));
+  const v=Object.entries(J.sc),q=v.filter(k=>k[0]!='Pace'),avg=q.reduce((a,k)=>a+k[1],0)/q.length;
+  const score=Math.round((avg*.9+J.sc.Pace*.1)*(mult??1));
+  G.res.push({score});meter(null);hud();ding(score>50);G.play=false;hiss();
+  card(k=>{k.append(el('h2',title),el('p',text));
+    const t=document.createElement('table');for(const[a,b]of v){const r=t.insertRow();r.insertCell().textContent=a;r.insertCell().textContent=b}
+    k.append(t);const s=el('p','Frame score ');s.append(el('span',score,'big'));k.append(s);
+    const r=el('div','','row'),b=el('button',G.n<2?'Bring in the next frame':'End shift','go');b.onclick=()=>{if(G.n<2){G.n++;begin()}else endShift()};r.append(b);k.append(r)})}
+function readBest(){try{return+localStorage.getItem('sideframe-best')||0}catch(e){return 0}}
+function endShift(){const t=total(),b=readBest(),rank=t>=280?'Master reconditioner':t>=240?'Lead hand':t>=180?'Journeyman':'Apprentice';
+  if(t>b)try{localStorage.setItem('sideframe-best',t)}catch(e){}
+  card(k=>{k.append(el('h2',rank));const p=el('p','');p.append(el('span',t,'big'),' of 300');k.append(p,el('p',t>b?'New best shift on this device.':`Best shift on this device: ${b}.`));
+    const tb=document.createElement('table');G.res.forEach((r,i)=>{const w=tb.insertRow();w.insertCell().textContent='Frame '+(i+1);w.insertCell().textContent=r.score});k.append(tb);
+    const b2=el('button','Work another shift','go');b2.onclick=()=>{G.n=0;G.res=[];G.scrapAt=1+(Math.random()*2|0);begin()};k.append(b2)})}
+function begin(){audio();if(ac)ac.resume();G.job=newJob(G.n);G.over=false;G.play=true;$('over').hidden=true;cam.x=500;cam.y=248;cam.z=1;hud();setStage(0);cv.focus({preventScroll:true})}
+
+/* ---------- update ---------- */
+function spark(x,y,n,col,sp){if(calm)n=Math.ceil(n/4);for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.2,1)*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,l:rnd(.2,.6),m:.6,col})}}
+function up(){ // tool released
+  const J=G.job;if(!J||!G.play)return;
+  if(G.stage==2&&J.sub=='gouge'){const j=J.joints[J.i];if(j.g<.06)return;
+    if(j.g<j.band[0]){toast('Too shallow, keep cutting','bad');j.miss=(j.miss||0)+1;return}
+    j.gq=Math.max(30,(j.g<=j.band[1]?100:55)-15*(j.miss||0));toast(j.g<=j.band[1]?'Clean groove':'Cut too deep',j.g<=j.band[1]?'ok':'bad');ding(j.g<=j.band[1]);j.k.cut=true;arc()}
+}
+function mark(){const J=G.job,r=Math.max(30,24/(base*cam.z));
+  const near=k=>Math.min(...[0,.25,.5,.75,1].map(t=>dist(P.x,P.y,...along(k.p,plen(k.p)*t))));
+  const h=J.cracks.filter(k=>!k.mark).map(k=>[near(k),k]).sort((a,b)=>a[0]-b[0])[0], f=J.seams.filter(k=>!k.mark).map(k=>[near(k),k]).sort((a,b)=>a[0]-b[0])[0];
+  if(h&&h[0]<r&&!(f&&f[0]<h[0])){h[1].mark=true;ding(true);toast(h[1].t?'Crack marked, on the tension member':'Crack marked',h[1].t?'bad':'ok')}
+  else if(J.cracks.some(k=>k.mark&&near(k)<r));
+  else if(f&&f[0]<r){f[1].mark=true;J.falses++;ding(false);toast('That is a casting seam, not a crack','bad')}
+  else if(inside(P.x,P.y)){J.falses++;ding(false);toast('Sound metal here','bad')}}
+let lx=0,ly=0;
+function tick(dt){
+  const J=G.job;flash=Math.max(0,flash-dt*6);
+  parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt}
+  worker=lerp(worker,clamp(P.x+(P.x<500?95:-95),180,820),Math.min(1,dt*2.2));
+  let snd='';
+  if(G.play){
+    J.time+=dt;hud();
+    const slow=G.stage==2&&J.sub=='arc',v=(slow?27:G.stage>1?90:330)*dt;
+    const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0),ky=(keys.ArrowDown||0)-(keys.ArrowUp||0);
+    if(kx||ky){const l=Math.hypot(kx,ky);P.x=clamp(P.x+kx/l*v,20,980);P.y=clamp(P.y+ky/l*v,20,500)}
+    if(G.stage==0){
+      if(P.down){snd='blast';const n=Math.max(1,Math.ceil(dist(lx,ly,P.x,P.y)/12)),R=42;rx.globalCompositeOperation='destination-out';
+        for(let i=1;i<=n;i++){const x=lerp(lx,P.x,i/n),y=lerp(ly,P.y,i/n),g=rx.createRadialGradient(x,y,R*.62,x,y,R);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');rx.fillStyle=g;rx.beginPath();rx.arc(x,y,R,0,TAU);rx.fill();
+          for(const k of CELL)if(k.d&&dist(k.x,k.y,x,y)<R*.84)k.d=0}
+        if(inside(P.x,P.y))spark(P.x,P.y,4,'#c9783a',260)}
+      const q=cov();meter({fill:q,band:[.85,1],text:Math.floor(q*100)+'% clean'});const b=$('acts').firstChild;if(b)b.disabled=q<.85}
+    if(G.stage==2){const j=J.joints[J.i];
+      if(J.sub=='gouge'){if(P.down){j.g=Math.min(1,j.g+dt*(.42+.08*G.n));snd='gouge';flash=1;spark(...j.mid,5,'#ffb84d',300);P.x=lerp(P.x,j.mid[0],.2);P.y=lerp(P.y,j.mid[1],.2)}
+        meter({fill:j.g,band:j.band,text:'Depth '+Math.round(j.g*100)+'%'});if(j.g>=1){P.down=false;up()}}
+      else if(j){ // travel along the joint
+        let bs=0,bd=1e9;for(let s=0;s<=j.len;s+=1){const d=dist(P.x,P.y,...along(j.p,s));if(d<bd){bd=d;bs=s}}
+        const on=P.down&&bd<20&&bs<j.s+26;let adv=0;
+        if(on){snd='weld';flash=1;if(bs>j.s){adv=Math.min(bs-j.s,130*dt);j.s+=adv}
+          j.v=lerp(j.v,adv/dt,Math.min(1,dt*5));j.t+=dt;const ok=j.v>11&&j.v<46||j.t<.45;
+          if(adv){if(ok)j.good+=adv;j.bead.push({s:j.s,w:ok?5.5:j.v<=11?8.5:3,ok})}
+          const q=along(j.p,j.s);j.k&&(j.k.weld=true);spark(...q,3,'#ffe9a8',240)}
+        else j.v=lerp(j.v,0,Math.min(1,dt*4));
+        const m=Math.min(1,j.v/70);meter({pin:m,band:[11/70,46/70],text:!P.down?'Travel speed':!on?'Off the joint':j.v<=11?'Too slow':j.v>=46?'Too fast':'Good speed'});
+        if(j.s>=j.len-2){const w=j.good/j.len*100;j.q=clamp(j.gq?w*.65+j.gq*.35:w,0,100);if(j.kind=='surf')j.f.state='built';
+          toast(w>=85?'Sound weld':w>=60?'Passable weld':'Rough weld',w>=60?'ok':'bad');ding(w>=60);J.i++;joint()}}}
+    if(G.stage==3){const s=J.surf[J.i];
+      if(s){if(P.down){J.rate=Math.min(1,J.rate+dt*.8);s.h-=dt*(.012+.075*J.rate);snd='grind';spark(P.x,P.y,4,'#ffc36b',330)}else J.rate=0;
+        s.h=Math.max(s.h,-.05);const X=h=>1-(h+.05)/.25;meter({pin:X(s.h),band:[X(.01),X(-.01)],text:(s.h>=0?'+':'\u2212')+Math.abs(s.h).toFixed(3)+' in'})}}
+  }
+  lx=P.x;ly=P.y;hiss(snd);
+  let tx=500,ty=248,tz=1;
+  if(G.play&&(G.stage==2||G.stage==3)){const o=G.stage==2?J.joints[J.i]:J.surf[J.i];if(o){const m=o.mid||[(o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2];tx=m[0];ty=m[1];tz=clamp(1.55/base,1.7,3.6)}}
+  if(G.play&&G.stage==4&&W<640){tx=230;ty=230;tz=1.9}
+  const k=calm?1:Math.min(1,dt*4);cam.x=lerp(cam.x,tx,k);cam.y=lerp(cam.y,ty,k);cam.z=lerp(cam.z,tz,k);
+}
+
+/* ---------- drawing ---------- */
+const rr=(x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+const line=(pts,w,s)=>{c.lineWidth=w;c.strokeStyle=s;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()};
+function shop(){
+  let g=c.createLinearGradient(0,-300,0,470);g.addColorStop(0,'#0f2747');g.addColorStop(1,'#3b628f');c.fillStyle=g;c.fillRect(-900,-900,2800,1372);
+  for(let x=-420;x<1500;x+=240){rr(x+18,-70,204,150,4,'#5f8ab5');rr(x+18,-70,204,60,4,'#7aa5cb');c.fillStyle='#2b4d77';c.fillRect(x+116,-70,8,150);c.fillRect(x+18,8,204,7);c.fillRect(x-12,-300,20,772)}
+  c.fillStyle='#163258';c.fillRect(-900,-150,2800,34);c.fillStyle='#24497a';c.fillRect(-900,-150,2800,8);
+  for(let x=-900;x<1900;x+=80)line([[x,-150],[x+40,-240],[x+80,-150]],7,'#1b3a63');
+  c.fillStyle='#d99f2f';c.fillRect(-900,-104,2800,20);c.fillStyle='#a97518';c.fillRect(-900,-88,2800,5); // crane beam
+  rr(250,-112,90,44,6,'#e0aa35');line([[295,-68],[295,6]],4,'#0d2240');c.lineWidth=6;c.strokeStyle='#0d2240';c.beginPath();c.arc(295,18,12,-1.5,2.6);c.stroke();
+  for(const x of[60,740]){c.fillStyle='#fff3c91c';c.beginPath();c.moveTo(x-34,-50);c.lineTo(x+34,-50);c.lineTo(x+210,470);c.lineTo(x-210,470);c.fill();line([[x,-120],[x,-66]],3,'#0d2240');c.fillStyle='#0d2240';c.beginPath();c.moveTo(x-10,-70);c.lineTo(x+10,-70);c.lineTo(x+38,-46);c.lineTo(x-38,-46);c.fill();rr(x-32,-47,64,6,3,'#fff0bd')}
+  for(let i=0;i<9;i++)rr(-190+i*21,150,22,300,2,i%2?'#7c2a25':'#943a30'); // weld curtain
+  c.fillStyle='#0d2240';c.fillRect(-196,142,204,9);
+  for(const[x,a,b]of[[1010,'#c98b2b','#e7b75a'],[1052,'#54799f','#86a9ca']]){rr(x,240,36,220,14,a);rr(x+6,250,8,196,4,b);rr(x+11,222,14,22,3,'#22354d')} // cylinders
+  g=c.createLinearGradient(0,466,0,900);g.addColorStop(0,'#8c8577');g.addColorStop(1,'#4e4a45');c.fillStyle=g;c.fillRect(-900,466,2800,900);
+  c.fillStyle='#26272b';c.fillRect(-900,494,2800,17);c.fillStyle='#e2b23b';for(let x=-900;x<1900;x+=44){c.beginPath();c.moveTo(x,511);c.lineTo(x+18,494);c.lineTo(x+40,494);c.lineTo(x+22,511);c.fill()}
+  c.fillStyle='#0003';c.beginPath();c.ellipse(500,474,500,13,0,0,TAU);c.fill();
+}
+function hand(){ // shop hand working behind the casting
+  const x=worker,arc=G.play&&G.stage==2,bob=calm?0:Math.sin(performance.now()/420)*1.5,y=bob;
+  rr(x-34,300,28,168,6,'#25303f');rr(x+6,300,28,168,6,'#1d2735');rr(x-40,456,38,16,6,'#6b4526');rr(x+4,456,38,16,6,'#5a391f');
+  rr(x-52,100+y,104,212,26,'#2c3949');rr(x-46,100+y,92,190,20,'#f2672a');rr(x+16,104+y,30,186,14,'#cf4e18');
+  for(const s of[-32,18])rr(x+s,102+y,14,186,2,'#e9f06a');rr(x-46,206+y,92,15,0,'#e9f06a');rr(x-46,210+y,92,7,0,'#dfe5ea');
+  rr(x-11,82+y,22,28,8,'#a96f4c');rr(x-25,32+y,50,62,22,'#c98a62');rr(x+6,38+y,19,52,14,'#b17651');
+  if(arc){rr(x-30,34+y,60,68,14,'#1c2430');rr(x-21,50+y,42,19,4,flash?'#c8f5d0':'#3f7a62');rr(x-26,38+y,7,58,4,'#3a4657')}
+  else{rr(x-24,54+y,21,14,6,'#d9f0ff');rr(x+3,54+y,21,14,6,'#d9f0ff');c.fillStyle='#22303f';for(const e of[-13,14]){c.beginPath();c.arc(x+e,61+y,3,0,TAU);c.fill()}line([[x-8,80+y],[x,83+y],[x+8,80+y]],3,'#7d4b31')}
+  c.fillStyle='#e0aa35';c.beginPath();c.arc(x,38+y,30,Math.PI,0);c.fill();c.fillStyle='#f6cf70';c.beginPath();c.arc(x-4,36+y,22,Math.PI,4.5);c.lineTo(x-4,30+y);c.fill();rr(x-37,34+y,74,8,4,'#c08a1f');
+}
+function stands(){for(const x of[140,860]){c.fillStyle='#24344a';for(const s of[-1,1]){c.beginPath();c.moveTo(x+s*60,322);c.lineTo(x+s*78,322);c.lineTo(x+s*98,472);c.lineTo(x+s*80,472);c.fill()}rr(x-92,400,184,10,2,'#31465f');rr(x-108,310,216,16,3,'#4a627e');rr(x-108,310,216,5,3,'#7390ae')}}
+function jag(p,w,s){c.lineJoin='miter';c.lineCap='round';line(p,w,s)}
+function casting(){
+  const J=G.job,uv=G.play&&G.stage==1;
+  c.save();c.translate(9,9);c.fillStyle=uv?'#0c0a22':'#2b3440';c.fill(FRAME,'evenodd');c.restore();
+  c.drawImage(steel,0,0,1000,520);
+  const btn=J?J.btn:4;
+  if(J)for(const k of J.cracks)if(!k.weld){const show=G.stage>=1||k.mark;if(show){if(k.cut)jag(k.p,9,'#2a1c14');jag(k.p,k.cut?4:1.6,k.cut?'#d9702c':'#1b232d')}}
+  c.drawImage(rust,0,0,1000,520);
+  for(let i=0;i<btn;i++){const x=80+i*23,y=165;c.fillStyle='#0005';c.beginPath();c.arc(x+2,y+3,8,0,TAU);c.fill();const g=c.createRadialGradient(x-3,y-3,1,x,y,8);const cl=G.stage>0;g.addColorStop(0,cl?'#f3f6fa':'#d58f55');g.addColorStop(1,cl?'#74808f':'#743a1b');c.fillStyle=g;c.beginPath();c.arc(x,y,8,0,TAU);c.fill()}
+  for(const x of[388,602])rr(x,150,10,116,2,'#c3ccd6');
+  if(J){for(const s of J.surf)wear(s);
+    if(J.joints&&G.stage>=2)for(const j of J.joints){if(j.kind=='surf'&&G.stage>2)continue;
+      for(const b of j.bead){const[x,y]=along(j.p,b.s),o=j.kind=='surf'?5:0,n=j.f?j.f.n:[0,0];c.fillStyle=b.ok?'#aab4c0':'#7b5c46';c.beginPath();c.arc(x+n[0]*o,y+n[1]*o,b.w,0,TAU);c.fill();c.fillStyle=b.ok?'#eef2f6':'#b08a6c';c.beginPath();c.arc(x+n[0]*o-1.2,y+n[1]*o-1.2,b.w*.4,0,TAU);c.fill()}}}
+}
+function wear(s){const L=dist(...s.a,...s.b),d=[(s.b[0]-s.a[0])/L,(s.b[1]-s.a[1])/L],at=(u,h)=>[s.a[0]+d[0]*u+s.n[0]*h,s.a[1]+d[1]*u+s.n[1]*h];
+  const poly=(f,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(...at(0,-.5));for(let u=0;u<=L;u+=2)c.lineTo(...at(u,f(u)));c.lineTo(...at(L,-.5));c.fill()};
+  if(s.state=='worn'){poly(u=>-7*Math.sin(u/L*Math.PI)-1.2*Math.sin(u*.7),'#3a2418')}
+  if(s.state=='built'&&G.stage==3){const h=s.h*75;poly(u=>h+Math.max(0,h)*.28*Math.sin(u*.75),s.h>.01?'#dfa64a':s.h<-.01?'#a53c22':'#6fd3a0');if(G.job.surf[G.job.i]==s){c.setLineDash([5,4]);line([at(-14,0),at(L+14,0)],1.2,'#fff');c.setLineDash([])}}
+  if(s.state=='done')line([at(0,0),at(L,0)],3,'#f4f8fc')}
+function glow(){const J=G.job;
+  c.fillStyle='#07051fd4';c.fillRect(-900,-900,2800,2400);
+  c.save();c.beginPath();c.arc(P.x,P.y,112,0,TAU);c.clip();shopDim();c.restore();
+  const g=c.createRadialGradient(P.x,P.y,10,P.x,P.y,115);g.addColorStop(0,'#7a4dff66');g.addColorStop(.75,'#4a22c855');g.addColorStop(1,'#07051f00');c.fillStyle=g;c.beginPath();c.arc(P.x,P.y,115,0,TAU);c.fill();
+  const lit=p=>{const m=along(p,plen(p)/2),hid=CELL.some(k=>k.d&&dist(k.x,k.y,...m)<12);return hid?0:clamp(1.25-dist(P.x,P.y,...m)/105,0,1)};
+  for(const k of J.seams){c.globalAlpha=lit(k.p)*.75;c.lineCap='round';line(k.p,13,'#5fae7440');line(k.p,7,'#7fc98a66')}
+  for(const k of J.cracks){c.globalAlpha=k.mark?1:lit(k.p);jag(k.p,8,'#c8ff3a40');jag(k.p,2.6,'#dcff5c')}
+  c.globalAlpha=1;
+  for(const k of J.cracks)if(k.mark){const m=along(k.p,plen(k.p)/2);c.lineWidth=3;c.strokeStyle='#fff';c.beginPath();c.ellipse(m[0],m[1],32,28,.3,0,TAU);c.stroke()}
+  c.fillStyle='#cfc6ff';c.font=`600 ${Math.max(15,13/base)}px Inter,sans-serif`;c.textAlign='center';c.fillText('bottom tension member',500,456+Math.max(0,13/base-15)*.6);
+}
+function shopDim(){c.drawImage(steel,0,0,1000,520);c.fillStyle='#120a3f8c';c.fillRect(-900,-900,2800,2400);c.save();c.globalAlpha=.8;c.drawImage(rust,0,0,1000,520);c.restore()}
+function tool(){if(!G.play)return;const z=1/Math.max(1,cam.z*.62),s=G.stage;c.save();
+  let x=P.x,y=P.y;if(s==2&&G.job.sub=='arc'&&P.down){const j=G.job.joints[G.job.i];if(j)[x,y]=along(j.p,j.s)}
+  if(flash&&s==2){const g=c.createRadialGradient(x,y,0,x,y,75*z);g.addColorStop(0,'#fff');g.addColorStop(.18,'#d8f0ffcc');g.addColorStop(1,'#8fd0ff00');c.fillStyle=g;c.globalAlpha=calm?.7:rnd(.6,1);c.beginPath();c.arc(x,y,75*z,0,TAU);c.fill();c.globalAlpha=1}
+  c.translate(x,y);c.scale(z*1.15,z*1.15);
+  if(s==4){c.restore();return}
+  if(s==0&&P.down){c.fillStyle='#e9dcc04d';c.beginPath();c.moveTo(0,0);c.arc(0,0,34,0,TAU);c.fill()}
+  c.rotate(.75);
+  if(s==3){c.save();c.rotate(-.75);c.fillStyle='#39424e';c.beginPath();c.arc(0,0,20,0,TAU);c.fill();c.fillStyle='#7c4a2c';c.beginPath();c.arc(0,0,15,0,TAU);c.fill();c.fillStyle='#d8dee5';c.beginPath();c.arc(0,0,5,0,TAU);c.fill();if(!calm&&P.down)line([[-14*Math.cos(performance.now()/30),-14*Math.sin(performance.now()/30)],[0,0]],3,'#b57a50');c.restore();rr(16,-10,64,20,7,'#e0aa35');rr(16,-10,64,7,4,'#f6cf70');glove(62)}
+  else if(s==1){rr(4,-19,34,38,9,'#2b3340');rr(0,-15,9,30,4,'#b69bff');rr(38,-8,50,16,6,'#e0aa35');glove(66)}
+  else if(s==0){rr(8,-6,26,12,3,'#cfd6de');rr(30,-10,20,20,4,'#6f7d8d');rr(50,-9,130,18,8,'#1d2530');glove(76)}
+  else{rr(3,-3,16,6,2,'#d9a13c');rr(16,-7,26,14,4,'#c47f35');rr(40,-6,44,12,5,'#39424e');rr(80,-9,46,18,7,'#1b222c');c.lineWidth=9;c.strokeStyle='#1b222c';c.beginPath();c.moveTo(120,0);c.quadraticCurveTo(190,0,230,60);c.stroke();glove(94)}
+  c.restore()}
+function glove(x){rr(x-15,-17,38,34,12,'#c08a4b');for(let i=0;i<4;i++)rr(x-13+i*9,-20,8,24,4,i%2?'#d8a464':'#cc9554');rr(x+20,-15,22,30,5,'#8b5b2c')}
+function draw(){
+  c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);
+  const k=base*cam.z*D;c.setTransform(k,0,0,k,W*D/2-cam.x*k,H*D/2-cam.y*k);
+  shop();hand();stands();casting();
+  if(G.play&&G.stage==1)glow();
+  if(G.play&&G.stage==2&&G.job.sub=='arc'){const j=G.job.joints[G.job.i];if(j){c.setLineDash([4,4]);line(j.p,1.6,'#fff');c.setLineDash([]);const q=along(j.p,j.s);c.fillStyle='#e0aa35';c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.arc(...q,4.5,0,TAU);c.fill();c.stroke()}}
+  for(const p of parts){c.globalAlpha=clamp(p.l/p.m*1.6,0,1);line([[p.x,p.y],[p.x-p.vx*.025,p.y-p.vy*.025]],2.4/Math.sqrt(cam.z),p.col)}c.globalAlpha=1;
+  tool();
+}
+function size(){const r=$('stage').getBoundingClientRect();W=r.width;H=r.height;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;base=Math.min(W/980,H/500)}
+
+/* ---------- input ---------- */
+const world=e=>{const r=cv.getBoundingClientRect(),k=base*cam.z;P.x=(e.clientX-r.left-W/2)/k+cam.x;P.y=(e.clientY-r.top-H/2)/k+cam.y};
+const press=()=>{if(!G.play)return;audio();if(G.stage==1)return mark();if(G.stage<4)P.down=true};
+const release=()=>{if(P.down){P.down=false;up()}};
+cv.addEventListener('pointerdown',e=>{if(e.button)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}world(e);lx=P.x;ly=P.y;press()});
+cv.addEventListener('pointermove',world);
+for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,release);
+cv.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){keys[e.key]=1;e.preventDefault()}if(e.key==' '){e.preventDefault();if(!e.repeat)press()}});
+addEventListener('keyup',e=>{keys[e.key]=0;if(e.key==' ')release()});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;release()});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);if(sound)audio()};
+$('start').onclick=begin;
+
+G.scrapAt=1+(Math.random()*2|0);
+paintSteel();paintRust();size();
+const ro=new ResizeObserver(size);ro.observe($('stage'));
+if(document.fonts)document.fonts.ready.then(()=>{paintSteel();if(!G.job)paintRust()});
+const b0=readBest();$('best').textContent=b0?`Best shift on this device: ${b0} of 300.`:'';
+// Keep a shift going when a new version of the page loads: finished frames survive, the current one restarts.
+const hot=self.claude?.hot;hot?.snapshot?.(()=>G.job?{n:G.res.length,res:G.res,scrapAt:G.scrapAt}:{});
+const resume=d=>{if(d?.res&&d.scrapAt){G.res=d.res;G.scrapAt=d.scrapAt;if(d.n>2)endShift();else{G.n=d.n;hud();$('start').textContent=`Resume at frame ${d.n+1}`}}};
+if(hot?.ready)hot.ready(resume);else resume(hot?.data);
+self.sideFrameShop={G,P,cam,SPOTS,screen:(x,y)=>{const r=cv.getBoundingClientRect(),k=base*cam.z;return[r.left+W/2+(x-cam.x)*k,r.top+H/2+(y-cam.y)*k]},along};
+let last=performance.now();
+function loop(t){const dt=clamp((t-last)/1000,.001,.05);last=t;if(!document.hidden)tick(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
