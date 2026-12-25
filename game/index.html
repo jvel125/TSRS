@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Side frame shop</title>
-<meta name="claude:search" content="A browser arcade game about reconditioning freight railcar truck side frames. The player blasts off rust, hunts cracks under a blacklight, gouges and welds, grinds wear surfaces to gauge and pairs the finished casting, over a three-frame shift. Navy and gold railroad repair shop scene, played with mouse, touch or keyboard. Also: train truck repair game, welding simulator.">
+<meta name="claude:search" content="A browser arcade game about reconditioning freight railcar truck side frames and bolsters. The player blasts off rust, hunts cracks under a blacklight, gouges and welds, grinds wear surfaces to gauge, then pairs a side frame or fits a bolster bowl liner, over a three-casting shift. Navy and gold railroad repair shop scene, played with mouse, touch or keyboard. Also: train truck repair game, welding simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#081729">
 <link rel="icon" href="monogram.png">
@@ -66,7 +66,7 @@ footer{background:var(--navy);color:#9fb0c6;font-size:13px;padding:0 16px 10px}
 <header>
   <img src="monogram.png" alt="TSRS">
   <h1>Side frame shop</h1>
-  <span class="stat">Frame <b id="sJob">1/3</b></span>
+  <span class="stat"><span id="sKind">Frame</span> <b id="sJob">1/3</b></span>
   <span class="stat clock">Clock <b id="sTime">0:00</b></span>
   <span class="stat">Score <b id="sScore">0</b></span>
   <button id="snd" aria-pressed="true">Sound on</button>
@@ -76,15 +76,15 @@ footer{background:var(--navy);color:#9fb0c6;font-size:13px;padding:0 16px 10px}
   <canvas id="cv" tabindex="0" aria-label="Shop floor with the side frame. Move the tool with the pointer or arrow keys, and hold the pointer or the space bar to work."></canvas>
   <div id="toast" role="status"></div>
   <div id="over"><div id="card">
-    <h2>Three worn side frames. One shift.</h2>
-    <p>Blast each casting clean, find the cracks, weld the repairs and grind the wear surfaces to gauge. Not every frame deserves saving, so make the scrap call when you have to.</p>
+    <h2>Three worn castings. One shift.</h2>
+    <p>Blast each one clean, find the cracks, weld the repairs and grind the wear surfaces to gauge. Not every casting deserves saving, so make the scrap call when you have to.</p>
     <p>Hold and drag to work. On a keyboard, use the arrow keys and the space bar.</p>
-    <div class="row"><button class="go" id="start">Start shift</button></div>
+    <div class="row"><button class="go" id="start">Side frame shift</button><button class="go" id="startB">Bolster shift</button></div>
     <p id="best" style="margin:12px 0 0"></p>
   </div></div>
 </main>
 <section id="panel">
-  <div><h2 id="ttl">Ready when you are</h2><p id="hint">Your first frame is on the stand.</p></div>
+  <div><h2 id="ttl">Ready when you are</h2><p id="hint">Pick a side frame shift or a bolster shift.</p></div>
   <div id="acts"></div>
   <div id="meter" hidden><div id="bar"><div id="band"></div><div id="fill"></div><div id="pin"></div></div><div id="read"></div></div>
 </section>
@@ -98,22 +98,36 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- casting geometry, in a 1000 x 520 world, symmetric about x=500 ---------- */
-const FRAME=new Path2D(`M500 70H390C330 70 290 112 210 124H90Q48 126 45 168V282Q45 292 55 292H86Q95 292 95 282V225Q95 215 105 215H195Q205 215 205 225V292Q206 306 222 310Q240 314 254 326L352 412Q374 430 400 430H600Q626 430 648 412L746 326Q760 314 778 310Q794 306 795 292V225Q795 215 805 215H895Q905 215 905 225V282Q905 292 914 292H945Q955 292 955 282V168Q952 126 910 124H790C710 112 670 70 610 70Z
+const PF=new Path2D(`M500 70H390C330 70 290 112 210 124H90Q48 126 45 168V282Q45 292 55 292H86Q95 292 95 282V225Q95 215 105 215H195Q205 215 205 225V292Q206 306 222 310Q240 314 254 326L352 412Q374 430 400 430H600Q626 430 648 412L746 326Q760 314 778 310Q794 306 795 292V225Q795 215 805 215H895Q905 215 905 225V282Q905 292 914 292H945Q955 292 955 282V168Q952 126 910 124H790C710 112 670 70 610 70Z
 M420 126H580Q600 126 600 146V272Q600 284 612 290Q630 298 630 314V344Q630 360 614 360H386Q370 360 370 344V314Q370 298 388 290Q400 284 400 272V146Q400 126 420 126Z
 M262 186L326 150Q345 140 345 160V306Q345 330 326 316L250 242Q230 220 262 186Z
 M738 186L674 150Q655 140 655 160V306Q655 330 674 316L750 242Q770 220 738 186Z`);
+const PB=new Path2D(`M70 170H262V157Q262 153 266 153H334Q338 153 338 157V170H392L404 132Q406 126 414 126H436V156H564V126H586Q594 126 596 132L608 170H662V157Q662 153 666 153H734Q738 153 738 157V170H930Q952 170 952 192V288Q952 310 930 310H800Q770 312 745 328L650 392Q632 404 606 404H394Q368 404 350 392L255 328Q230 312 200 310H70Q48 310 48 288V192Q48 170 70 170Z
+M310 262a60 38 0 1 0 120 0a60 38 0 1 0 -120 0Z M570 262a60 38 0 1 0 120 0a60 38 0 1 0 -120 0Z`);
+let FRAME=PF, K;
 const inside=(x,y)=>{c.save();c.setTransform(1,0,0,1,0,0);const r=c.isPointInPath(FRAME,x,y,'evenodd');c.restore();return r};
-const SPOTS=[ // possible indications; t = bottom tension member
+const FSPOTS=[ // possible indications; t = bottom tension member
   [[448,74],[455,88],[449,100],[455,114]], [[298,102],[306,116],[299,130],[306,148]],
   [[208,212],[214,202],[224,198],[232,184]], [[92,212],[84,204],[80,192],[70,186]],
   [[349,222],[360,228],[372,223],[386,230]] ];
-const TENS=[ [[470,427],[476,412],[469,398],[475,378]], [[300,358],[312,350],[312,338],[326,330]] ];
+const FTENS=[ [[470,427],[476,412],[469,398],[475,378]], [[300,358],[312,350],[312,338],[326,330]] ];
 const flip=p=>p.map(([x,y])=>[1000-x,y]);
-const SURF=[
+const FSURF=[
   {name:'left column wear plate',a:[400,152],b:[400,264],n:[1,0]},
   {name:'right column wear plate',a:[600,152],b:[600,264],n:[-1,0]},
   {name:'left pedestal roof',a:[108,215],b:[192,215],n:[0,1]},
   {name:'right pedestal roof',a:[808,215],b:[892,215],n:[0,1]} ];
+const gib=(name,x,d)=>({name,a:[x,192],b:[x,290],n:[d,0]});
+const KIND={
+  frame:{title:'Side frame shop',noun:'side frame',short:'frame',last:'Pair',best:'sideframe-best',path:PF,spots:FSPOTS,tens:FTENS,
+    surf:()=>[FSURF[Math.random()*2|0],FSURF[2+(Math.random()*2|0)]],good:'Clean, sound, to gauge and paired with its mate.'},
+  bolster:{title:'Bolster shop',noun:'bolster',short:'bolster',last:'Liner',best:'bolster-best',path:PB,
+    spots:[ [[430,161],[420,172],[424,186],[412,200]], [[300,155],[307,172],[299,186],[306,204]], [[233,215],[244,222],[254,216],[268,224]],
+      [[372,222],[379,210],[371,198],[377,184]], [[50,240],[60,234],[70,243],[84,236]] ],
+    tens:[ [[470,402],[476,388],[469,374],[475,352]], [[303,358],[314,348],[315,336],[328,326]] ],
+    surf:()=>[{name:'center bowl floor',a:[440,156],b:[560,156],n:[0,-1]},
+      [gib('left inboard gib',206,-1),gib('left outboard gib',112,1),gib('right inboard gib',794,1),gib('right outboard gib',888,-1)][Math.random()*4|0]],
+    good:'Clean, sound, to gauge and fitted with the right bowl liner.'} };
 const along=(pts,s)=>{for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],l=dist(...a,...b);if(s<=l||i==pts.length-1){const t=clamp(s/l,0,1);return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)]}s-=l}};
 const plen=pts=>pts.slice(1).reduce((n,p,i)=>n+dist(...p,...pts[i]),0);
 
@@ -125,12 +139,21 @@ function relief(x,hi,lo){
   x.lineWidth=9;x.strokeStyle=lo;x.save();x.translate(-2.5,-3);x.stroke(FRAME);x.restore();
   x.lineWidth=5;x.strokeStyle=hi;x.save();x.translate(2,2.5);x.stroke(FRAME);x.restore();
   x.lineCap='round';
+  if(K==KIND.bolster){reliefBolster(x,hi,lo);x.restore();return}
   for(const m of[1,-1]){x.save();x.translate(500,0);x.scale(m,1);
     x.lineWidth=5;x.strokeStyle=lo;x.beginPath();x.moveTo(-130,392);x.lineTo(-236,300);x.moveTo(-120,96);x.quadraticCurveTo(-190,118,-262,152);x.stroke();
     x.lineWidth=2;x.strokeStyle=hi;x.beginPath();x.moveTo(-130,396);x.lineTo(-236,304);x.moveTo(-120,100);x.quadraticCurveTo(-190,122,-262,156);x.stroke();x.restore()}
   x.lineWidth=5;x.strokeStyle=lo;x.strokeRect(392,384,216,26);
   x.font='800 25px "Inter Tight",sans-serif';x.textAlign='center';x.fillStyle=lo;x.fillText('TSRS',502,108);x.fillStyle=hi;x.fillText('TSRS',500,106);
   x.restore();
+}
+function reliefBolster(x,hi,lo){
+  for(const m of[1,-1]){x.save();x.translate(500,0);x.scale(m,1);
+    x.globalAlpha=.75;x.fillStyle=lo;x.fillRect(-388,186,94,110);x.globalAlpha=.55;x.fillStyle=hi;x.beginPath();x.moveTo(-376,196);x.lineTo(-306,196);x.lineTo(-316,284);x.lineTo(-366,284);x.fill();x.globalAlpha=1; // friction pocket and slope face
+    for(const g of[-412,-294]){x.fillStyle=lo;x.fillRect(g+3,180,24,122);x.fillStyle=hi;x.fillRect(g,177,24,122);x.globalAlpha=.35;x.fillStyle=lo;x.fillRect(g+5,182,16,114);x.globalAlpha=1}
+    x.lineWidth=5;x.strokeStyle=lo;x.beginPath();x.ellipse(-130,262,72,50,0,0,TAU);x.stroke();x.beginPath();x.moveTo(-20,384);x.lineTo(-112,384);x.lineTo(-226,312);x.stroke();
+    x.lineWidth=2;x.strokeStyle=hi;x.beginPath();x.moveTo(-20,388);x.lineTo(-113,388);x.lineTo(-228,316);x.moveTo(-100,176);x.lineTo(-262,176);x.stroke();x.restore()}
+  x.font='800 25px "Inter Tight",sans-serif';x.textAlign='center';x.fillStyle=lo;x.fillText('TSRS',502,272);x.fillStyle=hi;x.fillText('TSRS',500,270);
 }
 function paintSteel(){
   sx.clearRect(0,0,1000,520);
@@ -147,7 +170,9 @@ function paintRust(){
   for(let i=0;i<3500;i++){rx.fillStyle=i%2?'#e2a06030':'#3a180a40';rx.fillRect(rnd(40,960),rnd(65,435),2,2)}
   rx.restore();relief(rx,'#cf8a50','#542610');
 }
-const CELL=[];for(let y=70;y<432;y+=11)for(let x=44;x<958;x+=11)if(inside(x,y))CELL.push({x,y,d:1});
+const CELL=[];
+function setKind(k){K=KIND[k];G.kind=k;FRAME=K.path;CELL.length=0;for(let y=70;y<432;y+=11)for(let x=44;x<958;x+=11)if(inside(x,y))CELL.push({x,y,d:1});
+  paintSteel();paintRust();document.querySelector('h1').textContent=K.title;$('sKind').textContent=K.short[0].toUpperCase()+K.short.slice(1);$('steps').lastElementChild.textContent=K.last}
 
 /* ---------- state ---------- */
 const G={stage:-1,n:0,res:[],play:false,job:null,over:true};
@@ -155,14 +180,13 @@ const P={x:640,y:330,down:false,sx:0,sy:0}, cam={x:500,y:248,z:1}, keys={};
 let parts=[], W=0,H=0,D=1,base=1, sound=true, worker=760, flash=0;
 
 function newJob(n){
-  const scrap=n==G.scrapAt, cr=shuffle(SPOTS.flatMap(p=>[p,flip(p)]));
+  const scrap=n==G.scrapAt, cr=shuffle(K.spots.flatMap(p=>[p,flip(p)]));
   const cracks=cr.splice(0,scrap?1:n+1).map(p=>({p,mark:false}));
-  if(scrap){const t=TENS[Math.random()*2|0];cracks.push({p:Math.random()<.5?t:flip(t),mark:false,t:true})}
-  const col=Math.random()*2|0, roof=2+(Math.random()*2|0);
+  if(scrap){const t=K.tens[Math.random()*2|0];cracks.push({p:Math.random()<.5?t:flip(t),mark:false,t:true})}
   CELL.forEach(k=>k.d=1);paintRust();
-  const btn=2+(Math.random()*4|0);
-  return{scrap,cracks,seams:cr.splice(0,1+(n>0)).map(p=>({p:[p[0],p[3]],mark:false})),btn,falses:0,time:0,sc:{},
-    surf:[SURF[col],SURF[roof]].map(s=>({...s,state:'worn',h:0,q:0})),i:0,sub:'',missed:0};
+  const btn=2+(Math.random()*4|0), bowl=[12,14,16][Math.random()*3|0];
+  return{scrap,bowl,cracks,seams:cr.splice(0,1+(n>0)).map(p=>({p:[p[0],p[3]],mark:false})),btn,falses:0,time:0,sc:{},
+    surf:K.surf().map(s=>({...s,state:'worn',h:0,q:0})),i:0,sub:'',missed:0};
 }
 
 /* ---------- interface helpers ---------- */
@@ -193,16 +217,16 @@ function ding(good){if(!ac||!sound)return;const o=ac.createOscillator(),g=ac.cre
 
 /* ---------- stages ---------- */
 const cov=()=>1-CELL.reduce((a,k)=>a+k.d,0)/CELL.length;
-function setStage(s){G.stage=s;steps();P.down=false;meter(null);[blast,inspect,weld,grind,pair][s]()}
+function setStage(s){G.stage=s;steps();P.down=false;meter(null);[blast,inspect,weld,grind,K==KIND.bolster?liner:pair][s]()}
 function blast(){say('Blast off the rust','Hold and sweep the nozzle across the casting. Rust you leave behind can hide a crack.');
   acts([['Send to inspection',()=>{const v=cov();G.job.sc.Blast=Math.round(clamp(60+(v-.85)/.13*40,60,100));setStage(1)},'go']]);$('acts').firstChild.disabled=true}
-function inspect(){say('Find the cracks','Sweep the blacklight. Cracks glow thin and jagged: tap to mark them. Soft straight glows are only casting seams. A crack in the bottom tension member scraps the frame.');
-  acts([['Scrap frame',()=>dispo(true)],['Send to weld',()=>dispo(false),'go']])}
+function inspect(){say('Find the cracks','Sweep the blacklight. Cracks glow thin and jagged: tap to mark them. Soft straight glows are only casting seams. A crack in the bottom tension member scraps the '+K.short+'.');
+  acts([['Scrap '+K.short,()=>dispo(true)],['Send to weld',()=>dispo(false),'go']])}
 function dispo(scrap){const J=G.job;
   J.missed=J.cracks.filter(k=>!k.mark).length;J.sc.Inspect=clamp(100-25*J.missed-10*J.falses,0,100);
   if(scrap)return J.scrap?finish('Good call. That one is scrap.','A cracked tension member never goes back under a car. You kept a bad casting out of service.',1)
-    :finish('That frame was repairable.','Every crack was outside the tension member. A good casting went in the scrap bin.',.25);
-  if(J.scrap)return finish('Rejected at final audit.','There was a crack in the bottom tension member. That frame had to be scrapped, not welded.',0);
+    :finish(`That ${K.short} was repairable.`,'Every crack was outside the tension member. A good casting went in the scrap bin.',.25);
+  if(J.scrap)return finish('Rejected at final audit.','There was a crack in the bottom tension member. It had to be scrapped, not welded.',0);
   if(J.missed){toast(`Second inspector found ${J.missed} you missed`,'bad');ding(false)}else{toast('All cracks found','ok');ding(true)}
   setStage(2)}
 function weld(){const J=G.job;J.joints=[...J.cracks.map(k=>({kind:'crack',p:k.p,k})),...J.surf.map(s=>({kind:'surf',p:[s.a,s.b],f:s}))];
@@ -226,8 +250,12 @@ function pair(){const J=G.job;let score=100;meter(null);P.x=330;P.y=350;
   say('Match its mate','Count the raised buttons on the left pedestal. They mark the wheelbase, and both frames in a truck need to match. Pick the mate with the same count.');
   const opts=shuffle([J.btn,...shuffle([1,2,3,4,5,6].filter(v=>v!=J.btn)).slice(0,2)]);
   acts(opts.map(v=>{const f=document.createDocumentFragment();for(let i=0;i<v;i++)f.append(document.createElement('i'));
-    return[f,e=>{if(v==J.btn){J.sc.Pair=score;ding(true);finish('Released for service.','Clean, sound, to gauge and paired with its mate.',null)}else{score=Math.max(0,score-50);e.currentTarget.disabled=true;toast('Wheelbase does not match','bad');ding(false)}},'mate']}));
+    return[f,e=>{if(v==J.btn){J.sc.Pair=score;ding(true);finish('Released for service.',K.good,null)}else{score=Math.max(0,score-50);e.currentTarget.disabled=true;toast('Wheelbase does not match','bad');ding(false)}},'mate']}));
   [...$('acts').children].forEach((b,i)=>b.setAttribute('aria-label',`Mate with ${opts[i]} buttons`))}
+function liner(){const J=G.job;let score=100;meter(null);
+  say('Fit the bowl liner','Read the bowl diameter off the tape, rim to rim. The tape is held at the 1 inch mark, so take an inch off your reading.');
+  acts([12,14,16].map(v=>[v+' in liner',e=>{if(v==J.bowl){J.sc.Liner=score;ding(true);finish('Released for service.',K.good,null)}
+    else{score=Math.max(0,score-50);e.currentTarget.disabled=true;toast(v>J.bowl?'Too big for this bowl':'Too small for this bowl','bad');ding(false)}},'mate']))}
 function finish(title,text,mult){const J=G.job,par=mult==null?70+18*J.joints.length:75;
   J.sc.Pace=Math.round(clamp(100-(J.time-par)/par*100,0,100));
   const v=Object.entries(J.sc),q=v.filter(k=>k[0]!='Pace'),avg=q.reduce((a,k)=>a+k[1],0)/q.length;
@@ -235,14 +263,16 @@ function finish(title,text,mult){const J=G.job,par=mult==null?70+18*J.joints.len
   G.res.push({score});meter(null);hud();ding(score>50);G.play=false;hiss();
   card(k=>{k.append(el('h2',title),el('p',text));
     const t=document.createElement('table');for(const[a,b]of v){const r=t.insertRow();r.insertCell().textContent=a;r.insertCell().textContent=b}
-    k.append(t);const s=el('p','Frame score ');s.append(el('span',score,'big'));k.append(s);
-    const r=el('div','','row'),b=el('button',G.n<2?'Bring in the next frame':'End shift','go');b.onclick=()=>{if(G.n<2){G.n++;begin()}else endShift()};r.append(b);k.append(r)})}
-function readBest(){try{return+localStorage.getItem('sideframe-best')||0}catch(e){return 0}}
+    k.append(t);const s=el('p',K.short[0].toUpperCase()+K.short.slice(1)+' score ');s.append(el('span',score,'big'));k.append(s);
+    const r=el('div','','row'),b=el('button',G.n<2?'Bring in the next '+K.short:'End shift','go');b.onclick=()=>{if(G.n<2){G.n++;begin()}else endShift()};r.append(b);k.append(r)})}
+function readBest(k){try{return+localStorage.getItem((k||K).best)||0}catch(e){return 0}}
 function endShift(){const t=total(),b=readBest(),rank=t>=280?'Master reconditioner':t>=240?'Lead hand':t>=180?'Journeyman':'Apprentice';
-  if(t>b)try{localStorage.setItem('sideframe-best',t)}catch(e){}
+  if(t>b)try{localStorage.setItem(K.best,t)}catch(e){}
   card(k=>{k.append(el('h2',rank));const p=el('p','');p.append(el('span',t,'big'),' of 300');k.append(p,el('p',t>b?'New best shift on this device.':`Best shift on this device: ${b}.`));
-    const tb=document.createElement('table');G.res.forEach((r,i)=>{const w=tb.insertRow();w.insertCell().textContent='Frame '+(i+1);w.insertCell().textContent=r.score});k.append(tb);
-    const b2=el('button','Work another shift','go');b2.onclick=()=>{G.n=0;G.res=[];G.scrapAt=1+(Math.random()*2|0);begin()};k.append(b2)})}
+    const tb=document.createElement('table');G.res.forEach((r,i)=>{const w=tb.insertRow();w.insertCell().textContent=K.short[0].toUpperCase()+K.short.slice(1)+' '+(i+1);w.insertCell().textContent=r.score});k.append(tb);
+    const b2=el('button','Work another shift','go');b2.onclick=()=>shift(G.kind);
+    const o=G.kind=='frame'?'bolster':'frame',b3=el('button',`Switch to ${KIND[o].noun}s`),w=el('div','','row');b3.onclick=()=>shift(o);w.append(b2,b3);k.append(w)})}
+function shift(k){if(k!=G.kind)setKind(k);G.n=0;G.res=[];G.scrapAt=1+(Math.random()*2|0);begin()}
 function begin(){audio();if(ac)ac.resume();G.job=newJob(G.n);G.over=false;G.play=true;$('over').hidden=true;cam.x=500;cam.y=248;cam.z=1;hud();setStage(0);cv.focus({preventScroll:true})}
 
 /* ---------- update ---------- */
@@ -298,7 +328,8 @@ function tick(dt){
   lx=P.x;ly=P.y;hiss(snd);
   let tx=500,ty=248,tz=1;
   if(G.play&&(G.stage==2||G.stage==3)){const o=G.stage==2?J.joints[J.i]:J.surf[J.i];if(o){const m=o.mid||[(o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2];tx=m[0];ty=m[1];tz=clamp(1.55/base,1.7,3.6)}}
-  if(G.play&&G.stage==4&&W<640){tx=230;ty=230;tz=1.9}
+  if(G.play&&G.stage==4&&K==KIND.bolster){tx=500;ty=150;tz=clamp(2.4/base,2,6)}
+  else if(G.play&&G.stage==4&&W<640){tx=230;ty=230;tz=1.9}
   const k=calm?1:Math.min(1,dt*4);cam.x=lerp(cam.x,tx,k);cam.y=lerp(cam.y,ty,k);cam.z=lerp(cam.z,tz,k);
 }
 
@@ -339,8 +370,8 @@ function casting(){
   const btn=J?J.btn:4;
   if(J)for(const k of J.cracks)if(!k.weld){const show=G.stage>=1||k.mark;if(show){if(k.cut)jag(k.p,9,'#2a1c14');jag(k.p,k.cut?4:1.6,k.cut?'#d9702c':'#1b232d')}}
   c.drawImage(rust,0,0,1000,520);
-  for(let i=0;i<btn;i++){const x=80+i*23,y=165;c.fillStyle='#0005';c.beginPath();c.arc(x+2,y+3,8,0,TAU);c.fill();const g=c.createRadialGradient(x-3,y-3,1,x,y,8);const cl=G.stage>0;g.addColorStop(0,cl?'#f3f6fa':'#d58f55');g.addColorStop(1,cl?'#74808f':'#743a1b');c.fillStyle=g;c.beginPath();c.arc(x,y,8,0,TAU);c.fill()}
-  for(const x of[388,602])rr(x,150,10,116,2,'#c3ccd6');
+  if(K==KIND.frame)for(let i=0;i<btn;i++){const x=80+i*23,y=165;c.fillStyle='#0005';c.beginPath();c.arc(x+2,y+3,8,0,TAU);c.fill();const g=c.createRadialGradient(x-3,y-3,1,x,y,8);const cl=G.stage>0;g.addColorStop(0,cl?'#f3f6fa':'#d58f55');g.addColorStop(1,cl?'#74808f':'#743a1b');c.fillStyle=g;c.beginPath();c.arc(x,y,8,0,TAU);c.fill()}
+  if(K==KIND.frame)for(const x of[388,602])rr(x,150,10,116,2,'#c3ccd6');
   if(J){for(const s of J.surf)wear(s);
     if(J.joints&&G.stage>=2)for(const j of J.joints){if(j.kind=='surf'&&G.stage>2)continue;
       for(const b of j.bead){const[x,y]=along(j.p,b.s),o=j.kind=='surf'?5:0,n=j.f?j.f.n:[0,0];c.fillStyle=b.ok?'#aab4c0':'#7b5c46';c.beginPath();c.arc(x+n[0]*o,y+n[1]*o,b.w,0,TAU);c.fill();c.fillStyle=b.ok?'#eef2f6':'#b08a6c';c.beginPath();c.arc(x+n[0]*o-1.2,y+n[1]*o-1.2,b.w*.4,0,TAU);c.fill()}}}
@@ -350,6 +381,11 @@ function wear(s){const L=dist(...s.a,...s.b),d=[(s.b[0]-s.a[0])/L,(s.b[1]-s.a[1]
   if(s.state=='worn'){poly(u=>-7*Math.sin(u/L*Math.PI)-1.2*Math.sin(u*.7),'#3a2418')}
   if(s.state=='built'&&G.stage==3){const h=s.h*75;poly(u=>h+Math.max(0,h)*.28*Math.sin(u*.75),s.h>.01?'#dfa64a':s.h<-.01?'#a53c22':'#6fd3a0');if(G.job.surf[G.job.i]==s){c.setLineDash([5,4]);line([at(-14,0),at(L+14,0)],1.2,'#fff');c.setLineDash([])}}
   if(s.state=='done')line([at(0,0),at(L,0)],3,'#f4f8fc')}
+function tape(){const d=G.job.bowl,u=128/d,x=n=>436+(n-1)*u; // held at the 1 inch mark
+  c.setLineDash([2,2]);line([[436,121],[436,155]],.8,'#fff');line([[564,121],[564,155]],.8,'#fff');c.setLineDash([]);
+  rr(x(0)-3,105,x(d+2)-x(0)+3,16,1,'#0006');rr(x(0)-3,103,x(d+2)-x(0)+3,16,1,'#f4d256');rr(x(0)-5,101,3,20,.5,'#c3ccd6');rr(x(d+2),94,30,30,5,'#e0632a');rr(x(d+2)+7,101,16,16,8,'#22303f');
+  c.font='700 6.6px "Inter Tight",sans-serif';c.textAlign='center';c.fillStyle='#1a1403';
+  for(let n=1;n<=d+1;n++){c.fillRect(x(n)-.4,113,.8,6);c.fillText(n,x(n),111)}for(let n=0;n<=d+1;n++)c.fillRect(x(n+.5)-.25,115.5,.5,3.5)}
 function glow(){const J=G.job;
   c.fillStyle='#07051fd4';c.fillRect(-900,-900,2800,2400);
   c.save();c.beginPath();c.arc(P.x,P.y,112,0,TAU);c.clip();shopDim();c.restore();
@@ -380,6 +416,7 @@ function draw(){
   const k=base*cam.z*D;c.setTransform(k,0,0,k,W*D/2-cam.x*k,H*D/2-cam.y*k);
   shop();hand();stands();casting();
   if(G.play&&G.stage==1)glow();
+  if(G.stage==4&&K==KIND.bolster)tape();
   if(G.play&&G.stage==2&&G.job.sub=='arc'){const j=G.job.joints[G.job.i];if(j){c.setLineDash([4,4]);line(j.p,1.6,'#fff');c.setLineDash([]);const q=along(j.p,j.s);c.fillStyle='#e0aa35';c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.arc(...q,4.5,0,TAU);c.fill();c.stroke()}}
   for(const p of parts){c.globalAlpha=clamp(p.l/p.m*1.6,0,1);line([[p.x,p.y],[p.x-p.vx*.025,p.y-p.vy*.025]],2.4/Math.sqrt(cam.z),p.col)}c.globalAlpha=1;
   tool();
@@ -398,18 +435,17 @@ addEventListener('keyup',e=>{keys[e.key]=0;if(e.key==' ')release()});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;release()});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);if(sound)audio()};
-$('start').onclick=begin;
+$('start').onclick=()=>shift('frame');$('startB').onclick=()=>shift('bolster');
 
-G.scrapAt=1+(Math.random()*2|0);
-paintSteel();paintRust();size();
+setKind('frame');size();
 const ro=new ResizeObserver(size);ro.observe($('stage'));
 if(document.fonts)document.fonts.ready.then(()=>{paintSteel();if(!G.job)paintRust()});
-const b0=readBest();$('best').textContent=b0?`Best shift on this device: ${b0} of 300.`:'';
+const bs=Object.values(KIND).map(k=>[k,readBest(k)]).filter(b=>b[1]).map(([k,b])=>`${k.noun} ${b}`);$('best').textContent=bs.length?`Best shifts on this device, of 300: ${bs.join(', ')}.`:'';
 // Keep a shift going when a new version of the page loads: finished frames survive, the current one restarts.
-const hot=self.claude?.hot;hot?.snapshot?.(()=>G.job?{n:G.res.length,res:G.res,scrapAt:G.scrapAt}:{});
-const resume=d=>{if(d?.res&&d.scrapAt){G.res=d.res;G.scrapAt=d.scrapAt;if(d.n>2)endShift();else{G.n=d.n;hud();$('start').textContent=`Resume at frame ${d.n+1}`}}};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>G.job?{n:G.res.length,res:G.res,scrapAt:G.scrapAt,kind:G.kind}:{});
+const resume=d=>{if(d?.res&&d.scrapAt){setKind(KIND[d.kind]?d.kind:'frame');G.res=d.res;G.scrapAt=d.scrapAt;if(d.n>2)endShift();else{G.n=d.n;hud();$('startB').hidden=true;$('start').textContent=`Resume at ${K.short} ${d.n+1}`;$('start').onclick=begin}}};
 if(hot?.ready)hot.ready(resume);else resume(hot?.data);
-self.sideFrameShop={G,P,cam,SPOTS,screen:(x,y)=>{const r=cv.getBoundingClientRect(),k=base*cam.z;return[r.left+W/2+(x-cam.x)*k,r.top+H/2+(y-cam.y)*k]},along};
+self.sideFrameShop={G,P,cam,screen:(x,y)=>{const r=cv.getBoundingClientRect(),k=base*cam.z;return[r.left+W/2+(x-cam.x)*k,r.top+H/2+(y-cam.y)*k]},along};
 let last=performance.now();
 function loop(t){const dt=clamp((t-last)/1000,.001,.05);last=t;if(!document.hidden)tick(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
