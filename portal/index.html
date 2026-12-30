@@ -30,7 +30,6 @@
       --warn:     #E17A2A;
       --success:  #219653;
       --stage-prospect:    #5B8DEF;
-      --stage-qualified:   #3A70D4;
       --stage-proposal:    #C8972A;
       --stage-negotiation: #E17A2A;
       --stage-won:         #219653;
@@ -394,8 +393,7 @@ const BOARDS = {
     title: 'Sales Pipeline',
     stages: [
       { id:'prospect',    label:'Prospect',    color:'#5B8DEF' },
-      { id:'qualified',   label:'Qualified',   color:'#3A70D4' },
-      { id:'proposal',    label:'Proposal',    color:'#C8972A' },
+      { id:'proposal',    label:'RFQ/Proposal', color:'#C8972A' },
       { id:'negotiation', label:'Negotiation', color:'#E17A2A' },
       { id:'closed-won',  label:'Closed Won',  color:'#219653' },
       { id:'closed-lost', label:'Closed Lost', color:'#D63031' },
@@ -414,6 +412,10 @@ const BOARDS = {
     pills: [{id:'all',label:'All'},{id:'ops',label:'Ops'},{id:'overdue',label:'Overdue'}],
   },
 };
+
+/* Retired stages: cards saved under an old stage show in its replacement column. */
+const RETIRED = { qualified: 'prospect' };
+function normCard(c) { return c.board === 'sales' && RETIRED[c.stage] ? { ...c, stage: RETIRED[c.stage] } : c; }
 
 const AVS = { JV:{i:'JV',c:'av-navy'}, LN:{i:'LN',c:'av-gold'}, ER:{i:'ER',c:'av-blue'} };
 const TAG_CLS = { rail:'t-rail', new:'t-new', ops:'t-ops' };
@@ -455,7 +457,7 @@ async function startBoard(session) {
   try {
     const { data, error } = await sb.from('cards').select('*');
     if (error) throw error;
-    cards = data || [];
+    cards = (data || []).map(normCard);
     setSyncState('live');
     if (!realtimeChan) subscribeRealtime();
     renderAll();
@@ -493,15 +495,15 @@ function subscribeRealtime() {
   if (!sb) return;
   realtimeChan = sb.channel('cards-live').on('postgres_changes',{event:'*',schema:'public',table:'cards'}, p => {
     if (p.eventType === 'INSERT' || p.eventType === 'UPDATE') {
-      const i = cards.findIndex(c=>c.id===p.new.id);
-      if (i>=0) cards[i]=p.new; else cards.push(p.new);
+      const n = normCard(p.new), i = cards.findIndex(c=>c.id===n.id);
+      if (i>=0) cards[i]=n; else cards.push(n);
     } else if (p.eventType === 'DELETE') { cards = cards.filter(c=>c.id!==p.old.id); }
     renderAll();
   }).subscribe();
 }
 
 function loadLocal() {
-  try { cards = JSON.parse(localStorage.getItem('tsrs_v3')||'null') || SEED; } catch(e) { cards = SEED; }
+  try { cards = (JSON.parse(localStorage.getItem('tsrs_v3')||'null') || SEED).map(normCard); } catch(e) { cards = SEED; }
   renderAll();
 }
 
