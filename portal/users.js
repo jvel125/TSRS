@@ -1,6 +1,6 @@
 /* Users view, admins only: add logins and set what each one can open. Rules live in supabase-access.sql, account changes in the portal-users function. */
 const UsersUI = (() => {
-  const $ = id => document.getElementById(id), SECTIONS = [['boards', 'Boards'], ['shop', 'Shop'], ['gages', 'Gages']], NAMES = [['none', 'No access'], ['view', 'View'], ['edit', 'Edit']];
+  const $ = id => document.getElementById(id), SECTIONS = [['boards', 'Boards'], ['shop', 'Shop'], ['gages', 'Gages']], NAMES = [['none', 'None'], ['view', 'View'], ['edit', 'Edit']];
   let users = [], state = '', busy = false;
   const on = () => document.body.classList.contains('users-mode');
   const pick = (k, l, v, off) => `<label>${l}<select data-k="${k}"${off ? ' disabled' : ''}>${NAMES.map(([id, t]) => `<option value="${id}"${id === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
