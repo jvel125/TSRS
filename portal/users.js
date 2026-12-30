@@ -24,7 +24,7 @@ const UsersUI = (() => {
       <h2>Users</h2>${state === 'error' ? '<p class="us-note">Could not load the users. Reload to try again.</p>' : !state ? '<p class="us-note">Loading…</p>' : users.map(u => { const self = u.user_id === ME.user_id;
         return `<section class="us-card" data-u="${esc(u.user_id)}"><div class="us-top"><div><b>${esc(u.name || u.email)}</b>${u.name ? `<span>${esc(u.email)}</span>` : ''}</div><button class="us-btn" data-pw>Set new password</button></div>
           <div class="us-grid">${SECTIONS.map(([k, l]) => pick(k, l, u.admin ? 'edit' : u[k], u.admin)).join('')}</div>
-          <label class="us-admin"><input type="checkbox" data-k="admin"${u.admin ? ' checked' : ''}${self ? ' disabled' : ''}/>Admin: edits everything and manages users${self ? ' (you)' : ''}</label></section>`; }).join('')}`;
+          <label class="us-admin"><input type="checkbox" data-k="admin"${u.admin ? ' checked' : ''}${self || u.locked ? ' disabled' : ''}/>Admin: edits everything and manages users${u.locked ? ' (locked)' : self ? ' (you)' : ''}</label></section>`; }).join('')}`;
   }
   async function save(id, patch) {
     const { data, error } = await sb.from('portal_users').update(patch).eq('user_id', id).select();

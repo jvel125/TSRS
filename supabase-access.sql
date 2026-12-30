@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS public.portal_users (
   gages     text NOT NULL DEFAULT 'none' CHECK (gages IN ('none', 'view', 'edit')),
   added_at  timestamptz NOT NULL DEFAULT now()
 );
+-- A locked user is always an admin and cannot be deleted. Only SQL can lock or unlock: the portal has no permission to change it.
+ALTER TABLE public.portal_users ADD COLUMN IF NOT EXISTS locked boolean NOT NULL DEFAULT false;
 -- Only on the first run, so running this file again never promotes a newer account
 INSERT INTO public.portal_users (user_id, email, admin, boards, shop, gages)
   SELECT id, coalesce(email, ''), true, 'edit', 'edit', 'edit' FROM auth.users WHERE NOT EXISTS (SELECT 1 FROM public.portal_users);
@@ -32,13 +34,20 @@ CREATE OR REPLACE FUNCTION public.can(section text, need text) RETURNS boolean L
     CASE section WHEN 'boards' THEN u.boards WHEN 'shop' THEN u.shop WHEN 'gages' THEN u.gages ELSE 'none' END
     = ANY (CASE need WHEN 'view' THEN ARRAY['view', 'edit'] ELSE ARRAY['edit'] END))) $$;
 
--- An admin cannot lock themselves out by mistake
+-- An admin cannot lock themselves out by mistake, and nobody can remove or demote a locked user.
+-- Deleting the login itself cascades to this table, so the lock blocks that too.
 CREATE OR REPLACE FUNCTION public.portal_keep_admin() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF OLD.locked THEN RAISE EXCEPTION 'This user is locked and cannot be removed.'; END IF;
+    RETURN OLD;
+  END IF;
+  IF NEW.locked AND NOT NEW.admin THEN RAISE EXCEPTION 'This user is locked as an admin.'; END IF;
   IF OLD.admin AND NOT NEW.admin AND OLD.user_id = auth.uid() THEN RAISE EXCEPTION 'You cannot remove your own admin access.'; END IF;
   RETURN NEW;
 END $$;
-CREATE OR REPLACE TRIGGER portal_keep_admin BEFORE UPDATE ON public.portal_users FOR EACH ROW EXECUTE FUNCTION public.portal_keep_admin();
+CREATE OR REPLACE TRIGGER portal_keep_admin BEFORE UPDATE OR DELETE ON public.portal_users FOR EACH ROW EXECUTE FUNCTION public.portal_keep_admin();
+UPDATE public.portal_users SET admin = true, locked = true WHERE lower(email) = 'sales@tsrstx.com';
 REVOKE ALL ON FUNCTION public.portal_user_added(), public.portal_keep_admin(), public.is_admin(), public.can(text, text) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.is_admin(), public.can(text, text) TO authenticated;
 
