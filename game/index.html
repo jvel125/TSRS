@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Side frame shop</title>
-<meta name="claude:search" content="A browser arcade game about reconditioning freight railcar truck side frames and bolsters. The player blasts off rust, hunts cracks under a blacklight, gouges and welds, grinds wear surfaces to gauge, then pairs a side frame or fits a bolster bowl liner, over a three-casting shift. Navy and gold railroad repair shop scene, played with mouse, touch or keyboard. Also: train truck repair game, welding simulator.">
+<meta name="claude:search" content="A browser arcade game about reconditioning freight railcar truck side frames and bolsters. The player blasts off rust, hunts cracks under a blacklight, gauges wear, gouges and welds, grinds wear surfaces to gauge, then pairs a side frame or fits a bolster bowl liner and applies a component ID sticker, over a three-casting shift. Navy and gold railroad repair shop scene, played with mouse, touch or keyboard. Also: train truck repair game, welding simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#081729">
 <link rel="icon" href="monogram.png">
@@ -45,7 +45,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #fill{position:absolute;inset-block:0;left:0;background:var(--gold)}
 #pin{position:absolute;inset-block:0;width:5px;margin-left:-2px;background:#fff}
 #read{font:700 16px var(--head);font-variant-numeric:tabular-nums;text-align:right}
-#over{position:absolute;inset:0;background:#081729d9;display:grid;place-items:center;overflow:auto;padding:12px}
+#over{position:absolute;inset:0;background:#081729d9;display:grid;place-items:safe center;overflow:auto;padding:12px}
 #card{width:min(560px,100%);background:var(--navy);border-radius:14px;padding:22px 24px}
 #card h2{font:800 32px/1.05 var(--head);margin:0 0 8px}
 #card p{margin:0 0 14px;color:var(--soft)}
@@ -54,6 +54,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #card td:last-child{text-align:right;font:700 16px var(--head)}
 #card .row{display:flex;gap:10px;flex-wrap:wrap}
 .big{font:800 46px/1 var(--head);color:var(--gold)}
+.lab{background:#fdfdfb;color:#10161f;line-height:1.2;padding:4px 16px}.lab:hover{background:#e3e9f0}.lab b,.lab span{display:block}.lab span{font-size:14px;font-weight:600}
 .mate{display:flex;align-items:center;gap:6px;background:#4b5868}
 .mate:hover{background:#5d6c7f}
 .mate i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9aa7b5 60%,#4d5a69)}
@@ -71,13 +72,13 @@ footer{background:var(--navy);color:#9fb0c6;font-size:13px;padding:0 16px 10px}
   <span class="stat">Score <b id="sScore">0</b></span>
   <button id="snd" aria-pressed="true">Sound on</button>
 </header>
-<ol id="steps"><li>Blast</li><li>Inspect</li><li>Weld</li><li>Grind</li><li>Pair</li></ol>
+<ol id="steps"><li>Blast</li><li>Inspect</li><li>Gauge</li><li>Weld</li><li>Grind</li><li>Pair</li><li>Tag</li></ol>
 <main id="stage">
   <canvas id="cv" tabindex="0" aria-label="Shop floor with the side frame. Move the tool with the pointer or arrow keys, and hold the pointer or the space bar to work."></canvas>
   <div id="toast" role="status"></div>
   <div id="over"><div id="card">
     <h2>Three worn castings. One shift.</h2>
-    <p>Blast each one clean, find the cracks, weld the repairs and grind the wear surfaces to gauge. Not every casting deserves saving, so make the scrap call when you have to.</p>
+    <p>Blast each one clean, find the cracks, gauge the wear, weld and grind it back to size, then put on the CID sticker. Not every casting deserves saving, so make the scrap call when you have to.</p>
     <p>Hold and drag to work. On a keyboard, use the arrow keys and the space bar.</p>
     <div class="row"><button class="go" id="start">Side frame shift</button><button class="go" id="startB">Bolster shift</button></div>
     <p id="best" style="margin:12px 0 0"></p>
@@ -88,7 +89,7 @@ footer{background:var(--navy);color:#9fb0c6;font-size:13px;padding:0 16px 10px}
   <div id="acts"></div>
   <div id="meter" hidden><div id="bar"><div id="band"></div><div id="fill"></div><div id="pin"></div></div><div id="read"></div></div>
 </section>
-<footer>Arcade rules and tolerances, not a repair procedure. Real castings are worked to AAR M-214.</footer>
+<footer>Arcade rules and tolerances, not a repair procedure. Real castings are worked to AAR M-214. Component IDs shown are made up.</footer>
 <script>
 {
 const $=i=>document.getElementById(i), cv=$('cv'), c=cv.getContext('2d');
@@ -120,14 +121,14 @@ const FSURF=[
 const gib=(name,x,d)=>({name,a:[x,192],b:[x,290],n:[d,0]});
 const KIND={
   frame:{title:'Side frame shop',noun:'side frame',short:'frame',last:'Pair',best:'sideframe-best',path:PF,spots:FSPOTS,tens:FTENS,
-    surf:()=>[FSURF[Math.random()*2|0],FSURF[2+(Math.random()*2|0)]],good:'Clean, sound, to gauge and paired with its mate.'},
+    surf:()=>FSURF,mark:[875,150],spot:[875,181],good:'Clean, sound, to gauge, paired with its mate and tagged.'},
   bolster:{title:'Bolster shop',noun:'bolster',short:'bolster',last:'Liner',best:'bolster-best',path:PB,
     spots:[ [[430,161],[420,172],[424,186],[412,200]], [[300,155],[307,172],[299,186],[306,204]], [[233,215],[244,222],[254,216],[268,224]],
       [[372,222],[379,210],[371,198],[377,184]], [[50,240],[60,234],[70,243],[84,236]] ],
     tens:[ [[470,402],[476,388],[469,374],[475,352]], [[303,358],[314,348],[315,336],[328,326]] ],
     surf:()=>[{name:'center bowl floor',a:[440,156],b:[560,156],n:[0,-1]},
-      [gib('left inboard gib',206,-1),gib('left outboard gib',112,1),gib('right inboard gib',794,1),gib('right outboard gib',888,-1)][Math.random()*4|0]],
-    good:'Clean, sound, to gauge and fitted with the right bowl liner.'} };
+      ...shuffle([gib('left inboard gib',206,-1),gib('left outboard gib',112,1),gib('right inboard gib',794,1),gib('right outboard gib',888,-1)]).slice(1)],
+    mark:[500,204],spot:[500,318],good:'Clean, sound, to gauge, fitted with the right bowl liner and tagged.'} };
 const along=(pts,s)=>{for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],l=dist(...a,...b);if(s<=l||i==pts.length-1){const t=clamp(s/l,0,1);return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)]}s-=l}};
 const plen=pts=>pts.slice(1).reduce((n,p,i)=>n+dist(...p,...pts[i]),0);
 
@@ -172,7 +173,7 @@ function paintRust(){
 }
 const CELL=[];
 function setKind(k){K=KIND[k];G.kind=k;FRAME=K.path;CELL.length=0;for(let y=70;y<432;y+=11)for(let x=44;x<958;x+=11)if(inside(x,y))CELL.push({x,y,d:1});
-  paintSteel();paintRust();document.querySelector('h1').textContent=K.title;$('sKind').textContent=K.short[0].toUpperCase()+K.short.slice(1);$('steps').lastElementChild.textContent=K.last}
+  paintSteel();paintRust();document.querySelector('h1').textContent=K.title;$('sKind').textContent=K.short[0].toUpperCase()+K.short.slice(1);$('steps').children[5].textContent=K.last}
 
 /* ---------- state ---------- */
 const G={stage:-1,n:0,res:[],play:false,job:null,over:true};
@@ -185,8 +186,11 @@ function newJob(n){
   if(scrap){const t=K.tens[Math.random()*2|0];cracks.push({p:Math.random()<.5?t:flip(t),mark:false,t:true})}
   CELL.forEach(k=>k.d=1);paintRust();
   const btn=2+(Math.random()*4|0), bowl=[12,14,16][Math.random()*3|0];
-  return{scrap,bowl,cracks,seams:cr.splice(0,1+(n>0)).map(p=>({p:[p[0],p[3]],mark:false})),btn,falses:0,time:0,sc:{},
-    surf:K.surf().map(s=>({...s,state:'worn',h:0,q:0})),i:0,sub:'',missed:0};
+  // four wear points: two inside the 1/8 in limit, two past it (wear in 32nds)
+  const over=shuffle([1,1,0,0]), pts=K.surf().map((s,i)=>({...s,state:'worn',h:0,q:0,over:over[i],w:(over[i]?5:1)+(Math.random()*4|0)}));
+  const sn=String(rnd(20000,99999)|0), cast=[1+(Math.random()*12|0),4+(Math.random()*15|0)];
+  return{pts,sn,cast,cid:'GAME'+String(rnd(1e6,9e6)|0).padStart(10,'0'),scrap,bowl,cracks,seams:cr.splice(0,1+(n>0)).map(p=>({p:[p[0],p[3]],mark:false})),btn,falses:0,time:0,sc:{},
+    surf:pts.filter(s=>s.over),i:0,sub:'',missed:0};
 }
 
 /* ---------- interface helpers ---------- */
@@ -217,7 +221,7 @@ function ding(good){if(!ac||!sound)return;const o=ac.createOscillator(),g=ac.cre
 
 /* ---------- stages ---------- */
 const cov=()=>1-CELL.reduce((a,k)=>a+k.d,0)/CELL.length;
-function setStage(s){G.stage=s;steps();P.down=false;meter(null);[blast,inspect,weld,grind,K==KIND.bolster?liner:pair][s]()}
+function setStage(s){G.stage=s;steps();P.down=false;meter(null);[blast,inspect,gauge,weld,grind,K==KIND.bolster?liner:pair,tag][s]()}
 function blast(){say('Blast off the rust','Hold and sweep the nozzle across the casting. Rust you leave behind can hide a crack.');
   acts([['Send to inspection',()=>{const v=cov();G.job.sc.Blast=Math.round(clamp(60+(v-.85)/.13*40,60,100));setStage(1)},'go']]);$('acts').firstChild.disabled=true}
 function inspect(){say('Find the cracks','Sweep the blacklight. Cracks glow thin and jagged: tap to mark them. Soft straight glows are only casting seams. A crack in the bottom tension member scraps the '+K.short+'.');
@@ -229,10 +233,32 @@ function dispo(scrap){const J=G.job;
   if(J.scrap)return finish('Rejected at final audit.','There was a crack in the bottom tension member. It had to be scrapped, not welded.',0);
   if(J.missed){toast(`Second inspector found ${J.missed} you missed`,'bad');ding(false)}else{toast('All cracks found','ok');ding(true)}
   setStage(2)}
+const mid=s=>[(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2], frac=n=>{let d=32;while(n%2==0){n/=2;d/=2}return n+'/'+d};
+function gauge(){const J=G.job;J.gi=0;J.gbad=0;gaugeOne()}
+function gaugeOne(){const J=G.job,s=J.pts[J.gi];P.down=false;acts([]);
+  if(!s){J.sc.Gauge=100-25*J.gbad;return setStage(3)}
+  const m=mid(s);J.seat=false;J.tap=0;P.x=m[0]+s.n[0]*42+14;P.y=m[1]+s.n[1]*42+14;
+  say(`Gauge the ${s.name} (${J.gi+1} of 4)`,'Hold and drag the gauge onto the dashed outline until it seats.')}
+function seated(){const J=G.job,s=J.pts[J.gi];J.seat=true;P.down=false;ding(true);
+  say(`Read the ${s.name} (${J.gi+1} of 4)`,'A taper gauge slides into the gap. Read it at the gold line. Up to 1/8 in stays as it is. Anything over 1/8 in goes to weld.');
+  const call=v=>{const right=v==s.over;if(!right)J.gbad++;ding(right);s.chalk=(s.over?'+':'OK ')+frac(s.w);
+    toast(right?(v?'Marked for rework':'Within limit'):s.over?`Audit caught it: ${frac(s.w)} in is over the limit`:`No rework needed at ${frac(s.w)} in`,right?'ok':'bad');J.gi++;gaugeOne()};
+  acts([['Within limit',()=>call(0)],['Send to weld',()=>call(1)]])}
+/* ---------- component ID sticker ---------- */
+const castTxt=(sn,d)=>`SN ${sn}  ${d[0]}-${String(d[1]).padStart(2,'0')}`;
+function tag(){const J=G.job,[a,b,...z]=J.sn;J.sub='pick';J.tagq=100;meter(null);
+  let q=[...J.sn],i=1+(Math.random()*3|0);if(q[i]==q[i+1])q[i]=String((+q[i]+3)%10);else[q[i],q[i+1]]=[q[i+1],q[i]];
+  const opts=shuffle([[J.sn,J.cast,1],[q.join(''),J.cast,0],[J.sn,[J.cast[0]%12+1,J.cast[1]],0]]);
+  say('Pick the CID sticker','Read the serial number and cast date raised on the casting. The component ID has to belong to this exact '+K.short+'.');
+  acts(opts.map(([sn,d,ok])=>{const f=document.createDocumentFragment();f.append(el('b','SN '+sn),el('span','Cast '+castTxt('',d).trim().split(/\s+/).pop()));
+    return[f,e=>{if(ok){ding(true);J.sub='place';P.down=false;P.x=K.spot[0]+30;P.y=K.spot[1]+44;acts([]);say('Stick it on','Hold and drag the sticker onto the dashed outline, square and centered, then let go.')}
+      else{J.tagq-=40;e.currentTarget.disabled=true;ding(false);toast(sn!=J.sn?'Serial number does not match':'Cast date does not match','bad')}},'lab']}))}
+function drop(){const J=G.job,d=dist(P.x,P.y,...K.spot);if(d>18){toast('Line it up with the outline','bad');return}
+  J.tagq-=Math.min(20,Math.max(0,d-2)*2);J.at=[P.x,P.y];J.sub='rub';J.rub=Array(10).fill(0);ding(true);say('Press out the bubbles','Hold and rub across the whole sticker so it stays put until the '+K.short+' goes under a car.')}
 function weld(){const J=G.job;J.joints=[...J.cracks.map(k=>({kind:'crack',p:k.p,k})),...J.surf.map(s=>({kind:'surf',p:[s.a,s.b],f:s}))];
   J.joints.forEach(j=>{j.len=plen(j.p);j.s=0;j.bead=[];j.good=0;j.g=0});J.i=0;joint()}
 function joint(){const J=G.job,j=J.joints[J.i];P.down=false;acts([]);
-  if(!j){J.sc.Weld=Math.round(J.joints.reduce((a,j)=>a+j.q,0)/J.joints.length);return setStage(3)}
+  if(!j){J.sc.Weld=Math.round(J.joints.reduce((a,j)=>a+j.q,0)/J.joints.length);return setStage(4)}
   const m=j.p.length>2?along(j.p,j.len/2):[(j.p[0][0]+j.p[1][0])/2,(j.p[0][1]+j.p[1][1])/2];j.mid=m;P.x=m[0]+30;P.y=m[1]+30;
   if(j.kind=='crack'){J.sub='gouge';j.band=[rnd(.5,.66),0];j.band[1]=j.band[0]+.17-.02*G.n;say(`Gouge out the crack (${J.i+1} of ${J.joints.length})`,'Hold to cut, and let go inside the green. Too shallow leaves crack behind. Too deep means more weld.')}
   else arc()}
@@ -240,23 +266,25 @@ function arc(){const J=G.job,j=J.joints[J.i];J.sub='arc';j.v=0;j.t=0;P.down=fals
   say(j.kind=='crack'?`Weld the repair (${J.i+1} of ${J.joints.length})`:`Build up the ${j.f.name} (${J.i+1} of ${J.joints.length})`,'Hold at the gold dot and draw the bead along the joint. Keep a steady travel speed in the green.')}
 function grind(){const J=G.job;J.i=0;J.surf.forEach(s=>{s.h=s.max=rnd(.13,.18)});grindOne()}
 function grindOne(){const J=G.job,s=J.surf[J.i];P.down=false;
-  if(!s){J.sc.Grind=Math.round(J.surf.reduce((a,s)=>a+s.q,0)/2);return setStage(4)}
+  if(!s){J.sc.Grind=Math.round(J.surf.reduce((a,s)=>a+s.q,0)/2);return setStage(5)}
   J.rate=0;P.x=(s.a[0]+s.b[0])/2+s.n[0]*18;P.y=(s.a[1]+s.b[1])/2+s.n[1]*18;
   say(`Grind the ${s.name} to gauge`,'Hold to remove metal. The longer you hold, the faster it cuts, so feather it with short taps near zero.');
-  acts([['Check gauge',()=>{if(s.h>.01){toast('Gauge will not go: still high','bad');ding(false);return}
+  J.chk=0;const judge=()=>{if(s.h>.01){toast('Gauge will not go: still high','bad');ding(false);return}
     if(s.h<-.01){s.q=40;toast('Undercut: welded back and ground again','bad');ding(false)}else{s.q=Math.round(100-Math.abs(s.h)*800);toast('Gauge fits','ok');ding(true)}
-    s.h=0;s.state='done';J.i++;grindOne()},'go']])}
+    s.h=0;s.state='done';J.i++;grindOne()};
+  J.judge=()=>{J.chk=0;$('acts').firstChild.disabled=false;judge()};
+  acts([['Check gauge',e=>{P.down=false;J.chk=.001;e.currentTarget.disabled=true},'go']])}
 function pair(){const J=G.job;let score=100;meter(null);P.x=330;P.y=350;
   say('Match its mate','Count the raised buttons on the left pedestal. They mark the wheelbase, and both frames in a truck need to match. Pick the mate with the same count.');
   const opts=shuffle([J.btn,...shuffle([1,2,3,4,5,6].filter(v=>v!=J.btn)).slice(0,2)]);
   acts(opts.map(v=>{const f=document.createDocumentFragment();for(let i=0;i<v;i++)f.append(document.createElement('i'));
-    return[f,e=>{if(v==J.btn){J.sc.Pair=score;ding(true);finish('Released for service.',K.good,null)}else{score=Math.max(0,score-50);e.currentTarget.disabled=true;toast('Wheelbase does not match','bad');ding(false)}},'mate']}));
+    return[f,e=>{if(v==J.btn){J.sc.Pair=score;ding(true);toast('Wheelbase matches','ok');setStage(6)}else{score=Math.max(0,score-50);e.currentTarget.disabled=true;toast('Wheelbase does not match','bad');ding(false)}},'mate']}));
   [...$('acts').children].forEach((b,i)=>b.setAttribute('aria-label',`Mate with ${opts[i]} buttons`))}
 function liner(){const J=G.job;let score=100;meter(null);
   say('Fit the bowl liner','Read the bowl diameter off the tape, rim to rim. The tape is held at the 1 inch mark, so take an inch off your reading.');
-  acts([12,14,16].map(v=>[v+' in liner',e=>{if(v==J.bowl){J.sc.Liner=score;ding(true);finish('Released for service.',K.good,null)}
+  acts([12,14,16].map(v=>[v+' in liner',e=>{if(v==J.bowl){J.sc.Liner=score;ding(true);toast('Liner fits','ok');setStage(6)}
     else{score=Math.max(0,score-50);e.currentTarget.disabled=true;toast(v>J.bowl?'Too big for this bowl':'Too small for this bowl','bad');ding(false)}},'mate']))}
-function finish(title,text,mult){const J=G.job,par=mult==null?70+18*J.joints.length:75;
+function finish(title,text,mult){const J=G.job,par=mult==null?105+18*J.joints.length:75;
   J.sc.Pace=Math.round(clamp(100-(J.time-par)/par*100,0,100));
   const v=Object.entries(J.sc),q=v.filter(k=>k[0]!='Pace'),avg=q.reduce((a,k)=>a+k[1],0)/q.length;
   const score=Math.round((avg*.9+J.sc.Pace*.1)*(mult??1));
@@ -279,7 +307,8 @@ function begin(){audio();if(ac)ac.resume();G.job=newJob(G.n);G.over=false;G.play
 function spark(x,y,n,col,sp){if(calm)n=Math.ceil(n/4);for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.2,1)*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,l:rnd(.2,.6),m:.6,col})}}
 function up(){ // tool released
   const J=G.job;if(!J||!G.play)return;
-  if(G.stage==2&&J.sub=='gouge'){const j=J.joints[J.i];if(j.g<.06)return;
+  if(G.stage==6&&J.sub=='place')return drop();
+  if(G.stage==3&&J.sub=='gouge'){const j=J.joints[J.i];if(j.g<.06)return;
     if(j.g<j.band[0]){toast('Too shallow, keep cutting','bad');j.miss=(j.miss||0)+1;return}
     j.gq=Math.max(30,(j.g<=j.band[1]?100:55)-15*(j.miss||0));toast(j.g<=j.band[1]?'Clean groove':'Cut too deep',j.g<=j.band[1]?'ok':'bad');ding(j.g<=j.band[1]);j.k.cut=true;arc()}
 }
@@ -298,7 +327,7 @@ function tick(dt){
   let snd='';
   if(G.play){
     J.time+=dt;hud();
-    const slow=G.stage==2&&J.sub=='arc',v=(slow?27:G.stage>1?90:330)*dt;
+    const slow=G.stage==3&&J.sub=='arc',v=(slow?27:G.stage>1?90:330)*dt;
     const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0),ky=(keys.ArrowDown||0)-(keys.ArrowUp||0);
     if(kx||ky){const l=Math.hypot(kx,ky);P.x=clamp(P.x+kx/l*v,20,980);P.y=clamp(P.y+ky/l*v,20,500)}
     if(G.stage==0){
@@ -307,7 +336,13 @@ function tick(dt){
           for(const k of CELL)if(k.d&&dist(k.x,k.y,x,y)<R*.84)k.d=0}
         if(inside(P.x,P.y))spark(P.x,P.y,4,'#c9783a',260)}
       const q=cov();meter({fill:q,band:[.85,1],text:Math.floor(q*100)+'% clean'});const b=$('acts').firstChild;if(b)b.disabled=q<.85}
-    if(G.stage==2){const j=J.joints[J.i];
+    if(G.stage==2){const s=J.pts[J.gi];if(s&&!J.seat&&P.down&&dist(P.x,P.y,...mid(s))<9)seated();else if(J.seat)J.tap=lerp(J.tap,s.w,Math.min(1,dt*5))}
+    if(G.stage==6&&J.sub=='rub'){const[x,y]=J.at;if(P.down&&Math.abs(P.y-y)<26)J.rub.forEach((v,i)=>{const q=x-45+i*10;if(q>Math.min(lx,P.x)-7&&q<Math.max(lx,P.x)+7)J.rub[i]=1});
+      const n=J.rub.reduce((a,b)=>a+b,0)/10;meter({fill:n,text:Math.round(n*100)+'% down'});
+      if(n==1){J.sub='scan';J.scan=0;P.down=false;meter(null);say('Scan it','Component ID '+J.cid+' goes on record with this '+K.short+'.')}}
+    else if(G.stage==6&&J.sub=='scan'){const o=J.scan;J.scan+=dt;if(o<.9&&J.scan>=.9){ding(true);toast('Component ID scanned','ok')}
+      if(J.scan>2){J.sub='';J.sc.Tag=Math.round(Math.max(0,J.tagq));finish('Released for service.',K.good,null)}}
+    if(G.stage==3){const j=J.joints[J.i];
       if(J.sub=='gouge'){if(P.down){j.g=Math.min(1,j.g+dt*(.42+.08*G.n));snd='gouge';flash=1;spark(...j.mid,5,'#ffb84d',300);P.x=lerp(P.x,j.mid[0],.2);P.y=lerp(P.y,j.mid[1],.2)}
         meter({fill:j.g,band:j.band,text:'Depth '+Math.round(j.g*100)+'%'});if(j.g>=1){P.down=false;up()}}
       else if(j){ // travel along the joint
@@ -321,15 +356,17 @@ function tick(dt){
         const m=Math.min(1,j.v/70);meter({pin:m,band:[11/70,46/70],text:!P.down?'Travel speed':!on?'Off the joint':j.v<=11?'Too slow':j.v>=46?'Too fast':'Good speed'});
         if(j.s>=j.len-2){const w=j.good/j.len*100;j.q=clamp(j.gq?w*.65+j.gq*.35:w,0,100);if(j.kind=='surf')j.f.state='built';
           toast(w>=85?'Sound weld':w>=60?'Passable weld':'Rough weld',w>=60?'ok':'bad');ding(w>=60);J.i++;joint()}}}
-    if(G.stage==3){const s=J.surf[J.i];
-      if(s){if(P.down){J.rate=Math.min(1,J.rate+dt*.8);s.h-=dt*(.012+.075*J.rate);snd='grind';spark(P.x,P.y,4,'#ffc36b',330)}else J.rate=0;
+    if(G.stage==4){const s=J.surf[J.i];
+      if(s&&J.chk){J.chk+=dt;if(J.chk>1)J.judge()}
+      else if(s){if(P.down){J.rate=Math.min(1,J.rate+dt*.8);s.h-=dt*(.012+.075*J.rate);snd='grind';spark(P.x,P.y,4,'#ffc36b',330)}else J.rate=0;
         s.h=Math.max(s.h,-.05);const X=h=>1-(h+.05)/.25;meter({pin:X(s.h),band:[X(.01),X(-.01)],text:(s.h>=0?'+':'\u2212')+Math.abs(s.h).toFixed(3)+' in'})}}
   }
   lx=P.x;ly=P.y;hiss(snd);
   let tx=500,ty=248,tz=1;
-  if(G.play&&(G.stage==2||G.stage==3)){const o=G.stage==2?J.joints[J.i]:J.surf[J.i];if(o){const m=o.mid||[(o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2];tx=m[0];ty=m[1];tz=clamp(1.55/base,1.7,3.6)}}
-  if(G.play&&G.stage==4&&K==KIND.bolster){tx=500;ty=150;tz=clamp(2.4/base,2,6)}
-  else if(G.play&&G.stage==4&&W<640){tx=230;ty=230;tz=1.9}
+  if(G.play&&G.stage>1&&G.stage<5){const o=G.stage==2?J.pts[J.gi]:G.stage==3?J.joints[J.i]:J.surf[J.i];if(o){const m=o.mid||[(o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2];tx=m[0];ty=m[1];tz=clamp(1.55/base,1.7,3.6)}}
+  if(G.play&&G.stage==6){tx=K.spot[0];ty=(K.mark[1]+K.spot[1])/2+4;tz=clamp(2.3/base,2,6);if(K==KIND.bolster){ty-=20;tz=Math.min(tz,H/(210*base))}}
+  else if(G.play&&G.stage==5&&K==KIND.bolster){tx=500;ty=150;tz=clamp(2.4/base,2,6)}
+  else if(G.play&&G.stage==5&&W<640){tx=230;ty=230;tz=1.9}
   const k=calm?1:Math.min(1,dt*4);cam.x=lerp(cam.x,tx,k);cam.y=lerp(cam.y,ty,k);cam.z=lerp(cam.z,tz,k);
 }
 
@@ -352,7 +389,7 @@ function shop(){
   c.fillStyle='#0003';c.beginPath();c.ellipse(500,474,500,13,0,0,TAU);c.fill();
 }
 function hand(){ // shop hand working behind the casting
-  const x=worker,arc=G.play&&G.stage==2,bob=calm?0:Math.sin(performance.now()/420)*1.5,y=bob;
+  const x=worker,arc=G.play&&G.stage==3,bob=calm?0:Math.sin(performance.now()/420)*1.5,y=bob;
   rr(x-34,300,28,168,6,'#25303f');rr(x+6,300,28,168,6,'#1d2735');rr(x-40,456,38,16,6,'#6b4526');rr(x+4,456,38,16,6,'#5a391f');
   rr(x-52,100+y,104,212,26,'#2c3949');rr(x-46,100+y,92,190,20,'#f2672a');rr(x+16,104+y,30,186,14,'#cf4e18');
   for(const s of[-32,18])rr(x+s,102+y,14,186,2,'#e9f06a');rr(x-46,206+y,92,15,0,'#e9f06a');rr(x-46,210+y,92,7,0,'#dfe5ea');
@@ -372,15 +409,40 @@ function casting(){
   c.drawImage(rust,0,0,1000,520);
   if(K==KIND.frame)for(let i=0;i<btn;i++){const x=80+i*23,y=165;c.fillStyle='#0005';c.beginPath();c.arc(x+2,y+3,8,0,TAU);c.fill();const g=c.createRadialGradient(x-3,y-3,1,x,y,8);const cl=G.stage>0;g.addColorStop(0,cl?'#f3f6fa':'#d58f55');g.addColorStop(1,cl?'#74808f':'#743a1b');c.fillStyle=g;c.beginPath();c.arc(x,y,8,0,TAU);c.fill()}
   if(K==KIND.frame)for(const x of[388,602])rr(x,150,10,116,2,'#c3ccd6');
-  if(J){for(const s of J.surf)wear(s);
-    if(J.joints&&G.stage>=2)for(const j of J.joints){if(j.kind=='surf'&&G.stage>2)continue;
+  if(J){const[x,y]=K.mark,cl=G.stage>0;c.font='800 13.5px "Inter Tight",sans-serif';c.textAlign='center';const m=castTxt(J.sn,J.cast);
+    c.fillStyle=cl?'#465263':'#4a200c';c.fillText(m,x+1.1,y+1.1);c.fillStyle=cl?'#eef2f6':'#cf8a50';c.fillText(m,x,y);
+    if(J.at){sticker(...J.at,J);if(J.sub=='rub')J.rub.forEach((v,i)=>{if(!v)for(const k of[-9,7]){c.strokeStyle='#8c99a8';c.lineWidth=.8;c.fillStyle='#ffffffb0';c.beginPath();c.ellipse(J.at[0]-45+i*10,J.at[1]+k+(i%3)*2,4,3,.4,0,TAU);c.fill();c.stroke()}});
+      if(J.sub=='scan'&&J.scan<1.1){c.fillStyle='#ff3b3b55';c.fillRect(J.at[0]-52,J.at[1]-7,104,10);c.fillStyle='#ff4a4a';c.fillRect(J.at[0]-52,J.at[1]-3,104,1.6)}}}
+  if(J){for(const s of J.pts)wear(s);
+    for(const s of J.pts)if(s.chalk&&s.state=='worn'&&G.stage<6){const m=mid(s);c.font='600 12px "Inter Tight",sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(s.chalk,m[0]-s.n[0]*29,m[1]-s.n[1]*24+4)}
+    if(J.joints&&G.stage>=3)for(const j of J.joints){if(j.kind=='surf'&&G.stage>3)continue;
       for(const b of j.bead){const[x,y]=along(j.p,b.s),o=j.kind=='surf'?5:0,n=j.f?j.f.n:[0,0];c.fillStyle=b.ok?'#aab4c0':'#7b5c46';c.beginPath();c.arc(x+n[0]*o,y+n[1]*o,b.w,0,TAU);c.fill();c.fillStyle=b.ok?'#eef2f6':'#b08a6c';c.beginPath();c.arc(x+n[0]*o-1.2,y+n[1]*o-1.2,b.w*.4,0,TAU);c.fill()}}}
 }
 function wear(s){const L=dist(...s.a,...s.b),d=[(s.b[0]-s.a[0])/L,(s.b[1]-s.a[1])/L],at=(u,h)=>[s.a[0]+d[0]*u+s.n[0]*h,s.a[1]+d[1]*u+s.n[1]*h];
   const poly=(f,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(...at(0,-.5));for(let u=0;u<=L;u+=2)c.lineTo(...at(u,f(u)));c.lineTo(...at(L,-.5));c.fill()};
-  if(s.state=='worn'){poly(u=>-7*Math.sin(u/L*Math.PI)-1.2*Math.sin(u*.7),'#3a2418')}
-  if(s.state=='built'&&G.stage==3){const h=s.h*75;poly(u=>h+Math.max(0,h)*.28*Math.sin(u*.75),s.h>.01?'#dfa64a':s.h<-.01?'#a53c22':'#6fd3a0');if(G.job.surf[G.job.i]==s){c.setLineDash([5,4]);line([at(-14,0),at(L+14,0)],1.2,'#fff');c.setLineDash([])}}
+  if(s.state=='worn'){const q=s.w*1.25;poly(u=>-q*Math.sin(u/L*Math.PI)-Math.min(1.2,q*.2)*Math.sin(u*.7),'#3a2418')}
+  if(s.state=='built'&&G.stage==4){const h=s.h*75;poly(u=>h+Math.max(0,h)*.28*Math.sin(u*.75),s.h>.01?'#dfa64a':s.h<-.01?'#a53c22':'#6fd3a0');if(G.job.surf[G.job.i]==s){c.setLineDash([5,4]);line([at(-14,0),at(L+14,0)],1.2,'#fff');c.setLineDash([])}}
   if(s.state=='done')line([at(0,0),at(L,0)],3,'#f4f8fc')}
+function sticker(x,y,J){c.save();c.translate(x,y);rr(-49,-17,100,36,2,'#0005');rr(-50,-18,100,36,2,'#fdfdfb');c.fillStyle='#10161f';
+  c.font='700 5.6px "Inter Tight",sans-serif';c.textAlign='left';c.fillText('COMPONENT ID',-46,-11.5);c.textAlign='right';c.fillText('SN '+J.sn,46,-11.5);
+  let q=-46;for(let i=0;q<45;i++){const n=J.cid.charCodeAt(i%14)*(i+7),w=.6+n%3*.55;c.fillRect(q,-9,Math.min(w,46-q),17);q+=w+.7+n%2*.6}
+  c.font='700 7.4px "Inter Tight",sans-serif';c.textAlign='center';c.fillText(J.cid,0,15);c.restore()}
+function gaugeBar(s,x,y,ghost){ // straightedge gauge, drawn in the surface's own axes
+  const L=dist(...s.a,...s.b)/2+4;c.save();c.transform((s.b[0]-s.a[0])/(2*L-8),(s.b[1]-s.a[1])/(2*L-8),s.n[0],s.n[1],x,y);
+  c.beginPath();c.moveTo(-L,0);c.lineTo(-L,16);c.lineTo(-16,16);c.lineTo(-16,30);c.lineTo(16,30);c.lineTo(16,16);c.lineTo(L,16);c.lineTo(L,0);c.closePath();
+  if(ghost){c.setLineDash([4,3]);c.lineWidth=1.4;c.strokeStyle='#ffd776';c.stroke();c.setLineDash([])}
+  else{c.fillStyle='#d5dce4';c.fill();c.lineWidth=1;c.strokeStyle='#39424e';c.stroke();rr(-L+3,1.5,2*L-6,3,1,'#fff');rr(-16,18,32,14,4,'#e0aa35');c.fillStyle='#39424e';for(let u=-L+8;u<L-4;u+=6)c.fillRect(u,9,.7,4)}
+  c.restore()}
+function gauging(){const J=G.job,s=J.pts[J.gi];if(!s)return;const m=mid(s);gaugeBar(s,...m,!J.seat);if(!J.seat)gaugeBar(s,P.x,P.y)}
+function loupe(){ // magnified gap with the taper gauge, in screen pixels
+  const J=G.job,s=J.pts[J.gi];if(!s||!J.seat)return;c.setTransform(D,0,0,D,0,0);
+  const w=Math.min(W-24,440),h=112,x=(W-w)/2,y=H-h-10,u=w/13,px=x+w*.72,fl=y+70,th=v=>3+v*4.6;
+  rr(x,y,w,h,10,'#081729f2');c.save();c.beginPath();c.roundRect(x,y,w,h,10);c.clip();
+  c.fillStyle='#d5dce4';c.fillRect(px,y,w,fl-th(s.w)-y);c.fillStyle='#6b4a35';c.fillRect(px,fl,w,h);
+  const X=v=>px-(v-J.tap)*u;c.fillStyle='#a9b6c4';c.beginPath();c.moveTo(X(-.6),fl-th(-.6));c.lineTo(X(12),fl-th(12));c.lineTo(X(12),fl+30);c.lineTo(X(-.6),fl+30);c.fill();
+  c.fillStyle='#10161f';c.font='700 14px "Inter Tight",sans-serif';c.textAlign='center';
+  for(let v=0;v<12;v++){c.fillRect(X(v)-1,fl-(v%2?5:0),2,v%2?12:7);if(v%2==0)c.fillText(v?frac(v):'0',X(v),fl+23)}
+  c.fillStyle='#d99a1c';c.fillRect(px-1.5,y,3,fl+8-y);c.restore();}
 function tape(){const d=G.job.bowl,u=128/d,x=n=>436+(n-1)*u; // held at the 1 inch mark
   c.setLineDash([2,2]);line([[436,121],[436,155]],.8,'#fff');line([[564,121],[564,155]],.8,'#fff');c.setLineDash([]);
   rr(x(0)-3,105,x(d+2)-x(0)+3,16,1,'#0006');rr(x(0)-3,103,x(d+2)-x(0)+3,16,1,'#f4d256');rr(x(0)-5,101,3,20,.5,'#c3ccd6');rr(x(d+2),94,30,30,5,'#e0632a');rr(x(d+2)+7,101,16,16,8,'#22303f');
@@ -398,14 +460,15 @@ function glow(){const J=G.job;
   c.fillStyle='#cfc6ff';c.font=`600 ${Math.max(15,13/base)}px Inter,sans-serif`;c.textAlign='center';c.fillText('bottom tension member',500,456+Math.max(0,13/base-15)*.6);
 }
 function shopDim(){c.drawImage(steel,0,0,1000,520);c.fillStyle='#120a3f8c';c.fillRect(-900,-900,2800,2400);c.save();c.globalAlpha=.8;c.drawImage(rust,0,0,1000,520);c.restore()}
-function tool(){if(!G.play)return;const z=1/Math.max(1,cam.z*.62),s=G.stage;c.save();
-  let x=P.x,y=P.y;if(s==2&&G.job.sub=='arc'&&P.down){const j=G.job.joints[G.job.i];if(j)[x,y]=along(j.p,j.s)}
-  if(flash&&s==2){const g=c.createRadialGradient(x,y,0,x,y,75*z);g.addColorStop(0,'#fff');g.addColorStop(.18,'#d8f0ffcc');g.addColorStop(1,'#8fd0ff00');c.fillStyle=g;c.globalAlpha=calm?.7:rnd(.6,1);c.beginPath();c.arc(x,y,75*z,0,TAU);c.fill();c.globalAlpha=1}
+function tool(){if(!G.play||G.stage==2||G.stage==4&&G.job.chk||G.stage==6&&G.job.sub!='rub')return;const z=1/Math.max(1,cam.z*.62),s=G.stage;c.save();
+  let x=P.x,y=P.y;if(s==3&&G.job.sub=='arc'&&P.down){const j=G.job.joints[G.job.i];if(j)[x,y]=along(j.p,j.s)}
+  if(flash&&s==3){const g=c.createRadialGradient(x,y,0,x,y,75*z);g.addColorStop(0,'#fff');g.addColorStop(.18,'#d8f0ffcc');g.addColorStop(1,'#8fd0ff00');c.fillStyle=g;c.globalAlpha=calm?.7:rnd(.6,1);c.beginPath();c.arc(x,y,75*z,0,TAU);c.fill();c.globalAlpha=1}
   c.translate(x,y);c.scale(z*1.15,z*1.15);
-  if(s==4){c.restore();return}
+  if(s==5){c.restore();return}
   if(s==0&&P.down){c.fillStyle='#e9dcc04d';c.beginPath();c.moveTo(0,0);c.arc(0,0,34,0,TAU);c.fill()}
+  if(s==6){c.rotate(.75);rr(-2,-13,16,26,4,'#e0aa35');glove(28);c.restore();return}
   c.rotate(.75);
-  if(s==3){c.save();c.rotate(-.75);c.fillStyle='#39424e';c.beginPath();c.arc(0,0,20,0,TAU);c.fill();c.fillStyle='#7c4a2c';c.beginPath();c.arc(0,0,15,0,TAU);c.fill();c.fillStyle='#d8dee5';c.beginPath();c.arc(0,0,5,0,TAU);c.fill();if(!calm&&P.down)line([[-14*Math.cos(performance.now()/30),-14*Math.sin(performance.now()/30)],[0,0]],3,'#b57a50');c.restore();rr(16,-10,64,20,7,'#e0aa35');rr(16,-10,64,7,4,'#f6cf70');glove(62)}
+  if(s==4){c.save();c.rotate(-.75);c.fillStyle='#39424e';c.beginPath();c.arc(0,0,20,0,TAU);c.fill();c.fillStyle='#7c4a2c';c.beginPath();c.arc(0,0,15,0,TAU);c.fill();c.fillStyle='#d8dee5';c.beginPath();c.arc(0,0,5,0,TAU);c.fill();if(!calm&&P.down)line([[-14*Math.cos(performance.now()/30),-14*Math.sin(performance.now()/30)],[0,0]],3,'#b57a50');c.restore();rr(16,-10,64,20,7,'#e0aa35');rr(16,-10,64,7,4,'#f6cf70');glove(62)}
   else if(s==1){rr(4,-19,34,38,9,'#2b3340');rr(0,-15,9,30,4,'#b69bff');rr(38,-8,50,16,6,'#e0aa35');glove(66)}
   else if(s==0){rr(8,-6,26,12,3,'#cfd6de');rr(30,-10,20,20,4,'#6f7d8d');rr(50,-9,130,18,8,'#1d2530');glove(76)}
   else{rr(3,-3,16,6,2,'#d9a13c');rr(16,-7,26,14,4,'#c47f35');rr(40,-6,44,12,5,'#39424e');rr(80,-9,46,18,7,'#1b222c');c.lineWidth=9;c.strokeStyle='#1b222c';c.beginPath();c.moveTo(120,0);c.quadraticCurveTo(190,0,230,60);c.stroke();glove(94)}
@@ -416,16 +479,19 @@ function draw(){
   const k=base*cam.z*D;c.setTransform(k,0,0,k,W*D/2-cam.x*k,H*D/2-cam.y*k);
   shop();hand();stands();casting();
   if(G.play&&G.stage==1)glow();
-  if(G.stage==4&&K==KIND.bolster)tape();
-  if(G.play&&G.stage==2&&G.job.sub=='arc'){const j=G.job.joints[G.job.i];if(j){c.setLineDash([4,4]);line(j.p,1.6,'#fff');c.setLineDash([]);const q=along(j.p,j.s);c.fillStyle='#e0aa35';c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.arc(...q,4.5,0,TAU);c.fill();c.stroke()}}
+  if(G.stage==5&&K==KIND.bolster)tape();
+  if(G.play&&G.stage==3&&G.job.sub=='arc'){const j=G.job.joints[G.job.i];if(j){c.setLineDash([4,4]);line(j.p,1.6,'#fff');c.setLineDash([]);const q=along(j.p,j.s);c.fillStyle='#e0aa35';c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.arc(...q,4.5,0,TAU);c.fill();c.stroke()}}
+  if(G.play&&G.stage==2)gauging();
+  if(G.play&&G.stage==4&&G.job.chk){const s=G.job.surf[G.job.i],m=mid(s),h=Math.max(0,s.h*75)+38*Math.max(0,1-G.job.chk/.45);gaugeBar(s,m[0]+s.n[0]*h,m[1]+s.n[1]*h)}
+  if(G.play&&G.stage==6&&(G.job.sub=='pick'||G.job.sub=='place')){const[x,y]=K.spot;c.setLineDash([4,3]);c.lineWidth=1.4;c.strokeStyle='#ffd776';c.strokeRect(x-51,y-19,102,38);c.setLineDash([]);if(G.job.sub=='place')sticker(P.x,P.y,G.job)}
   for(const p of parts){c.globalAlpha=clamp(p.l/p.m*1.6,0,1);line([[p.x,p.y],[p.x-p.vx*.025,p.y-p.vy*.025]],2.4/Math.sqrt(cam.z),p.col)}c.globalAlpha=1;
-  tool();
+  tool();if(G.play&&G.stage==2)loupe();
 }
 function size(){const r=$('stage').getBoundingClientRect();W=r.width;H=r.height;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;base=Math.min(W/980,H/500)}
 
 /* ---------- input ---------- */
 const world=e=>{const r=cv.getBoundingClientRect(),k=base*cam.z;P.x=(e.clientX-r.left-W/2)/k+cam.x;P.y=(e.clientY-r.top-H/2)/k+cam.y};
-const press=()=>{if(!G.play)return;audio();if(G.stage==1)return mark();if(G.stage<4)P.down=true};
+const press=()=>{if(!G.play)return;audio();if(G.stage==1)return mark();if(G.stage<7)P.down=true};
 const release=()=>{if(P.down){P.down=false;up()}};
 cv.addEventListener('pointerdown',e=>{if(e.button)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}world(e);lx=P.x;ly=P.y;press()});
 cv.addEventListener('pointermove',world);
