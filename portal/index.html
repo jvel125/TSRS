@@ -297,6 +297,7 @@
   </style>
   <link rel="stylesheet" href="/portal/gages.css"/>
   <link rel="stylesheet" href="/portal/shop.css"/>
+  <link rel="stylesheet" href="/portal/reference.css"/>
   <link rel="stylesheet" href="/portal/users.css"/>
 </head>
 <body>
@@ -366,7 +367,13 @@
 </div>
 
 <main class="gv" id="gageView"></main>
-<main class="sh" id="shopView"></main>
+<main class="sh" id="shopArea">
+  <div class="sh-tabs" role="group" aria-label="Shop section">
+    <button id="subWip" onclick="switchBoard('shop')">Shop Work In Progress</button>
+    <button id="subRef" onclick="switchBoard('reference')">Reference Center <span class="rf-draft">DRAFT</span></button>
+  </div>
+  <div id="shopView"></div><div id="refView"></div>
+</main>
 <main class="us" id="usersView"></main>
 <main class="no-access" id="noAccess" hidden><b>You are signed in, but nothing is open to you yet</b>Ask Jorge to give you access.</main>
 
@@ -448,6 +455,7 @@
 <script src="/portal/gages.js"></script>
 <script src="/portal/shop-data.js"></script>
 <script src="/portal/shop.js"></script>
+<script src="/portal/reference.js"></script>
 <script src="/portal/users.js"></script>
 <script>
 /* ── SUPABASE CONFIG — replace with your project values ── */
@@ -555,7 +563,7 @@ async function startBoard(session) {
 /* ── SIGN-IN ── */
 function showLogin() {
   ME = null; applyAccess(); closeModal();
-  cards = []; renderAll(); GageUI.clear(); ShopUI.clear(); UsersUI.clear();
+  cards = []; renderAll(); GageUI.clear(); ShopUI.clear(); RefUI.clear(); UsersUI.clear();
   if (realtimeChan) { sb.removeChannel(realtimeChan); realtimeChan = null; }
   document.getElementById('loginGate').classList.add('show');
   document.getElementById('btnSignOut').style.display = 'none';
@@ -755,9 +763,9 @@ function renderPills() {
 }
 
 /* ── VIEW SWITCH: Boards (Sales or Operations), Shop, Gages and Users ── */
-/* Each view has a link (#sales, #operations, #shop, #gages, #users), and the portal reopens where this browser left off. */
-const VIEWS = ['sales','operations','shop','gages','users'];
-function viewOpen(v) { return !ME || (v === 'users' ? !!ME.admin : can(v === 'sales' || v === 'operations' ? 'boards' : v)); }
+/* Each view has a link (#sales, #operations, #shop, #reference, #gages, #users), and the portal reopens where this browser left off. */
+const VIEWS = ['sales','operations','shop','reference','gages','users'];
+function viewOpen(v) { return !ME || (v === 'users' ? !!ME.admin : can(v === 'sales' || v === 'operations' ? 'boards' : v === 'reference' ? 'shop' : v)); }
 function recall(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
 function savedView() {
   const h = location.hash.slice(1);
@@ -768,11 +776,11 @@ function switchBoard(view) {
   history.replaceState(null, '', '#' + view);
 }
 function showView(view) {
-  const gages = view === 'gages', shop = view === 'shop', users = view === 'users', board = !gages && !shop && !users, mark = (id, on) => { const b = document.getElementById(id); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
+  const gages = view === 'gages', ref = view === 'reference', shop = view === 'shop' || ref, users = view === 'users', board = !gages && !shop && !users, mark = (id, on) => { const b = document.getElementById(id); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
   if (ME || !configured) try { localStorage.setItem('tsrs_view', view); if (board) localStorage.setItem('tsrs_board', view); } catch(e) {}
   scrollTo(0, 0);
   mark('tabBoards', board); mark('tabShop', shop); mark('tabGages', gages); mark('tabUsers', users);
-  GageUI.show(gages); ShopUI.show(shop); UsersUI.show(users);
+  GageUI.show(gages); ShopUI.show(shop); RefUI.show(ref); UsersUI.show(users);
   if (!board) return;
   activeBoard = view; activeFilter = 'all';
   mark('tabSales', view === 'sales'); mark('tabOps', view === 'operations');

@@ -1,0 +1,39 @@
+/* Shop sub-sections and the Reference Center */
+.sh-tabs { display: flex; gap: 4px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.sh-tabs button { min-height: 46px; padding: 8px 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--txt-2); font-weight: 600; font-size: 15px; cursor: pointer; }
+.sh-tabs button.on { color: var(--txt); border-bottom-color: var(--gold); }
+#refView, body.ref-mode #shopView { display: none; } body.ref-mode #refView { display: block; }
+.rf-draft { display: inline-block; background: var(--gold); color: #1B1406; border-radius: 4px; padding: 1px 7px; font: 700 12px/1.5 'Barlow', sans-serif; letter-spacing: .06em; vertical-align: middle; }
+.rf-note { padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); color: var(--txt-2); }
+.rf-body { max-width: 1400px; --step: #F4EFE6; --line: #0D2240; }
+.rf-pick { margin: 0 0 14px; } .rf-pick .sh-chip { min-height: 44px; border-radius: 22px; padding: 5px 18px; font-size: 14px; }
+.rf-top { background: var(--navy); color: #F4EFE6; border-radius: var(--radius); padding: 16px 20px; }
+.rf-top h1 { font: 700 28px/1.15 'Barlow Condensed', sans-serif; } .rf-top p { color: var(--gold-lt); font-size: 16px; margin-top: 4px; }
+.rf-body section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px 16px; margin-top: 14px; }
+.rf-body h2 { font: 700 18px 'Barlow Condensed', sans-serif; margin-bottom: 10px; }
+.rf-phase ol { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px; }
+.rf-phase li { position: relative; } .rf-phase ul li { position: static; }
+.rf-step { background: var(--step); color: #0F1923; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; justify-content: center; line-height: 1.3; }
+.rf-step b { font-weight: 600; font-size: 15px; } .rf-step span { font-size: 13px; margin-top: 3px; }
+.hold .rf-step { background: var(--gold); }
+.rf-phase > ol > li:not(:last-child)::after { content: '\2192'; position: absolute; right: -23px; top: 28px; width: 20px; text-align: center; font-size: 18px; line-height: 28px; color: var(--txt-2); }
+/* The second row runs right to left, so the line carries on from the last step above it */
+.rf-phase.back > ol { direction: rtl; } .rf-phase.back > ol > li { direction: ltr; }
+.rf-phase.back > ol > li:not(:last-child)::after { content: '\2190'; right: auto; left: -23px; }
+.rf-phase.back > ol > li:first-child::before { content: '\2193'; position: absolute; top: -34px; left: 0; right: 0; text-align: center; font-size: 18px; color: var(--txt-2); }
+.rf-refs { font-size: 13px; line-height: 1.5; margin-top: 8px; overflow-wrap: anywhere; }
+.rf-body a { color: #1D5FBF; text-decoration: underline; text-underline-offset: 2px; } .rf-body a:focus-visible { outline: 2px solid var(--gold); }
+.rf-phase.off { display: grid; grid-template-columns: 4fr 1.3fr; gap: 0 26px; } .off h2 { grid-column: 1 / -1; } .off ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.off .rf-step { background: var(--surface); color: var(--txt); border-color: var(--gold); font-size: 13px; line-height: 1.45; height: 100%; justify-content: flex-start; }
+.rf-before { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.rf-body ul { padding-left: 18px; } .rf-body .rf-open { border-color: var(--gold); border-width: 1.5px; } .rf-open li + li { margin-top: 6px; }
+.rf-lib > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; font-size: 14px; line-height: 1.6; } .rf-lib i { color: var(--txt-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rf-body { --line: #45608C; } :root:not([data-theme="light"]) .rf-body a { color: #8AB8FF; } }
+:root[data-theme="dark"] .rf-body { --line: #45608C; } :root[data-theme="dark"] .rf-body a { color: #8AB8FF; }
+@media (max-width: 1000px) {
+  .sh-tabs { padding: 0 4px; } .sh-tabs button { flex: 1; padding: 8px 4px; font-size: 14px; } .sh-tabs .rf-draft { font-size: 10px; padding: 0 5px; }
+  .rf-phase ol, .rf-phase.off, .off ol, .rf-lib > div { grid-template-columns: minmax(0, 1fr); } .rf-phase.off > .rf-before { margin-top: 16px; }
+  .rf-step { min-height: 0; } .rf-refs { font-size: 14px; } .rf-refs, .rf-body li p, .rf-body ul, .off .rf-step, .rf-before { line-height: 1.9; }
+  .rf-phase > ol > li:not(:last-child)::after, .rf-phase.back > ol > li:not(:last-child)::after { content: '\2193'; left: 0; right: 0; width: auto; top: auto; bottom: -27px; }
+  .rf-phase.back > ol > li:first-child::before { display: none; }
+}
