@@ -390,6 +390,21 @@ function required(input) {
   return { items: out, notes };
 }
 
+/* Which answers put each gage on the list. Changes one answer at a time: if the gage drops off for any other choice, that answer qualified it.
+   opts = { question: [choices] }. Returns { items, by } with by[n] = the questions behind items[n]; an empty list means every casting of that kind needs it. */
+function qualify(input, opts) {
+  const { items } = required(input), key = i => i.id || i.name, by = items.map(() => []);
+  for (const k in opts) opts[k].filter(a => a !== '' && a !== input[k]).forEach(a => {
+    let r = required({ ...input, [k]: a }), aarOnly = false;
+    /* The truck is not made in that size: the AAR gages still show whether size matters */
+    if (r.error && k === 'size') { r = required({ ...input, size: a, family: 'other' }); aarOnly = true; }
+    if (r.error) return;
+    const has = new Set(r.items.map(key));
+    items.forEach((i, n) => { if (!has.has(key(i)) && !(aarOnly && /^OEM/.test(i.group)) && !by[n].includes(k)) by[n].push(k); });
+  });
+  return { items, by };
+}
+
 /* ── TRACKER ── */
 const normW = s => { const m = String(s || '').toUpperCase().match(/W\s*-?\s*(\d{3,4})(?:\s*-\s*(\d{1,2}))?/); return m ? 'W' + m[1] + (m[2] ? '-' + Number(m[2]) : '') : ''; };
 const OEM_RE = /\bSK-?\s?\d{4}(?:-\d{1,2}[AB]?)?\b|\b1-?[789]\d{3}(?:-\d{1,2})?\b|\bEC-?\s?\d{4}(?:-\d)?\b|\b(?:51932|51933|51934|51436|48468|49706)(?:-\d)?\b|\bG-1\d{3}\b|\bFG-\d\d-[A-Z]\b|\b2-10\d{3}\b|\bBGA-184-20\b/g;
@@ -517,5 +532,5 @@ const COVERAGE = [
   ['TrakMaster 100T', { family: 'tk', size: '100' }], ['Buckeye XC-R 100T', { family: 'xcr', size: '100' }], ['Strato Q4 70T', { family: 'q4', size: '70' }], ['National C-1 100T', { family: 'nat', size: '100' }],
 ];
 
-return { SRC, SIZES, BOWLS, FAMILIES, STABS, LANDS, WMAP, SF, BO, ALIAS9, COVERAGE, USABLE, decodeCode, required, evaluate, matchGage, gageState, identify, auditTracker, buyNo, cleanDate, sheetRows, trackerFromRows };
+return { SRC, SIZES, BOWLS, FAMILIES, STABS, LANDS, WMAP, SF, BO, ALIAS9, COVERAGE, USABLE, decodeCode, required, qualify, evaluate, matchGage, gageState, identify, auditTracker, buyNo, cleanDate, sheetRows, trackerFromRows };
 });

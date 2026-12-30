@@ -55,6 +55,8 @@ body.gage-mode .gv { display: block; flex: 1 0 auto; }
 .gv-ref { font: 700 13.5px/1.4 'Barlow', sans-serif; color: var(--accent); }
 .gv-facts { display: grid; gap: 1px; font: 400 12.5px/1.45 'Barlow', sans-serif; }
 .gv-facts div { display: grid; grid-template-columns: 88px minmax(0, 1fr); } .gv-facts dt { color: var(--txt-2); } .gv-facts dd { color: var(--txt); font-weight: 600; overflow-wrap: anywhere; }
+.gv-job { padding: 13px 16px; border-bottom: 1px solid var(--border); } .gv-job > div:last-child { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.gv-job label { font: 600 12px 'Barlow', sans-serif; color: var(--txt-2); } .gv-job input { display: block; width: 100%; margin-top: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px; color: var(--txt); font: 400 16px 'Barlow', sans-serif; }
 .gv-pulls, .gv-load { padding: 13px 16px; border-bottom: 1px solid var(--border); }
 .gv-pull { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 5px 10px; margin-top: 9px; align-items: baseline; } .gv-pull > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .gv-tag { border-radius: 6px; padding: 4px 9px; font: 500 12.5px 'Barlow', sans-serif; background: var(--wa-bg); color: var(--wa); } .gv-tag b { font-weight: 700; }
@@ -116,4 +118,29 @@ body.gage-mode .gv { display: block; flex: 1 0 auto; }
   html, body { height: auto !important; background: #fff !important; } body.gage-mode .gv { overflow: visible; display: block; }
   .gv-check { display: block; } .gv-panel { border: 0; } .gv-row { break-inside: avoid; }
   body.gage-mode { --txt: #000; --txt-2: #333; --surface: #fff; --bg: #f3f3f3; --border: #bbb; --border-lt: #ddd; }
+}
+/* Printed gage order: letter size, replaces the screen when printing from Check a casting */
+#gvSheet { display: none; }
+@page gageorder { size: letter; margin: .5in .5in .6in; @bottom-right { content: 'Page ' counter(page) ' of ' counter(pages); font: 8pt 'Barlow', sans-serif; color: #444; } }
+@media print {
+  body.gage-mode.gv-order > :not(#gvSheet) { display: none !important; }
+  body.gv-order #gvSheet { display: block; page: gageorder; color: #111; background: #fff; font: 400 9pt/1.35 'Barlow', Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.gv-order { display: block !important; }
+  #gvSheet * { box-sizing: border-box; margin: 0; } #gvSheet dl { padding: 0; }
+  #gvSheet header { display: flex; align-items: center; gap: 16px; background: #0D2240; color: #fff; padding: 12px 16px; border-bottom: 4px solid #C8972A; } #gvSheet header img { height: 46px; width: auto; }
+  #gvSheet h1 { font: 700 22pt/1 'Barlow Condensed', Arial, sans-serif; text-transform: uppercase; letter-spacing: .02em; } #gvSheet header p { color: #E0B04A; font-size: 10pt; margin-top: 3px; }
+  #gvSheet header dl { margin-left: auto; text-align: right; } #gvSheet header dl div { display: block; } #gvSheet header dt, #gvSheet header dd { display: inline; } #gvSheet header dt { color: #E0B04A; } #gvSheet header dt::after { content: ': '; } #gvSheet header dd { font-weight: 600; }
+  #gvSheet .job, #gvSheet .cast { display: grid; grid-template-columns: 1.3fr 1.1fr 1.3fr .7fr; gap: 0 14px; margin-top: 10px; } #gvSheet .cast { grid-template-columns: 1fr 1fr 1.5fr 1.5fr; margin-top: 4px; }
+  #gvSheet .job dt, #gvSheet .cast dt { font-size: 7.5pt; font-weight: 600; color: #444; } #gvSheet .job dd { min-height: 20px; border-bottom: 1px solid #111; font-size: 10pt; font-weight: 600; overflow-wrap: anywhere; } #gvSheet .cast dd { font-size: 10pt; font-weight: 700; }
+  #gvSheet h2 { font: 700 12pt/1.2 'Barlow Condensed', Arial, sans-serif; color: #0D2240; border-bottom: 1.5px solid #C8972A; padding-bottom: 2px; margin: 13px 0 5px; break-after: avoid; }
+  #gvSheet table { width: 100%; border-collapse: collapse; } #gvSheet thead { display: table-header-group; } #gvSheet tr { break-inside: avoid; }
+  #gvSheet th, #gvSheet td { border: 1px solid #B9C0CB; padding: 3px 6px; text-align: left; vertical-align: top; } #gvSheet thead th { background: #0D2240; color: #fff; font: 600 8pt 'Barlow', Arial, sans-serif; border-color: #0D2240; }
+  #gvSheet td span { display: block; font-size: 8pt; color: #444; } #gvSheet td .if { font-weight: 700; color: #7A4100; } #gvSheet td .no { font-size: 10.5pt; white-space: nowrap; } #gvSheet .c { text-align: center; }
+  #gvSheet bdi { white-space: nowrap; }
+  #gvSheet .grp { break-after: avoid; } #gvSheet .grp th { background: #EEF1F6; color: #0D2240; font: 700 9pt 'Barlow', Arial, sans-serif; } #gvSheet .open td { background: #FFF3DC; }
+  #gvSheet .gages thead th:nth-child(1) { width: 5%; } #gvSheet .gages thead th:nth-child(2) { width: 17%; } #gvSheet .gages thead th:nth-child(3) { width: 32%; } #gvSheet .gages thead th:nth-child(4) { width: 23%; } #gvSheet .gages thead th:nth-child(5) { width: 16%; }
+  #gvSheet .box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; margin-top: 2px; } #gvSheet .flag { border: 1.5px solid #B36200; background: #FFF3DC; padding: 5px 8px; margin-top: 6px; break-inside: avoid; } #gvSheet .sum { margin-bottom: 6px; break-after: avoid; }
+  #gvSheet .end { break-inside: avoid; } #gvSheet ul { padding-left: 15px; } #gvSheet li { font-size: 8.5pt; }
+  #gvSheet .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 30px; } #gvSheet .sign div { display: grid; grid-template-columns: 2.4fr 1fr; gap: 2px 12px; } #gvSheet .sign i { border-bottom: 1px solid #111; order: 1; } #gvSheet .sign span { order: 2; font-size: 8pt; color: #444; }
+  #gvSheet footer { margin-top: 14px; border-top: 1.5px solid #0D2240; padding-top: 4px; font-size: 8pt; color: #333; }
 }

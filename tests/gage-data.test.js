@@ -89,3 +89,15 @@ test('Tracker dates and header parsing', () => {
 test('Only ASF and Barber trucks are marked AAR approved', () => {
   assert.deepEqual(Object.entries(G.FAMILIES).filter(([, f]) => f.aar).map(([k, f]) => k + ' ' + f.aar), ['barber T2 Barber', 'rc T1 ASF', 'ssrc T1 ASF', 'rm T1 ASF', 'mc T1 ASF']);
 });
+test('Each gage reports the characteristics that qualified it', () => {
+  const opts = { family: Object.keys(G.FAMILIES), size: G.SIZES.map(s => s.id), stab: G.STABS.map(s => s.id), land: G.LANDS.map(s => s.id), bowl: G.BOWLS.map(b => b.id), liner: ['yes', 'no', ''], year: ['1986', '1987', ''], insert: ['yes', 'no', ''], roof: ['welded', 'snap', ''] };
+  const base = { family: 'barber', size: '100', stab: 'C', land: 'reg', bowl: '16x1-3/4', liner: 'yes', year: '1987', insert: 'no', roof: 'welded' };
+  const why = (o, id) => { const r = G.qualify(o, opts), n = r.items.findIndex(i => i.id === id); assert.ok(n >= 0, id); return r.by[n].join(' '); };
+  const b = { ...base, comp: 'bolster' }, s = { ...base, comp: 'sideframe' };
+  assert.equal(why(b, 'SK-1504-2A'), 'family size stab land year'); assert.equal(why(b, 'BOWL-GO 16x1-3/4'), 'bowl'); assert.equal(why(b, 'BOWL-DEPTH lined 16 shallow'), 'bowl liner');
+  assert.equal(why(s, 'EC-1157 welded 6 1/2 x 12'), 'size roof'); assert.equal(why(s, 'EC-1200'), '');
+  assert.equal(why({ comp: 'sideframe', family: 'tk', size: '100', roof: 'welded' }, 'EC-1157 welded 6 1/2 x 12'), 'size roof'); // offered in one size only
+  assert.equal(why({ ...b, liner: '' }, 'BOWL-DEPTH bare 16 shallow'), 'bowl liner');
+  /* Every OEM gage traces back to at least one characteristic, and the list matches required() */
+  for (const [n, o] of G.COVERAGE) { const x = { ...base, ...o, comp: 'both' }, r = G.qualify(x, opts); assert.deepEqual(r.items, G.required(x).items); r.items.forEach((i, k) => { if (/^OEM/.test(i.group)) assert.ok(r.by[k].length, n + ' ' + (i.id || i.name)); }); }
+});
