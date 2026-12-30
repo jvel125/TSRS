@@ -1,5 +1,5 @@
 // Network-first: partners always get the latest portal; cache is only an offline fallback.
-const CACHE = 'tsrs-portal-v4';
+const CACHE = 'tsrs-portal-v5';
 const SHELL = ['/portal/', '/portal/manifest.json', '/portal/gages.css', '/portal/gage-data.js', '/portal/gages.js', '/portal/icons/icon-192.png'];
 
 self.addEventListener('install', e => {

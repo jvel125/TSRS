@@ -2,8 +2,8 @@
 const GageUI = (() => {
   const G = GageRules, LS = 'tsrs_gages_v1', $ = id => document.getElementById(id);
   const FIELDS = ['id', 'w_no', 'oem_no', 'serial', 'description', 'cal_date', 'in_service_date', 'due_date', 'calibrated_by'];
-  const blank = () => ({ comp: 'bolster', family: '', size: '', variant: '', stab: '', land: 'reg', year: '', bowl: '', liner: '', slope: '', wall: '', insert: '', roof: '' });
-  let tracker = [], stamp = '', where = '', view = 'check', sel = blank(), dec = null, onlyOpen = false, q = '', built = false, seq = 0;
+  const blank = () => ({ comp: 'bolster', family: '', size: '', variant: '', stab: '', land: '', year: '', bowl: '', liner: '', slope: '', wall: '', insert: '', roof: '' });
+  let tracker = [], stamp = '', where = '', view = 'check', sel = blank(), done = new Set(), openK = '', dec = null, onlyOpen = false, q = '', built = false, seq = 0;
 
   /* ── DATA ── */
   async function load() {
@@ -18,7 +18,7 @@ const GageUI = (() => {
     }
     if (built) render();
   }
-  function clear() { seq++; tracker = []; stamp = ''; where = ''; sel = blank(); dec = null; q = ''; try { localStorage.removeItem(LS); } catch (e) {} if (built) { build(); render(); } }
+  function clear() { seq++; tracker = []; stamp = ''; where = ''; sel = blank(); done.clear(); openK = ''; dec = null; q = ''; try { localStorage.removeItem(LS); } catch (e) {} if (built) { build(); render(); } }
 
   async function unzip(buf, names) {
     const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {}; let e = buf.byteLength - 22;
@@ -57,9 +57,6 @@ const GageUI = (() => {
   }
 
   /* ── VIEW ── */
-  const opts = (list, v, first) => (first ? `<option value="">${first}</option>` : '') + list.map(o => `<option value="${o.id}"${o.id === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
-  const field = (label, html) => `<div><label>${label}${html}</label></div>`;
-  const pick = (k, label, list, first) => field(label, `<select data-k="${k}">${opts(list, sel[k], first)}</select>`);
   const fmtDate = s => s ? new Date(s.length === 10 ? s + 'T00:00:00' : s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 
   function build() {
@@ -83,53 +80,81 @@ const GageUI = (() => {
     const b = $('gvBody');
     b.innerHTML = `<div class="gv-check"><div class="gv-panel gv-form-panel"><form class="gv-form" id="gvForm" onsubmit="return false">
         <div><label for="gvCode">AAR casting code</label><input id="gvCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="B9S-58" value="${esc(dec ? dec.raw : '')}"/><div class="gv-msg" id="gvMsg"></div></div>
-        <div id="gvPicks" style="display:grid;gap:13px"></div>
+        <div id="gvPicks"></div>
         <button type="button" class="gv-btn" id="gvReset">Start over</button></form></div>
       <div class="gv-panel" id="gvOut"></div></div>`;
-    $('gvCode').oninput = e => { const v = e.target.value; dec = G.decodeCode(v); if (dec) dec.raw = v; if (dec && dec.ok) sel = { ...blank(), year: sel.year, liner: sel.liner, roof: sel.roof, ...dec.set }; picks(); result(); };
-    $('gvReset').onclick = () => { sel = blank(); dec = null; renderCheck(); };
-    $('gvPicks').onchange = e => { const k = e.target.dataset.k; if (k) set(k, e.target.value); };
-    $('gvPicks').onclick = e => { const c = e.target.closest('[data-comp]'); if (c) set('comp', c.dataset.comp); };
+    $('gvCode').oninput = e => {
+      const v = e.target.value; dec = G.decodeCode(v); if (dec) dec.raw = v;
+      if (dec && dec.ok) { sel = { ...blank(), ...dec.set }; openK = ''; done = new Set(Object.keys(dec.set).filter(k => !(dec.partial && k === 'family'))); }
+      picks(); result();
+    };
+    $('gvReset').onclick = () => { sel = blank(); done.clear(); openK = ''; dec = null; renderCheck(); };
+    $('gvPicks').onclick = e => {
+      const c = e.target.closest('[data-comp]'), o = e.target.closest('[data-set]'), ed = e.target.closest('[data-edit]');
+      if (c) { sel.comp = c.dataset.comp; openK = ''; picks(); result(); }
+      else if (o) answer(o.dataset.set, o.dataset.val);
+      else if (ed) { openK = openK === ed.dataset.edit ? '' : ed.dataset.edit; picks(); focusOpen(); }
+    };
     picks(); result();
   }
-  function set(k, v) {
-    sel[k] = v;
-    if (k === 'family') { sel.variant = ''; sel.stab = ''; if (v && !G.FAMILIES[v].sizes.includes(sel.size)) sel.size = G.FAMILIES[v].sizes.length === 1 ? G.FAMILIES[v].sizes[0] : ''; }
-    if (k === 'size') sel.variant = '';
-    picks(); result();
+
+  /* Questions for the current choices, in order. A question may offer "Not sure" ('' = list every possibility). */
+  function questions() {
+    const F = G.FAMILIES[sel.family], abc = ['A', 'B', 'C'].includes(sel.stab), out = [], add = (k, label, list, unsure) => out.push({ k, label, list: unsure ? [...list, { id: '', label: unsure }] : list });
+    const both = 'Not sure (list both)', yn = [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }];
+    add('family', 'Truck type', Object.entries(G.FAMILIES).map(([id, f]) => ({ id, label: f.label })));
+    if (!F) return out;
+    add('size', 'Capacity and bearing', G.SIZES.filter(s => F.sizes.includes(s.id)));
+    if (!sel.size) return out;
+    if (sel.family === 'barber') { add('stab', 'Stabilizer', G.STABS); if (abc) add('land', 'Column land', G.LANDS); }
+    const vs = (F.variants || []).filter(v => v.size === sel.size);
+    if (vs.length) add('variant', 'Version', vs);
+    if (sel.comp !== 'sideframe') {
+      add('bowl', 'Center bowl', G.BOWLS);
+      add('liner', 'Horizontal bowl liner', yn, both);
+      const asf = sel.family === 'rc' || sel.family === 'ssrc';
+      /* Only the side of the gib gage cutoff matters, so ask that instead of a year */
+      const cut = sel.family === 'ssrc' ? (/p$/.test(sel.variant) ? null : ['1982', '1983', '1-1-83']) : sel.variant === 'rc70ll51' ? ['1992', '1994', '9-1-93'] : sel.family === 'rc' || (abc && sel.size !== '50') ? ['1986', '1987', '1-1-87'] : null;
+      if (cut) { if (sel.year) sel.year = Number(sel.year) >= Number(cut[1]) ? cut[1] : cut[0]; add('year', 'Bolster cast date', [{ id: cut[0], label: 'Before ' + cut[2] }, { id: cut[1], label: cut[2] + ' or later' }], both); }
+      if (asf) add('slope', 'Pocket slope', [{ id: 'cast', label: 'As cast' }, { id: 'plate', label: 'Slope wear plate' }], both);
+      if (sel.family === 'barber') {
+        if (['D', 'HD', '9C'].includes(sel.stab)) add('wall', 'Outboard pocket sidewall', [{ id: 'straight', label: 'Straight' }, { id: 'angled', label: 'Angled (single piece iron wedge)' }], both);
+        add('insert', 'Split wedge inserts', yn, 'Not sure (list if applicable)');
+      }
+    }
+    if (sel.comp !== 'bolster') add('roof', 'Pedestal roof liner', [{ id: 'welded', label: 'Welded' }, { id: 'snap', label: 'Snap-on' }], both);
+    return out;
+  }
+  const current = qs => (qs.find(x => x.k === openK) || qs.find(x => !done.has(x.k)) || {}).k;
+  function answer(k, v) {
+    const changed = sel[k] !== v;
+    sel[k] = v; done.add(k); openK = '';
+    if (changed) {
+      const reset = { family: ['variant', 'stab', 'land', 'year', 'slope', 'wall', 'insert'], size: ['variant', 'year'], variant: ['year'], stab: ['wall'] }[k] || [];
+      reset.forEach(x => { sel[x] = ''; done.delete(x); });
+      if (k === 'family') { const z = G.FAMILIES[v].sizes; if (z.length === 1) { sel.size = z[0]; done.add('size'); } else if (!z.includes(sel.size)) { sel.size = ''; done.delete('size'); } }
+    }
+    picks(); result(); focusOpen();
+  }
+  /* Bring the next question into view, or the result once everything is answered */
+  function focusOpen() {
+    const el = $('gvPicks').querySelector('.gv-q.open'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, behavior = calm ? 'auto' : 'smooth';
+    if (el) { el.querySelector('button').focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest', behavior }); }
+    else if (matchMedia('(max-width: 900px)').matches) $('gvOut').scrollIntoView({ block: 'start', behavior });
   }
   function picks() {
-    const F = G.FAMILIES[sel.family], m = $('gvMsg'), act = document.activeElement && document.activeElement.dataset.k;
-    m.className = 'gv-msg' + (dec ? dec.ok && !dec.partial ? ' good' : ' warn' : '');
-    m.textContent = !dec ? 'First 5 characters are enough. Example: F9S-07 or B9S-58.' : [dec.ok && !dec.partial ? describe() + (dec.alias ? ` (chart redirects to ${dec.alias})` : '') + '.' : '', dec.msg].filter(Boolean).join(' ');
-    let h = `<div class="gv-seg">${[['bolster', 'Bolster'], ['sideframe', 'Side frame'], ['both', 'Both']].map(([k, l]) => `<button type="button" data-comp="${k}" class="${sel.comp === k ? 'on' : ''}" aria-pressed="${sel.comp === k}">${l}</button>`).join('')}</div>`;
-    h += pick('family', 'Truck type', Object.entries(G.FAMILIES).map(([id, f]) => ({ id, label: f.label })), 'Pick a truck type');
-    if (F) {
-      h += pick('size', 'Capacity and bearing', G.SIZES.filter(s => F.sizes.includes(s.id)), 'Pick a size');
-      if (sel.family === 'barber') { h += pick('stab', 'Stabilizer', G.STABS, 'Pick a stabilizer');
-        if ('ABC'.includes(sel.stab || '-')) h += pick('land', 'Column land', G.LANDS); }
-      const vs = (F.variants || []).filter(v => v.size === sel.size);
-      if (vs.length) h += pick('variant', 'Version', vs, 'Pick a version');
-      const unsure = 'Not sure (list both)';
-      if (sel.comp !== 'sideframe') {
-        h += pick('bowl', 'Center bowl', G.BOWLS, 'Pick a bowl size');
-        h += pick('liner', 'Horizontal bowl liner', [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }], unsure);
-        if (sel.family === 'rc' || sel.family === 'ssrc' || (sel.family === 'barber' && 'ABC'.includes(sel.stab || '-'))) h += field('Year cast', `<input data-k="year" type="number" inputmode="numeric" min="1950" max="2099" placeholder="Not sure" value="${esc(sel.year)}"/>`);
-        if (sel.family === 'rc' || sel.family === 'ssrc') h += pick('slope', 'Pocket slope', [{ id: 'cast', label: 'As cast' }, { id: 'plate', label: 'Slope wear plate' }], unsure);
-        if (sel.family === 'barber') {
-          if (['D', 'HD', '9C'].includes(sel.stab)) h += pick('wall', 'Outboard pocket sidewall', [{ id: 'straight', label: 'Straight' }, { id: 'angled', label: 'Angled (single piece iron wedge)' }], unsure);
-          h += pick('insert', 'Split wedge inserts', [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }], 'Not sure (list if applicable)');
-        }
-      }
-      if (sel.comp !== 'bolster') h += pick('roof', 'Pedestal roof liner', [{ id: 'welded', label: 'Welded' }, { id: 'snap', label: 'Snap-on' }], unsure);
-    }
-    $('gvPicks').innerHTML = h;
-    if (act) { const el = $('gvPicks').querySelector(`[data-k="${act}"]`); if (el) el.focus(); }
+    const m = $('gvMsg'), full = dec && dec.ok && !dec.partial, qs = questions(), cur = current(qs);
+    m.className = 'gv-msg' + (dec ? full ? ' good' : ' warn' : '');
+    m.textContent = !dec ? 'First 5 characters are enough. Example: F9S-07 or B9S-58.' : [full ? 'Decoded. Answer what is left below.' : '', dec.alias ? `Chart redirects to ${dec.alias}.` : '', dec.msg].filter(Boolean).join(' ');
+    $('gvPicks').innerHTML = `<div class="gv-seg">${[['bolster', 'Bolster'], ['sideframe', 'Side frame'], ['both', 'Both']].map(([k, l]) => `<button type="button" data-comp="${k}" class="${sel.comp === k ? 'on' : ''}" aria-pressed="${sel.comp === k}">${l}</button>`).join('')}</div>`
+      + qs.map(x => x.k === cur
+        ? `<div class="gv-q open" role="group" aria-label="${esc(x.label)}"><div class="gv-ql">${esc(x.label)}</div><div class="gv-opts">${x.list.map(o => { const on = done.has(x.k) && sel[x.k] === o.id; return `<button type="button" class="gv-opt${on ? ' on' : ''}" aria-pressed="${on}" data-set="${x.k}" data-val="${o.id}">${esc(o.label)}</button>`; }).join('')}</div></div>`
+        : done.has(x.k) ? `<button type="button" class="gv-q gv-ans" data-edit="${x.k}"><span class="gv-ql">${esc(x.label)}</span><span class="gv-av">${esc((x.list.find(o => o.id === sel[x.k]) || {}).label)}</span><span class="gv-ch">Change</span></button>` : '').join('');
   }
   function describe() {
     const F = G.FAMILIES[sel.family]; if (!F) return '';
     const s = G.SIZES.find(x => x.id === sel.size), v = (F.variants || []).find(x => x.id === sel.variant), st = G.STABS.find(x => x.id === sel.stab), l = G.LANDS.find(x => x.id === sel.land);
-    return [sel.family === 'barber' ? 'Barber' + (st ? ' ' + st.label : '') : F.label, v ? v.label : s ? s.label : '', st && 'ABC'.includes(sel.stab) ? l.label.toLowerCase() : '',
+    return [sel.family === 'barber' ? 'Barber' + (st ? ' ' + st.label : '') : F.label, v ? v.label : s ? s.label : '', st && l && 'ABC'.includes(sel.stab) ? l.label.toLowerCase() : '',
       { bolster: 'bolster', sideframe: 'side frame', both: 'bolster and side frame' }[sel.comp], sel.comp !== 'sideframe' && sel.bowl ? G.BOWLS.find(b => b.id === sel.bowl).label + ' bowl' : ''].filter(Boolean).join(', ');
   }
   function verdict(s) {
@@ -150,6 +175,7 @@ const GageUI = (() => {
   }
   function result() {
     const o = $('gvOut'), r = G.evaluate(sel, tracker);
+    if (!r.error && questions().some(x => x.k === 'land') && !sel.land) r.error = 'Pick the column land.';
     if (r.error) { o.innerHTML = `<div class="gv-empty"><b>${sel.family ? esc(r.error) : 'Which casting are you reconditioning?'}</b>Enter the AAR casting code, or pick the truck details, to list every gage it needs.</div>`; return; }
     const [cls, h, p] = verdict(r.sum), done = i => !i.gap && G.USABLE.has(i.status.k), list = onlyOpen && tracker.length ? r.items.filter(i => !done(i)) : r.items, groups = [...new Set(list.map(i => i.group))];
     o.innerHTML = `<div class="gv-verdict"><div><h2 class="${cls}">${esc(h)}</h2><p>${esc(p)}</p><p>${esc((dec && dec.ok ? dec.raw.toUpperCase() + ': ' : '') + describe())}</p></div>
@@ -164,7 +190,7 @@ const GageUI = (() => {
   }
 
   const needLoad = () => `<div class="gv-panel gv-empty"><b>Load the Gage Tracker first</b>In Google Sheets or Drive, download the Gage Tracker as Excel (.xlsx), then use Update from tracker.</div>`;
-  const preset = (o, comp) => ({ ...blank(), ...o, comp, bowl: o.size === '70' ? '14x1-1/8' : '16x1-3/4', year: '2000', liner: 'yes', roof: 'welded', slope: 'cast', wall: 'straight', insert: 'no' });
+  const preset = (o, comp) => ({ ...blank(), land: 'reg', ...o, comp, bowl: o.size === '70' ? '14x1-1/8' : '16x1-3/4', year: '2000', liner: 'yes', roof: 'welded', slope: 'cast', wall: 'straight', insert: 'no' });
   function renderCoverage() {
     const b = $('gvBody'); if (!tracker.length) { b.innerHTML = needLoad(); return; }
     const buy = {}, idle = {};
@@ -180,7 +206,7 @@ const GageUI = (() => {
         <div class="gv-scroll"><table><thead><tr><th>Truck</th><th>Bolster</th><th>Side frame</th></tr></thead><tbody>${rows}</tbody></table></div></div>
       <div class="gv-two">${tbl('Owned, needs to go in service', 'Calibrate and date these first. Trucks is how many of the rows above need the gage.', 'TSRS ID', idle, i => i.status.hits.map(h => h.row.id).join(', '))}
         ${tbl('Not owned', 'Needed by at least one truck above. Buy only for trucks TSRS plans to run.', 'Winchester', buy, i => i.buy || 'Ask OEM')}</div></div>`;
-    b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { sel = preset(G.COVERAGE[x.dataset.i][1], x.dataset.c); dec = null; view = 'check'; render(); $('gageView').scrollTop = 0; scrollTo(0, 0); });
+    b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { sel = preset(G.COVERAGE[x.dataset.i][1], x.dataset.c); done = new Set(Object.keys(sel)); openK = ''; dec = null; view = 'check'; render(); $('gageView').scrollTop = 0; scrollTo(0, 0); focusOpen(); });
   }
 
   function renderTracker() {
