@@ -3,7 +3,7 @@ const GageUI = (() => {
   const G = GageRules, LS = 'tsrs_gages_v1', $ = id => document.getElementById(id);
   const FIELDS = ['id', 'w_no', 'oem_no', 'serial', 'description', 'cal_date', 'in_service_date', 'due_date', 'calibrated_by'];
   const blank = () => ({ comp: 'bolster', family: '', size: '', variant: '', stab: '', land: '', year: '', bowl: '', liner: '', slope: '', wall: '', insert: '', roof: '' });
-  let tracker = [], stamp = '', drive = null, at = 0, where = '', view = 'check', sel = blank(), done = new Set(), openK = '', dec = null, onlyOpen = false, q = '', tf = 'all', built = false, seq = 0, assumed = new Set(), job = {};
+  let tracker = [], stamp = '', drive = null, at = 0, where = '', view = 'check', sel = blank(), done = new Set(), openK = '', dec = null, onlyOpen = false, q = '', tf = 'all', built = false, seq = 0, assumed = new Set();
 
   /* ── DATA ── */
   async function load() {
@@ -33,7 +33,7 @@ const GageUI = (() => {
   }
   setInterval(() => { if (document.body.classList.contains('gage-mode')) refresh(); }, 120000);
   document.addEventListener('visibilitychange', () => { if (document.body.classList.contains('gage-mode')) refresh(); });
-  function clear() { seq++; job = {}; assumed.clear(); if ($('gvSheet')) $('gvSheet').innerHTML = ''; drive = null; tracker = []; stamp = ''; where = ''; sel = blank(); done.clear(); openK = ''; dec = null; q = ''; try { localStorage.removeItem(LS); } catch (e) {} if (built) { build(); render(); } }
+  function clear() { seq++; assumed.clear(); drive = null; tracker = []; stamp = ''; where = ''; sel = blank(); done.clear(); openK = ''; dec = null; q = ''; try { localStorage.removeItem(LS); } catch (e) {} if (built) { build(); render(); } }
 
   async function unzip(buf, names) {
     const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {}; let e = buf.byteLength - 22;
@@ -112,7 +112,7 @@ const GageUI = (() => {
       if (dec && dec.ok) { sel = { ...blank(), ...dec.set }; openK = ''; done = new Set(Object.keys(dec.set).filter(k => !(dec.partial && k === 'family'))); }
       picks(); result();
     };
-    $('gvReset').onclick = () => { job = {}; assumed.clear(); sel = blank(); done.clear(); openK = ''; dec = null; renderCheck(); };
+    $('gvReset').onclick = () => { assumed.clear(); sel = blank(); done.clear(); openK = ''; dec = null; renderCheck(); };
     $('gvPicks').onclick = e => {
       const c = e.target.closest('[data-comp]'), o = e.target.closest('[data-set]'), ed = e.target.closest('[data-edit]');
       if (c) { sel.comp = c.dataset.comp; openK = ''; picks(); result(); }
@@ -198,7 +198,7 @@ const GageUI = (() => {
   const date = v => /^\d{4}-\d\d-\d\d$/.test(v || '') ? fmtDate(v) : v ? v + ' (check)' : 'none';
   const facts = r => [['Winchester', r.w_no], ['Serial', String(r.serial || '').replace(/^SN:?\s*/, '')], ...(r.in_service_date || r.due_date ? [['In service', date(r.in_service_date)], ['Due', date(r.due_date)], ['Cal. by', r.calibrated_by]] : [['Dates', 'None in tracker']])]
     .filter(f => f[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  /* ── PRINTED ORDER ── what was chosen, and which choices called for each gage */
+  /* ── SUMMARY SHEET ── what was chosen, and which choices called for each gage */
   const SHORT = { family: v => v.replace(/ \((Wabtec SCT|ASF)\)/, ''), size: v => v.replace(/ \(.*/, ''), bowl: v => v + ' bowl', liner: v => v === 'Yes' ? 'Horizontal bowl liner' : 'No horizontal bowl liner',
     year: v => 'Cast ' + v.replace(/^B/, 'b'), slope: v => v === 'As cast' ? 'As-cast slope' : v, wall: v => v.replace(/ \(.*/, '') + ' outboard sidewall', insert: v => v === 'Yes' ? 'Split wedge inserts' : 'No split wedge inserts', roof: v => v + ' roof liner', land: v => /land|conveyance/i.test(v) ? v : v + ' land' };
   function traits() {
@@ -210,34 +210,24 @@ const GageUI = (() => {
     const text = items.map((i, n) => i.support ? 'Every job' : list.filter(t => by[n].includes(t.k) && t.short).map(t => t.short).join(', ') || (by[n].length ? (i.when ? '' : 'Needs an answer: ' + list.filter(t => by[n].includes(t.k)).map(t => t.label.toLowerCase()).join(', ')) : /side frame/.test(i.group) ? 'Every side frame' : 'Every bolster'));
     return { list, by, text };
   }
-  const usDay = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-  function sheet() {
-    const r = G.evaluate(sel, tracker), t = traits(), F = G.FAMILIES[sel.family], have = tracker.length > 0, [cls, h, p] = verdict(r.sum), open = t.list.filter(x => x.from === 'Open' || x.from === 'Assumed, confirm' || !x.sure);
-    const comp = { bolster: 'Bolster', sideframe: 'Side frame', both: 'Bolster and side frame' }[sel.comp], code = dec && dec.ok ? dec.raw.toUpperCase().trim() : '', groups = [...new Set(r.items.map(i => i.group))];
-    const field = (l, v) => `<div><dt>${l}</dt><dd>${v ? esc(v) : '&nbsp;'}</dd></div>`, lines = k => { const n = t.by.map((b, i) => b.includes(k) ? i + 1 : 0).filter(Boolean); return n.length ? n.join(', ') : 'No added gage'; };
-    const line = (i, n) => { const s = i.status, x = s.hits[0], no = shortId(i), w = i.cond || i.when;
-      return `<tr><td class="c">${n + 1}</td><td><b class="no">${x ? esc(x.row.id) : i.support ? 'Shop kit' : have ? 'No TS gage' : ''}</b>${x && x.row.serial ? `<span>SN ${esc(String(x.row.serial).replace(/^SN:?\s*/, ''))}</span>` : ''}${!x && i.buy ? `<span>Order Winchester ${esc(i.buy)}</span>` : ''}${s.hits.length > 1 ? `<span>Also ${s.hits.slice(1).map(y => esc(y.row.id)).join(', ')}</span>` : ''}</td>
-        <td><b>${esc(i.name)}</b>${i.gap || i.support ? '' : `<span>${esc(no)}${i.aar && i.aar !== i.id ? `, covers ${esc(i.aar)}` : ''}</span>`}${i.why ? `<span>${esc(i.why)}</span>` : ''}${i.note ? `<span>${esc(i.note)}</span>` : ''}</td>
-        <td>${t.text[n].split(', ').map(x => x.length < 24 ? `<bdi>${esc(x)}</bdi>` : esc(x)).join(', ')}${w ? `<span class="if">${esc(w)}</span>` : ''}</td><td>${have || i.gap ? esc(s.t) : 'Not checked'}${x ? `<span>${x.row.due_date ? 'Due ' + esc(date(x.row.due_date)) : 'No due date in tracker'}</span>` : ''}</td><td class="c"><i class="box"></i></td></tr>`; };
-    let el = $('gvSheet'); if (!el) { el = document.createElement('div'); el.id = 'gvSheet'; document.body.append(el); }
-    el.innerHTML = `<header><img src="/images/tsrs-monogram.png" alt="TSRS"/><div><h1>Casting Gage Order</h1><p>Truck Systems Rail Services</p></div><dl>${field('Date', usDay.format(new Date()))}${field('Prepared by', ME && (ME.name || ME.email))}</dl></header>
-      <dl class="job">${field('Customer', job.customer)}${field('Job or PO number', job.po)}${field('Casting serial number', job.serial)}${field('Quantity', job.qty)}</dl>
-      <h2>Casting</h2><dl class="cast">${field('Component', comp)}${field('AAR casting code', code || 'Not entered')}${field('Truck type', F.label)}${field('AAR M-214 approval', F.aar ? 'Approved: ' + F.aar : sel.family === 'other' ? 'NOT CONFIRMED: truck not identified' : 'NOT ON TSRS APPROVAL')}</dl>
-      <h2>Characteristics that qualified the gages</h2><table><thead><tr><th>Characteristic</th><th>This casting</th><th>Taken from</th><th>Calls for gage lines</th></tr></thead><tbody>${t.list.map(x => `<tr${open.includes(x) ? ' class="open"' : ''}><td><b>${esc(x.label)}</b></td><td>${esc(x.value)}</td><td>${x.from}</td><td>${!x.sure && !t.by.some(b => b.includes(x.k)) ? 'Depends on answer' : lines(x.k)}</td></tr>`).join('')}</tbody></table>
-      ${open.length ? `<p class="flag"><b>Confirm before use:</b> ${open.map(x => esc(x.label.toLowerCase())).join(', ')}. The gage list can change with the answer.</p>` : ''}
-      <h2>Gages required</h2><p class="sum"><b>${esc(h)}.</b> ${esc(p)}${have && stamp ? ` Tracker as of ${esc(fmtDate(stamp))}.` : ''}</p>
-      <table class="gages"><thead><tr><th>Line</th><th>TS gage</th><th>Gage and use</th><th>Qualified by</th><th>Status</th><th>Pulled</th></tr></thead>${groups.map(g => `<tbody><tr class="grp"><th colspan="6">${esc(g)}</th></tr>${r.items.map((i, n) => i.group === g ? line(i, n) : '').join('')}</tbody>`).join('')}</table>
-      <div class="end"><h2>Notes and references</h2><ul>${r.notes.map(n => `<li>${esc(n)}</li>`).join('')}<li>References: ${esc([...new Set(r.items.filter(i => !i.support).flatMap(i => i.src.split('; ')))].join('; '))}.</li><li>Confirm against the current AAR and OEM manuals before releasing a casting.</li></ul>
-      <div class="sign">${['Gages pulled by', 'Verified by (QA)'].map(x => `<div><i></i><span>${x}</span><i></i><span>Date</span></div>`).join('')}</div>
-      <footer><b>Truck Systems Rail Services LLC</b> | Sales@TSRSTX.com | 9335 FM 1960 E, Suite A, Dayton, TX 77535</footer></div>`;
-    return el;
+  /* One page PDF for in-house use: the casting, what qualified the gages, and the gage list */
+  function download() {
+    const r = G.evaluate(sel, tracker), t = traits(), F = G.FAMILIES[sel.family], have = tracker.length > 0, [cls, h, p] = verdict(r.sum), code = dec && dec.ok ? dec.raw.toUpperCase().trim() : '';
+    const due = x => x.row.due_date ? 'Due ' + date(x.row.due_date) : 'No due date', tone = k => !have ? '' : k === 'ok' ? 'ok' : k === 'none' || k === 'overdue' || k === 'gap' ? 'no' : 'wa', kit = r.items.filter(i => i.support);
+    const logo = (() => { try { const m = document.querySelector('.nav-brand img'), c = document.createElement('canvas'); c.width = m.naturalWidth; c.height = m.naturalHeight; const x = c.getContext('2d'); x.fillStyle = '#0D2240'; x.fillRect(0, 0, c.width, c.height); x.drawImage(m, 0, 0); return { jpeg: atob(c.toDataURL('image/jpeg', .92).split(',')[1]), w: c.width, h: c.height }; } catch (e) { return null; } })();
+    const bytes = GageSheet.make({ logo, date: fmtDate(new Date().toISOString()), stamp: have && stamp ? fmtDate(stamp) : '', title: [code, { bolster: 'Bolster', sideframe: 'Side frame', both: 'Bolster and side frame' }[sel.comp]].filter(Boolean).join('  '),
+      aar: F.aar ? 'AAR approved: ' + F.aar : sel.family === 'other' ? 'Truck type not identified. TSRS is AAR approved for ASF and Barber only.' : 'Not on our AAR approval', aarOk: !!F.aar, verdict: h, detail: p, tone: cls,
+      traits: t.list.map(x => ({ label: x.label, value: x.value + (x.from === 'Assumed, confirm' ? ' (assumed)' : ''), open: !x.sure || x.from === 'Assumed, confirm' })),
+      groups: [...new Set(r.items.filter(i => !i.support).map(i => i.group))].map(g => ({ name: g, rows: r.items.map((i, n) => ({ i, n })).filter(x => x.i.group === g).map(({ i, n }) => { const x = i.status.hits[0]; return {
+        ts: x ? x.row.id : have ? 'None' : '', serial: x ? String(x.row.serial || '').replace(/^SN:?\s*/, '') : '', name: i.name, cond: i.cond || i.when || '', no: i.gap ? '' : shortId(i), by: t.text[n],
+        status: have || i.gap ? i.status.t : 'Not checked', due: x ? due(x) : i.buy ? 'Winchester ' + i.buy : '', tone: i.gap ? 'no' : tone(i.status.k) }; }) })),
+      kit: kit.map(i => { const x = i.status.hits[0]; return i.name + (x ? ` ${x.row.id}${i.status.k === 'ok' ? '' : ` (${i.status.t.toLowerCase()})`}` : have ? ' (none in tracker)' : ''); }).join(', '),
+      notes: r.notes });
+    const file = new File([bytes], `TSRS-Gage-Summary-${(code || F.label + ' ' + sel.comp).replace(/[^A-Za-z0-9]+/g, '-').replace(/-$/, '')}.pdf`, { type: 'application/pdf' });
+    /* iPhone and iPad have no reliable download from an installed app: the share sheet saves, prints or sends it */
+    if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') toast('Could not open the sheet'); }); return; }
+    const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); toast('Summary sheet downloaded');
   }
-  const ready = () => document.body.classList.contains('gage-mode') && view === 'check' && !!$('gvPrint');
-  let title = '';
-  /* Also covers the browser's own Print command */
-  addEventListener('beforeprint', () => { const on = built && ready(); document.body.classList.toggle('gv-order', on); if (!on) return; sheet(); title = title || document.title; document.title = ['TSRS Gage Order', dec && dec.ok ? dec.raw.toUpperCase().trim() : '', job.po].filter(Boolean).join(' '); });
-  addEventListener('afterprint', () => { if (title) { document.title = title; title = ''; } });
-  async function printOrder() { document.body.classList.add('gv-order'); try { await sheet().querySelector('img').decode(); } catch (e) {} print(); }
 
   function rowHTML(i, by) {
     const s = i.status, [h, ...more] = s.hits, have = tracker.length > 0, no = shortId(i);
@@ -260,14 +250,12 @@ const GageUI = (() => {
     const why = traits().text, by = new Map(r.items.map((i, n) => [i, why[n]]));
     const [cls, h, p] = verdict(r.sum), done = i => !i.gap && G.USABLE.has(i.status.k), list = onlyOpen && tracker.length ? r.items.filter(i => !done(i)) : r.items, groups = [...new Set(list.map(i => i.group))];
     o.innerHTML = `<div class="gv-verdict"><div><h2 class="${cls}">${esc(h)}</h2><p>${esc(p)}</p><p>${esc((dec && dec.ok ? dec.raw.toUpperCase() + ': ' : '') + describe())}</p>${approval()}</div>
-        <div class="acts">${tracker.length ? `<button class="gv-btn" id="gvOpen" aria-pressed="${onlyOpen}">${onlyOpen ? 'Show all' : 'Only what needs action'}</button>` : ''}<button class="gv-btn" id="gvCopy">Copy list</button><button class="gv-btn gv-primary" id="gvPrint">Print order</button></div></div>
-      <div class="gv-job"><div class="gv-ql">For the printed order (optional, blanks print as lines to fill in)</div><div>${[['customer', 'Customer'], ['po', 'Job or PO number'], ['serial', 'Casting serial number'], ['qty', 'Quantity']].map(([k, l]) => `<label>${l}<input data-job="${k}" autocomplete="off" maxlength="60" value="${esc(job[k] || '')}"/></label>`).join('')}</div></div>${pullList(r.items)}
+        <div class="acts">${tracker.length ? `<button class="gv-btn" id="gvOpen" aria-pressed="${onlyOpen}">${onlyOpen ? 'Show all' : 'Only what needs action'}</button>` : ''}<button class="gv-btn" id="gvCopy">Copy list</button><button class="gv-btn gv-primary" id="gvPdf">Download summary</button></div></div>${pullList(r.items)}
       ${groups.map(g => `<div class="gv-group">${esc(g)}</div>${list.filter(i => i.group === g).map(i => rowHTML(i, by.get(i))).join('')}`).join('') || '<div class="gv-empty">Nothing needs action.</div>'}
       <div class="gv-notes">${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}<p>Confirm against the current AAR and OEM manuals before releasing a casting.</p></div>`;
     if ($('gvLoad')) $('gvLoad').onclick = () => $('gvFile').click();
     if ($('gvOpen')) $('gvOpen').onclick = () => { onlyOpen = !onlyOpen; result(); };
-    $('gvPrint').onclick = printOrder;
-    o.querySelectorAll('[data-job]').forEach(x => { x.oninput = () => { job[x.dataset.job] = x.value.trim(); }; });
+    $('gvPdf').onclick = download;
     $('gvCopy').onclick = async () => {
       const t = [describe(), G.FAMILIES[sel.family].aar ? 'AAR approved: ' + G.FAMILIES[sel.family].aar : 'NOT on our AAR approval', h, p, '', ...list.map(i => [i.status.hits.map(x => x.row.id).join(' ') || (tracker.length ? 'No TS gage' : ''), shortId(i), i.name, i.cond || i.when || '', tracker.length || i.gap ? i.status.t : '', i.status.hits.length ? 'Due ' + date(i.status.hits[0].row.due_date) : '', i.status.k === 'none' && i.buy ? 'Winchester ' + i.buy : ''].filter(Boolean).join(' | '))].join('\n');
       try { await navigator.clipboard.writeText(t); toast('List copied'); } catch (e) { toast('Copy was blocked by the browser'); }
