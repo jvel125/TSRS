@@ -12,7 +12,7 @@ const GageUI = (() => {
     if (my !== seq) return;
     if (!error) { tracker = data || []; where = 'shared'; stamp = tracker.reduce((m, r) => r.updated_at > m ? r.updated_at : m, ''); }
     else {
-      /* Table not created yet: keep the tracker in this browser only, so the draft can still be used */
+      /* Table not created yet: keep the tracker in this browser only, so the tool can still be used */
       where = /PGRST205|42P01/.test(error.code || '') ? 'local' : 'error';
       if (where === 'local') try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) { tracker = s.rows; stamp = s.at; } } catch (e) {}
     }
@@ -61,7 +61,7 @@ const GageUI = (() => {
 
   function build() {
     $('gageView').innerHTML = `
-      <div class="gv-head"><span class="page-title">Gage Verification</span><span class="gv-draft">Draft</span>
+      <div class="gv-head"><span class="page-title">Gage Verification</span>
         <div class="gv-seg" id="gvTabs"><button data-v="check">Check a casting</button><button data-v="coverage">Coverage</button><button data-v="tracker">Tracker</button></div>
         <div class="gv-tracker"><span id="gvStamp"></span><button class="gv-btn" id="gvUp">Update from tracker</button><input type="file" id="gvFile" accept=".xlsx" hidden/></div></div>
       <div class="gv-body" id="gvBody"></div>`;
@@ -191,7 +191,7 @@ const GageUI = (() => {
     o.innerHTML = `<div class="gv-verdict"><div><h2 class="${cls}">${esc(h)}</h2><p>${esc(p)}</p><p>${esc((dec && dec.ok ? dec.raw.toUpperCase() + ': ' : '') + describe())}</p></div>
         <div class="acts">${tracker.length ? `<button class="gv-btn" id="gvOpen" aria-pressed="${onlyOpen}">${onlyOpen ? 'Show all' : 'Only what needs action'}</button>` : ''}<button class="gv-btn" id="gvCopy">Copy list</button><button class="gv-btn" onclick="print()">Print</button></div></div>${pullList(r.items)}
       ${groups.map(g => `<div class="gv-group">${esc(g)}</div>${list.filter(i => i.group === g).map(rowHTML).join('')}`).join('') || '<div class="gv-empty">Nothing needs action.</div>'}
-      <div class="gv-notes">${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}<p>Draft tool. Confirm against the current AAR and OEM manuals before releasing a casting.</p></div>`;
+      <div class="gv-notes">${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}<p>Confirm against the current AAR and OEM manuals before releasing a casting.</p></div>`;
     if ($('gvLoad')) $('gvLoad').onclick = () => $('gvFile').click();
     if ($('gvOpen')) $('gvOpen').onclick = () => { onlyOpen = !onlyOpen; result(); };
     $('gvCopy').onclick = async () => {

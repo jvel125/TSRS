@@ -6,7 +6,6 @@ body.gage-mode .gv { display: block; flex: 1 0 auto; }
 .gv { --ok: #1B7A43; --ok-bg: #E3F5EA; --wa: #9A5200; --wa-bg: #FFF0DD; --no: #B42323; --no-bg: #FCE6E6; --id: #2B5CB8; --id-bg: #E6EEFC; --gy-bg: var(--bg); --accent: var(--navy); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gv { --ok: #5BD68F; --ok-bg: rgba(33,150,83,.2); --wa: #FFB765; --wa-bg: rgba(225,122,42,.18); --no: #FF8F8F; --no-bg: rgba(214,48,49,.2); --id: #8FB6FF; --id-bg: rgba(91,141,239,.18); --accent: var(--gold); } }
 .gv-head { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
-.gv-draft { font: 700 11px 'Barlow', sans-serif; background: var(--wa-bg); color: var(--wa); border-radius: 4px; padding: 2px 7px; }
 .gv-tracker { margin-left: auto; display: flex; align-items: center; gap: 10px; font: 400 12px 'Barlow', sans-serif; color: var(--txt-2); }
 .gv-btn { border: 1px solid var(--border); background: var(--surface); color: var(--txt); border-radius: 8px; padding: 7px 12px; font: 600 12px 'Barlow', sans-serif; cursor: pointer; white-space: nowrap; }
 .gv-btn:hover { border-color: var(--accent); }
