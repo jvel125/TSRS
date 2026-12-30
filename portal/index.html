@@ -292,9 +292,10 @@
       .col:not(.m-on) { display: none; }
       .col-head { position: static; }
     }
-    @media (max-width: 600px) { .nav-search { display: none; } .sync-label { display: none; } }
+    @media (max-width: 600px) { .nav-search { display: none; } .sync-label { display: none; } .nav { padding: 0 10px; gap: 8px; } .nav-tab { padding: 5px 7px; } }
   </style>
   <link rel="stylesheet" href="/portal/gages.css"/>
+  <link rel="stylesheet" href="/portal/shop.css"/>
 </head>
 <body>
 
@@ -302,6 +303,7 @@
   <a class="nav-brand" href="#" aria-label="TSRS"><img src="/images/tsrs-monogram.png" alt="TSRS" width="53" height="34"/></a>
   <div class="nav-tabs">
     <button class="nav-tab active" id="tabBoards" onclick="switchBoard(activeBoard)">Boards</button>
+    <button class="nav-tab" id="tabShop" onclick="switchBoard('shop')">Shop</button>
     <button class="nav-tab" id="tabGages" onclick="switchBoard('gages')">Gages</button>
   </div>
   <div class="nav-search">
@@ -361,6 +363,7 @@
 </div>
 
 <main class="gv" id="gageView"></main>
+<main class="sh" id="shopView"></main>
 
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
@@ -438,6 +441,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/portal/gage-data.js"></script>
 <script src="/portal/gages.js"></script>
+<script src="/portal/shop-data.js"></script>
+<script src="/portal/shop.js"></script>
 <script>
 /* ── SUPABASE CONFIG — replace with your project values ── */
 const SUPABASE_URL = 'https://rymjufmsosfbattorgcx.supabase.co';
@@ -507,7 +512,7 @@ async function initSupabase() {
 let realtimeChan = null;
 async function startBoard(session) {
   hideLogin(session);
-  GageUI.load();
+  GageUI.load(); ShopUI.load();
   try { localStorage.removeItem('tsrs_v3'); } catch(e) {}
   try {
     const { data, error } = await sb.from('cards').select('*');
@@ -521,7 +526,7 @@ async function startBoard(session) {
 
 /* ── SIGN-IN ── */
 function showLogin() {
-  cards = []; renderAll(); GageUI.clear();
+  cards = []; renderAll(); GageUI.clear(); ShopUI.clear();
   if (realtimeChan) { sb.removeChannel(realtimeChan); realtimeChan = null; }
   document.getElementById('loginGate').classList.add('show');
   document.getElementById('btnSignOut').style.display = 'none';
@@ -718,9 +723,9 @@ function renderPills() {
   ).join('');
 }
 
-/* ── VIEW SWITCH: Boards (Sales or Operations) and Gages ── */
-/* Each view has a link (#sales, #operations, #gages), and the portal reopens where this browser left off. */
-const VIEWS = ['sales','operations','gages'];
+/* ── VIEW SWITCH: Boards (Sales or Operations), Shop and Gages ── */
+/* Each view has a link (#sales, #operations, #shop, #gages), and the portal reopens where this browser left off. */
+const VIEWS = ['sales','operations','shop','gages'];
 function recall(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
 function savedView() {
   const h = location.hash.slice(1);
@@ -731,12 +736,12 @@ function switchBoard(view) {
   history.replaceState(null, '', '#' + view);
 }
 function showView(view) {
-  const gages = view === 'gages', mark = (id, on) => { const b = document.getElementById(id); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
-  try { localStorage.setItem('tsrs_view', view); if (!gages) localStorage.setItem('tsrs_board', view); } catch(e) {}
+  const gages = view === 'gages', shop = view === 'shop', board = !gages && !shop, mark = (id, on) => { const b = document.getElementById(id); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
+  try { localStorage.setItem('tsrs_view', view); if (board) localStorage.setItem('tsrs_board', view); } catch(e) {}
   scrollTo(0, 0);
-  mark('tabBoards', !gages); mark('tabGages', gages);
-  GageUI.show(gages);
-  if (gages) return;
+  mark('tabBoards', board); mark('tabShop', shop); mark('tabGages', gages);
+  GageUI.show(gages); ShopUI.show(shop);
+  if (!board) return;
   activeBoard = view; activeFilter = 'all';
   mark('tabSales', view === 'sales'); mark('tabOps', view === 'operations');
   renderPills(); renderAll();
