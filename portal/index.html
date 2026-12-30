@@ -176,6 +176,8 @@
     .av-navy { background: var(--navy); }
     .av-gold { background: var(--gold); }
     .av-blue { background: #3A70D4; }
+    .av-green { background: #1B7A43; }
+    .av-plum { background: #7A3E8E; }
     .card-date { font: 400 11px 'Barlow', sans-serif; color: var(--txt-3); }
 
     /* MODAL */
@@ -350,6 +352,8 @@
         <label>Assignee</label>
         <select id="fAssignee">
           <option value="JV">JV — Jorge Velasco</option>
+          <option value="AV">AV — Alejandro Velasco</option>
+          <option value="RR">RR — Ryan Ramos</option>
           <option value="LN">LN — Looney</option>
           <option value="ER">ER — Ernie</option>
         </select>
@@ -419,7 +423,7 @@ const BOARDS = {
 const RETIRED = { sales: { qualified: 'prospect' }, operations: { review: 'done' } };
 function normCard(c) { const to = RETIRED[c.board]?.[c.stage]; return to ? { ...c, stage: to } : c; }
 
-const AVS = { JV:{i:'JV',c:'av-navy'}, LN:{i:'LN',c:'av-gold'}, ER:{i:'ER',c:'av-blue'} };
+const AVS = { JV:{i:'JV',c:'av-navy'}, AV:{i:'AV',c:'av-green'}, RR:{i:'RR',c:'av-plum'}, LN:{i:'LN',c:'av-gold'}, ER:{i:'ER',c:'av-blue'} };
 const TAG_CLS = { rail:'t-rail', new:'t-new', ops:'t-ops' };
 
 function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
