@@ -22,7 +22,7 @@ const UsersUI = (() => {
         <div class="us-grid">${SECTIONS.map(([k, l]) => pick(k, l, 'none')).join('')}</div>
         <div class="us-err" id="usErr" role="alert"></div><button class="us-btn pri" id="usAdd">Add user</button></form>
       <h2>Users</h2>${state === 'error' ? '<p class="us-note">Could not load the users. Reload to try again.</p>' : !state ? '<p class="us-note">Loading…</p>' : users.map(u => { const self = u.user_id === ME.user_id;
-        return `<section class="us-card" data-u="${esc(u.user_id)}"><div class="us-top"><div><b>${esc(u.name || u.email)}</b>${u.name ? `<span>${esc(u.email)}</span>` : ''}</div><button class="us-btn" data-pw>Set new password</button></div>
+        return `<section class="us-card" data-u="${esc(u.user_id)}"><div class="us-top"><div><b>${esc(u.name || u.email)}</b>${u.name ? `<span>${esc(u.email)}</span>` : ''}</div>${u.locked && !self ? '' : '<button class="us-btn" data-pw>Set new password</button>'}</div>
           <div class="us-grid">${SECTIONS.map(([k, l]) => pick(k, l, u.admin ? 'edit' : u[k], u.admin)).join('')}</div>
           <label class="us-admin"><input type="checkbox" data-k="admin"${u.admin ? ' checked' : ''}${self || u.locked ? ' disabled' : ''}/>Admin: edits everything and manages users${u.locked ? ' (locked)' : self ? ' (you)' : ''}</label></section>`; }).join('')}`;
   }

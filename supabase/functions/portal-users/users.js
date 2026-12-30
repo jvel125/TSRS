@@ -25,6 +25,12 @@ export async function handle(req, env, fetcher = fetch) {
       r = await fetcher(env.url + '/auth/v1/admin/users', { method: 'POST', headers: secret, body: JSON.stringify({ email, password, email_confirm: true }) });
     } else if (b.action === 'password') {
       if (!UUID.test(b.user_id || '')) return reply(422, { error: 'Unknown user.' });
+      // Only a locked user can change its own password
+      const target = await fetcher(`${env.url}/rest/v1/portal_users?select=locked&user_id=eq.${b.user_id}`, { headers: secret });
+      if (!target.ok) throw new Error('lock check ' + target.status);
+      const found = (await target.json())[0];
+      if (!found) return reply(422, { error: 'Unknown user.' });
+      if (found.locked !== false && b.user_id.toLowerCase() !== caller.id.toLowerCase()) return reply(403, { error: 'This login is locked. Only it can change its own password.' });
       r = await fetcher(env.url + '/auth/v1/admin/users/' + b.user_id, { method: 'PUT', headers: secret, body: JSON.stringify({ password }) });
     } else return reply(422, { error: 'Unknown request.' });
     const out = await r.json().catch(() => ({}));
