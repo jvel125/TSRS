@@ -1,6 +1,6 @@
 // Network-first: partners always get the latest portal; cache is only an offline fallback.
-const CACHE = 'tsrs-portal-v17';
-const SHELL = ['/portal/', '/portal/manifest.json', '/portal/gages.css', '/portal/gage-data.js', '/portal/gages.js', '/portal/shop.css', '/portal/shop-data.js', '/portal/shop.js', '/portal/icons/icon-192.png'];
+const CACHE = 'tsrs-portal-v18';
+const SHELL = ['/portal/', '/portal/manifest.json', '/portal/gages.css', '/portal/gage-data.js', '/portal/gages.js', '/portal/shop.css', '/portal/shop-data.js', '/portal/shop.js', '/portal/users.css', '/portal/users.js', '/portal/icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})));

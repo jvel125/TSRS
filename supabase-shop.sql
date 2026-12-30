@@ -1,4 +1,4 @@
--- Shop floor tracking for the portal's Shop tab. Run supabase-staff.sql first.
+-- Shop floor tracking for the portal's Shop tab. Run supabase-access.sql first.
 BEGIN;
 CREATE TABLE IF NOT EXISTS public.shop_items (
   id          text PRIMARY KEY,
@@ -53,10 +53,20 @@ ALTER TABLE public.shop_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.shop_items, public.shop_events FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.shop_items TO authenticated;  -- no delete: scrap a piece instead, so its history stays
 GRANT SELECT ON public.shop_events TO authenticated;
-DROP POLICY IF EXISTS "staff_only" ON public.shop_items;
-CREATE POLICY "staff_only" ON public.shop_items FOR ALL TO authenticated USING ((SELECT public.is_staff())) WITH CHECK ((SELECT public.is_staff()));
-DROP POLICY IF EXISTS "staff_read" ON public.shop_events;
-CREATE POLICY "staff_read" ON public.shop_events FOR SELECT TO authenticated USING ((SELECT public.is_staff()));
+DROP POLICY IF EXISTS "view" ON public.shop_items;
+CREATE POLICY "view" ON public.shop_items FOR SELECT TO authenticated USING ((SELECT public.can('shop', 'view')));
+DROP POLICY IF EXISTS "edit" ON public.shop_items;
+CREATE POLICY "edit" ON public.shop_items FOR ALL TO authenticated USING ((SELECT public.can('shop', 'edit'))) WITH CHECK ((SELECT public.can('shop', 'edit')));
+DROP POLICY IF EXISTS "view" ON public.shop_events;
+CREATE POLICY "view" ON public.shop_events FOR SELECT TO authenticated USING ((SELECT public.can('shop', 'view')));
+
+-- Job names for the Shop tab, so shop users do not need the boards (prices, contacts and notes stay there)
+CREATE OR REPLACE FUNCTION public.shop_jobs() RETURNS TABLE (id text, company text) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT c.id, c.company FROM public.cards c
+  WHERE (SELECT public.can('shop', 'view')) AND ((c.board = 'operations' AND c.stage NOT IN ('done', 'review')) OR (c.board = 'sales' AND c.stage = 'closed-won'))
+  ORDER BY c.company $$;
+REVOKE ALL ON FUNCTION public.shop_jobs() FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.shop_jobs() TO authenticated;
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'shop_items')
   THEN ALTER PUBLICATION supabase_realtime ADD TABLE public.shop_items; END IF;

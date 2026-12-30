@@ -7,6 +7,7 @@ const GageUI = (() => {
 
   /* ── DATA ── */
   async function load() {
+    if (!can('gages')) return;
     const my = ++seq; tracker = []; where = ''; stamp = '';
     const [{ data, error }, st] = await Promise.all([sb.from('gages').select('*').order('id'), sb.from('gage_sync').select('*')]);
     if (my !== seq) return;
@@ -56,7 +57,7 @@ const GageUI = (() => {
     throw err || new Error('No sheets found in that file.');
   }
   async function upload(input) {
-    const f = input.files[0]; input.value = ''; if (!f) return;
+    const f = input.files[0]; input.value = ''; if (!f || !can('gages', 'edit')) return;
     try {
       const rows = await readTracker(f), at = new Date().toISOString(), keep = new Set(rows.map(r => r.id)), gone = tracker.filter(r => !keep.has(r.id)).map(r => r.id);
       if (gone.length && !confirm(`This file has ${rows.length} gages and no longer lists ${gone.length} now in the portal (${gone.slice(0, 5).join(', ')}${gone.length > 5 ? ', …' : ''}). Remove them from the portal?`)) return;

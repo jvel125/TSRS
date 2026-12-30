@@ -1,0 +1,22 @@
+/* Users view, view-only states and the no-access page */
+.us { display: none; }
+body:is(.users-mode, .none-mode) :is(.sub-head, .kpi-strip, .progress-bar, .stage-nav, .board-wrap, .nav-search) { display: none; }
+body:is(.users-mode, .none-mode) .sync-row { margin-left: auto; }
+body.none-mode .nav-tabs { display: none; }
+.no-access:not([hidden]) { display: block; padding: 70px 24px; text-align: center; font: 400 15px/1.5 'Barlow', sans-serif; color: var(--txt-2); } .no-access b { display: block; font: 700 22px 'Barlow Condensed', sans-serif; color: var(--txt); }
+.nav-tab[hidden] { display: none; }
+.ro-boards :is(.btn-new, .col-add, .card-del, .btn-add-ai, .ai-del, .modal-footer .btn-primary, #btnDelete) { display: none !important; }
+.ro-gages :is(#gvUp, #gvLoad, .gv-empty .gv-primary) { display: none; }
+body.users-mode .us { display: block; flex: 1 0 auto; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px; font: 400 14px/1.45 'Barlow', sans-serif; color: var(--txt); }
+.us h2 { font: 700 20px 'Barlow Condensed', sans-serif; margin: 20px 0 8px; } .us h2:first-child { margin-top: 0; }
+.us-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 12px; } .us-card + .us-card { margin-top: 10px; }
+.us-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .us-top b { font-size: 16px; font-weight: 600; display: block; } .us-top span { color: var(--txt-2); overflow-wrap: anywhere; }
+.us-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.us label { display: block; font-weight: 600; font-size: 13px; color: var(--txt-2); } .us label :is(input:not([type=checkbox]), select) { margin-top: 5px; }
+.us :is(input:not([type=checkbox]), select) { width: 100%; min-height: 44px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; color: var(--txt); font: 400 16px 'Barlow', sans-serif; }
+.us select:disabled { opacity: .6; }
+.us label.us-admin { display: flex; align-items: center; gap: 9px; min-height: 36px; font-weight: 500; font-size: 14px; } .us-admin input { width: 20px; height: 20px; }
+.us-btn { min-height: 44px; border: 1px solid var(--border); background: var(--surface); color: var(--txt); border-radius: 8px; padding: 8px 14px; font: 600 14px 'Barlow', sans-serif; cursor: pointer; } .us-btn.pri { background: var(--navy); border-color: var(--navy-mid); color: #fff; } .us-btn:disabled { opacity: .6; }
+.us :is(button, input, select):focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.us-err { color: var(--danger); font-weight: 600; } .us-err:empty { display: none; } .us-note { color: var(--txt-2); }
+@media (max-width: 560px) { .us-grid.who { grid-template-columns: 1fr; } }

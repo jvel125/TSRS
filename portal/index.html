@@ -293,9 +293,11 @@
       .col-head { position: static; }
     }
     @media (max-width: 600px) { .nav-search { display: none; } .sync-label { display: none; } .nav { padding: 0 8px; gap: 6px; } .nav-brand img { height: 28px; } .nav-tabs { gap: 0; } .nav-tab { padding: 5px 7px; letter-spacing: .02em; } .btn-signout { padding: 5px 7px; white-space: nowrap; } }
+    @media (max-width: 440px) { .is-admin .nav-brand { display: none; } }
   </style>
   <link rel="stylesheet" href="/portal/gages.css"/>
   <link rel="stylesheet" href="/portal/shop.css"/>
+  <link rel="stylesheet" href="/portal/users.css"/>
 </head>
 <body>
 
@@ -305,6 +307,7 @@
     <button class="nav-tab active" id="tabBoards" onclick="switchBoard(activeBoard)">Boards</button>
     <button class="nav-tab" id="tabShop" onclick="switchBoard('shop')">Shop</button>
     <button class="nav-tab" id="tabGages" onclick="switchBoard('gages')">Gages</button>
+    <button class="nav-tab" id="tabUsers" onclick="switchBoard('users')" hidden>Users</button>
   </div>
   <div class="nav-search">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -364,6 +367,8 @@
 
 <main class="gv" id="gageView"></main>
 <main class="sh" id="shopView"></main>
+<main class="us" id="usersView"></main>
+<main class="no-access" id="noAccess" hidden><b>You are signed in, but nothing is open to you yet</b>Ask Jorge to give you access.</main>
 
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
@@ -443,6 +448,7 @@
 <script src="/portal/gages.js"></script>
 <script src="/portal/shop-data.js"></script>
 <script src="/portal/shop.js"></script>
+<script src="/portal/users.js"></script>
 <script>
 /* ── SUPABASE CONFIG — replace with your project values ── */
 const SUPABASE_URL = 'https://rymjufmsosfbattorgcx.supabase.co';
@@ -492,6 +498,25 @@ let sb = null, isLive = false;
 const NOW = new Date(); NOW.setHours(0,0,0,0);
 const configured = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
 
+/* ── ACCESS: each section is none, view or edit (supabase-access.sql). The database enforces it; this only shapes the screen. ── */
+let ME = null;
+const LEVELS = { none: 0, view: 1, edit: 2 };
+function can(section, need = 'view') { return !!ME && (ME.admin || LEVELS[ME[section]] >= LEVELS[need]); }
+async function loadMe(user) {
+  const { data, error } = await sb.from('portal_users').select('*').eq('user_id', user.id);
+  if (error && /PGRST205|42P01/.test(error.code || '')) return { boards: 'edit', shop: 'edit', gages: 'edit' };  /* access table not added yet */
+  if (error) throw error;
+  return data[0] || {};
+}
+function applyAccess() {
+  const has = { tabBoards: can('boards'), tabShop: can('shop'), tabGages: can('gages'), tabUsers: !!(ME && ME.admin) };
+  Object.entries(has).forEach(([id, ok]) => { document.getElementById(id).hidden = !ok; });
+  const none = !!ME && !Object.values(has).some(Boolean);
+  document.getElementById('noAccess').hidden = !none; document.body.classList.toggle('none-mode', none);
+  document.body.classList.toggle('is-admin', has.tabUsers);
+  document.body.classList.toggle('ro-boards', !!ME && !can('boards', 'edit')); document.body.classList.toggle('ro-gages', !!ME && !can('gages', 'edit'));
+}
+
 /* ── SYNC ── */
 function setSyncState(s) {
   document.getElementById('syncDot').className = 'sync-dot'+(s==='live'?' live':s==='error'?' error':'');
@@ -512,7 +537,10 @@ async function initSupabase() {
 let realtimeChan = null;
 async function startBoard(session) {
   hideLogin(session);
+  try { ME = await loadMe(session.user); } catch(e) { console.error(e); setSyncState('error'); toast('Could not load your access. Check your connection.'); return; }
+  applyAccess(); showView(savedView());
   GageUI.load(); ShopUI.load();
+  if (!can('boards')) { cards = []; setSyncState('live'); return; }
   try { localStorage.removeItem('tsrs_v3'); } catch(e) {}
   try {
     const { data, error } = await sb.from('cards').select('*');
@@ -526,7 +554,8 @@ async function startBoard(session) {
 
 /* ── SIGN-IN ── */
 function showLogin() {
-  cards = []; renderAll(); GageUI.clear(); ShopUI.clear();
+  ME = null; applyAccess(); closeModal();
+  cards = []; renderAll(); GageUI.clear(); ShopUI.clear(); UsersUI.clear();
   if (realtimeChan) { sb.removeChannel(realtimeChan); realtimeChan = null; }
   document.getElementById('loginGate').classList.add('show');
   document.getElementById('btnSignOut').style.display = 'none';
@@ -570,6 +599,7 @@ function loadLocal() {
 function saveLocal() { try { localStorage.setItem('tsrs_v3', JSON.stringify(cards)); } catch(e) {} }
 
 async function upsertCard(card) {
+  if (sb && !can('boards', 'edit')) return;
   if (isLive && sb) {
     const {error} = await sb.from('cards').upsert(card);
     if (error) { toast('Sync error — saved locally'); saveLocal(); }
@@ -577,6 +607,7 @@ async function upsertCard(card) {
 }
 
 async function removeCard(id) {
+  if (sb && !can('boards', 'edit')) return;
   cards = cards.filter(c=>c.id!==id);
   if (isLive && sb) { await sb.from('cards').delete().eq('id',id); } else { saveLocal(); }
 }
@@ -673,13 +704,13 @@ function renderCard(c) {
     <div class="card-actions-block">
       ${shown.map(a=>`
         <div class="action-row">
-          <input type="checkbox" aria-label="Done" ${a.done?'checked':''} onchange="toggleAction('${c.id}','${a.id}',this.checked)" onclick="event.stopPropagation()"/>
+          <input type="checkbox" aria-label="Done" ${a.done?'checked':''} ${sb&&!can('boards','edit')?'disabled':''} onchange="toggleAction('${c.id}','${a.id}',this.checked)" onclick="event.stopPropagation()"/>
           <span class="action-txt ${a.done?'done':''}">${esc(a.text)}</span>
           ${a.due&&!a.done?`<span class="due-badge due-${dueCls(a.due)}">${dueFmt(a.due)}</span>`:''}
         </div>`).join('')}
       ${list.length>3?`<div class="more-actions">+${list.length-3} more</div>`:''}
     </div>`:'';
-  return `<div class="card" id="c-${c.id}" draggable="true" ondragstart="startDrag('${c.id}')" ondragend="endDrag()" onclick="editCard('${c.id}')">
+  return `<div class="card" id="c-${c.id}" draggable="${!sb||can('boards','edit')}" ondragstart="startDrag('${c.id}')" ondragend="endDrag()" onclick="editCard('${c.id}')">
     <button class="card-del" onclick="event.stopPropagation();delCard('${c.id}')">✕</button>
     <div class="card-co">${esc(c.company)}</div>
     ${c.contact?`<div class="card-person">${esc(c.contact)}</div>`:''}
@@ -723,24 +754,25 @@ function renderPills() {
   ).join('');
 }
 
-/* ── VIEW SWITCH: Boards (Sales or Operations), Shop and Gages ── */
-/* Each view has a link (#sales, #operations, #shop, #gages), and the portal reopens where this browser left off. */
-const VIEWS = ['sales','operations','shop','gages'];
+/* ── VIEW SWITCH: Boards (Sales or Operations), Shop, Gages and Users ── */
+/* Each view has a link (#sales, #operations, #shop, #gages, #users), and the portal reopens where this browser left off. */
+const VIEWS = ['sales','operations','shop','gages','users'];
+function viewOpen(v) { return !ME || (v === 'users' ? !!ME.admin : can(v === 'sales' || v === 'operations' ? 'boards' : v)); }
 function recall(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
 function savedView() {
   const h = location.hash.slice(1);
-  return VIEWS.includes(h) ? h : VIEWS.includes(recall('tsrs_view')) ? recall('tsrs_view') : 'sales';
+  return [h, recall('tsrs_view'), ...VIEWS].find(v => VIEWS.includes(v) && viewOpen(v)) || 'sales';
 }
 function switchBoard(view) {
   showView(view);
   history.replaceState(null, '', '#' + view);
 }
 function showView(view) {
-  const gages = view === 'gages', shop = view === 'shop', board = !gages && !shop, mark = (id, on) => { const b = document.getElementById(id); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
-  try { localStorage.setItem('tsrs_view', view); if (board) localStorage.setItem('tsrs_board', view); } catch(e) {}
+  const gages = view === 'gages', shop = view === 'shop', users = view === 'users', board = !gages && !shop && !users, mark = (id, on) => { const b = document.getElementById(id); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
+  if (ME || !configured) try { localStorage.setItem('tsrs_view', view); if (board) localStorage.setItem('tsrs_board', view); } catch(e) {}
   scrollTo(0, 0);
-  mark('tabBoards', board); mark('tabShop', shop); mark('tabGages', gages);
-  GageUI.show(gages); ShopUI.show(shop);
+  mark('tabBoards', board); mark('tabShop', shop); mark('tabGages', gages); mark('tabUsers', users);
+  GageUI.show(gages); ShopUI.show(shop); UsersUI.show(users);
   if (!board) return;
   activeBoard = view; activeFilter = 'all';
   mark('tabSales', view === 'sales'); mark('tabOps', view === 'operations');
@@ -802,7 +834,11 @@ function boardFields(){
   document.getElementById('tagsField').hidden=sales;
 }
 
+/* View only: the card opens to read, with nothing to change */
+function lockForm(){const ro=!!sb&&!can('boards','edit');document.querySelectorAll('.modal .form-grid :is(input,select,textarea), #aiList input').forEach(x=>{x.disabled=ro;});}
+
 function openModal(stageId){
+  if(sb&&!can('boards','edit'))return;
   editId=null;
   document.getElementById('modalTitle').textContent='New Card';
   document.getElementById('btnDelete').style.display='none';
@@ -811,7 +847,7 @@ function openModal(stageId){
   document.getElementById('aiList').innerHTML='';
   document.getElementById('fBoard').value=activeBoard;
   populateStageSelect(stageId||getStages()[0].id);
-  boardFields();
+  boardFields(); lockForm();
   document.getElementById('modalBackdrop').classList.add('open');
   document.getElementById('fCompany').focus();
 }
@@ -833,6 +869,7 @@ function editCard(id){
   populateStageSelect(c.stage);
   boardFields();
   document.getElementById('aiList').innerHTML=(c.actions||[]).map(aiRowHTML).join('');
+  lockForm();
   document.getElementById('modalBackdrop').classList.add('open');
 }
 
