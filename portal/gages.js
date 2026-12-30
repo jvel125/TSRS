@@ -3,13 +3,14 @@ const GageUI = (() => {
   const G = GageRules, LS = 'tsrs_gages_v1', $ = id => document.getElementById(id);
   const FIELDS = ['id', 'w_no', 'oem_no', 'serial', 'description', 'cal_date', 'in_service_date', 'due_date', 'calibrated_by'];
   const blank = () => ({ comp: 'bolster', family: '', size: '', variant: '', stab: '', land: '', year: '', bowl: '', liner: '', slope: '', wall: '', insert: '', roof: '' });
-  let tracker = [], stamp = '', where = '', view = 'check', sel = blank(), done = new Set(), openK = '', dec = null, onlyOpen = false, q = '', tf = 'all', built = false, seq = 0;
+  let tracker = [], stamp = '', drive = null, at = 0, where = '', view = 'check', sel = blank(), done = new Set(), openK = '', dec = null, onlyOpen = false, q = '', tf = 'all', built = false, seq = 0;
 
   /* ── DATA ── */
   async function load() {
     const my = ++seq; tracker = []; where = ''; stamp = '';
-    const { data, error } = await sb.from('gages').select('*').order('id');
+    const [{ data, error }, st] = await Promise.all([sb.from('gages').select('*').order('id'), sb.from('gage_sync').select('*')]);
     if (my !== seq) return;
+    drive = !st.error && st.data && st.data[0] || null; at = Date.now();
     if (!error) { tracker = data || []; where = 'shared'; stamp = tracker.reduce((m, r) => r.updated_at > m ? r.updated_at : m, ''); }
     else {
       /* Table not created yet: keep the tracker in this browser only, so the tool can still be used */
@@ -18,7 +19,20 @@ const GageUI = (() => {
     }
     if (built) render();
   }
-  function clear() { seq++; tracker = []; stamp = ''; where = ''; sel = blank(); done.clear(); openK = ''; dec = null; q = ''; try { localStorage.removeItem(LS); } catch (e) {} if (built) { build(); render(); } }
+  /* Quiet re-check, so a page left open follows the Google Drive sync */
+  async function refresh() {
+    if (where !== 'shared' || Date.now() - at < 60000 || document.hidden) return;
+    const my = seq; at = Date.now();
+    const st = await sb.from('gage_sync').select('*'), now = !st.error && st.data && st.data[0];
+    if (my !== seq || !now || (drive && now.synced_at === drive.synced_at && now.error === drive.error)) return;
+    const { data, error } = await sb.from('gages').select('*').order('id');
+    if (my !== seq || error) return;
+    drive = now; tracker = data; stamp = tracker.reduce((m, r) => r.updated_at > m ? r.updated_at : m, '');
+    if (built && !$('gageView').contains(document.activeElement)) render(); else if (built) header();
+  }
+  setInterval(() => { if (document.body.classList.contains('gage-mode')) refresh(); }, 120000);
+  document.addEventListener('visibilitychange', () => { if (document.body.classList.contains('gage-mode')) refresh(); });
+  function clear() { seq++; drive = null; tracker = []; stamp = ''; where = ''; sel = blank(); done.clear(); openK = ''; dec = null; q = ''; try { localStorage.removeItem(LS); } catch (e) {} if (built) { build(); render(); } }
 
   async function unzip(buf, names) {
     const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {}; let e = buf.byteLength - 22;
@@ -70,9 +84,18 @@ const GageUI = (() => {
     $('gvFile').onchange = e => upload(e.target);
     built = true;
   }
+  const STALE_HOURS = 36;
+  function header() {
+    const n = `${tracker.length} gages`, el = $('gvStamp'), on = drive && drive.checked_at, late = on && Date.now() - new Date(drive.checked_at) > STALE_HOURS * 3600000;
+    const when = s => new Date(s).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const bad = on && where === 'shared' && (drive.error ? `Google Drive sync problem: ${drive.error}` : late ? `Google Drive sync has not run since ${when(drive.checked_at)}` : '');
+    el.classList.toggle('bad', !!bad);
+    el.textContent = where === 'error' ? 'Could not load the gage table' : bad ? bad : !tracker.length ? where ? 'No tracker loaded yet' : 'Loading…' : on ? `${n}, synced from Google Drive ${when(stamp)}` : `${n}, updated ${fmtDate(stamp)}${where === 'local' ? ' (this browser only)' : ''}`;
+    $('gvUp').hidden = !!on && !bad;  /* the manual button is only a backup once the sync is running */
+  }
   function render() {
     $('gvTabs').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === view); b.setAttribute('aria-pressed', b.dataset.v === view); });
-    $('gvStamp').textContent = tracker.length ? `${tracker.length} gages, updated ${fmtDate(stamp)}${where === 'local' ? ' (this browser only)' : ''}` : where === 'error' ? 'Could not load the gage table' : where ? 'No tracker loaded yet' : 'Loading…';
+    header();
     ({ check: renderCheck, coverage: renderCoverage, tracker: renderTracker })[view]();
   }
 
@@ -241,6 +264,6 @@ const GageUI = (() => {
     $('gvQ').oninput = e => { q = e.target.value; fill(); }; fill();
   }
 
-  function show(on) { document.body.classList.toggle('gage-mode', on); if (on) { if (!built) build(); render(); } }
+  function show(on) { document.body.classList.toggle('gage-mode', on); if (on) { if (!built) build(); render(); refresh(); } }
   return { load, clear, show };
 })();
