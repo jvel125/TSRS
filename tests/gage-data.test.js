@@ -72,7 +72,8 @@ const T = new Date('2026-06-01T00:00:00'), row = x => ({ id: 'X-1', w_no: 'W841-
 test('Gage states', () => {
   const s = x => G.matchGage('1-8985-2', [row(x)], T).k;
   assert.equal(s({}), 'ok'); assert.equal(s({ in_service_date: '' }), 'shelf'); assert.equal(s({ due_date: '2026-05-01' }), 'overdue'); assert.equal(s({ due_date: '2026-06-20' }), 'soon');
-  assert.equal(s({ cal_date: '2018-01-01' }), 'check'); assert.equal(s({ cal_date: '5/28/0205' }), 'check'); assert.equal(s({ due_date: '2//2028' }), 'check'); assert.equal(s({ w_no: 'W841-3' }), 'none');
+  assert.equal(s({ cal_date: '2018-01-01' }), 'ok'); assert.equal(s({ cal_date: '5/28/0205' }), 'ok'); assert.equal(s({ cal_date: '' }), 'ok');
+  assert.equal(s({ due_date: '2026-12-01' }), 'soon'); assert.equal(s({ due_date: '2026-12-02' }), 'ok'); assert.equal(s({ due_date: '' }), 'check'); assert.equal(s({ in_service_date: '2027-01-01' }), 'check'); assert.equal(s({ due_date: '2//2028' }), 'check'); assert.equal(s({ w_no: 'W841-3' }), 'none');
   assert.equal(G.matchGage('1-8982-4', [row({ w_no: 'W862-2' })], T).k, 'verify');
   assert.equal(G.matchGage('1-8989-2', [row({ w_no: 'W857-2', oem_no: '1-8982-2' })], T).k, 'ok'); // W number wins over a mistyped OEM number
   assert.equal(G.matchGage('1-9201', [row({ w_no: '', oem_no: '1-9201' })], T).k, 'ok');

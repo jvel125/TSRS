@@ -88,6 +88,15 @@ body.gage-mode .gv { display: block; flex: 1 0 auto; }
 .gv-stack { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .gv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .gv-two > * { min-width: 0; }
+.gv-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 4px 16px 12px; }
+.gv-tile { border: 1px solid var(--border); background: var(--bg); color: var(--txt-2); border-radius: 9px; padding: 9px 12px; font: 600 12px/1.25 'Barlow', sans-serif; text-align: left; cursor: pointer; }
+.gv-tile b { display: block; font: 800 26px/1.15 'Barlow Condensed', sans-serif; color: var(--txt); }
+.gv-tile.due, .gv-tile.due b { color: var(--wa); } .gv-tile.due { background: var(--wa-bg); } .gv-tile.att, .gv-tile.att b { color: var(--no); } .gv-tile.att { background: var(--no-bg); }
+.gv-tile.on { outline: 2px solid var(--accent); outline-offset: -1px; }
+.gv .gv-desc { min-width: 190px; } #gvRows .gv-chip.shelf { background: var(--bg); color: var(--txt-2); }
+.gv tr.hl td { background: var(--wa-bg); } .gv tr.hl td:first-child { box-shadow: inset 4px 0 0 var(--wa); }
+.gv tr.hl.overdue td, .gv tr.hl.check td { background: var(--no-bg); } .gv tr.hl.overdue td:first-child, .gv tr.hl.check td:first-child { box-shadow: inset 4px 0 0 var(--no); }
+@media (max-width: 700px) { .gv-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 4px 12px 12px; } .gv-tile { grid-column: span 2; } .gv-tile.due, .gv-tile.att { grid-column: span 3; } }
 @media (max-width: 900px) { .gv-check, .gv-two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) {
   body.gage-mode .gv { overflow: visible; }

@@ -416,16 +416,16 @@ function cleanDate(v) {
   if (m) { const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]); if (y >= 2000 && y < 2100 && m[1] >= 1 && m[1] <= 12 && m[2] >= 1 && m[2] <= 31) return `${y}-${pad(m[1])}-${pad(m[2])}`; }
   return s;
 }
-const SOON_DAYS = 60, CAL_DAYS = 730;
+/* Status runs on the in service and due dates only. The calibration date does not affect it. */
+const SOON_MONTHS = 6;
+const soonBy = t => { const d = new Date(t), day = d.getDate(); d.setMonth(d.getMonth() + SOON_MONTHS); if (d.getDate() !== day) d.setDate(0); return d; };
 function gageState(r, today) {
-  const t = today || new Date(), ins = r.in_service_date, due = isoDate(r.due_date), cal = isoDate(r.cal_date), insD = isoDate(ins);
-  if (!ins) return { k: 'shelf', t: 'Owned, not in service' };
-  if (due && due < t && t - due >= DAY) return { k: 'overdue', t: 'Calibration overdue' };
-  if (due && due - t < SOON_DAYS * DAY) return { k: 'soon', t: `Due ${r.due_date}` };
-  if (insD && insD > t) return { k: 'check', t: 'Check tracker dates' };
-  if (!cal) return { k: 'check', t: 'Check calibration date' };
-  if (t - cal > CAL_DAYS * DAY) return { k: 'check', t: 'Calibrated over 2 years ago' };
-  if (!due) return { k: 'check', t: 'Check due date' };
+  const t = today || new Date(), due = isoDate(r.due_date), insD = isoDate(r.in_service_date);
+  if (!r.in_service_date) return { k: 'shelf', t: 'Owned, not in service' };
+  if (due && t - due >= DAY) return { k: 'overdue', t: 'Calibration overdue' };
+  if (due && due <= soonBy(t)) { const n = Math.ceil((due - t) / DAY); return { k: 'soon', t: n <= 0 ? 'Due today' : `Due in ${n} day${n === 1 ? '' : 's'}` }; }
+  if (!due) return { k: 'check', t: r.due_date ? 'Fix due date' : 'No due date' };
+  if (!insD || insD > t) return { k: 'check', t: 'Fix in service date' };
   return { k: 'ok', t: 'In service' };
 }
 const RANK = { ok: 0, soon: 1, check: 2, overdue: 3, shelf: 4, verify: 5, none: 6 };
@@ -451,12 +451,11 @@ function evaluate(input, tracker, today) {
 function auditTracker(rows, today) {
   const t = today || new Date(), out = [], add = (r, msg) => out.push({ id: r.id, msg });
   rows.forEach(r => {
-    const m = identify(r), cal = isoDate(r.cal_date), ins = isoDate(r.in_service_date), due = isoDate(r.due_date);
-    [['calibration', r.cal_date], ['in service', r.in_service_date], ['due', r.due_date]].forEach(([n, v]) => { if (v && !isoDate(v)) add(r, `Unreadable ${n} date: "${v}"`); });
+    const m = identify(r), ins = isoDate(r.in_service_date), due = isoDate(r.due_date);
+    [['in service', r.in_service_date], ['due', r.due_date]].forEach(([n, v]) => { if (v && !isoDate(v)) add(r, `Unreadable ${n} date: "${v}"`); });
     if (ins && due && due < ins) add(r, `In service date ${r.in_service_date} is after the due date ${r.due_date}`);
-    if (ins && cal && t - cal > CAL_DAYS * DAY && !(due && due < t)) add(r, `Last calibrated ${r.cal_date}, over 2 years ago, but due ${r.due_date || '(blank)'}. The due date runs from the in service date; confirm your gage procedure allows that`);
-    if (cal && !r.in_service_date) add(r, `Calibrated ${r.cal_date} but never put in service`);
-    if (due && due - t < SOON_DAYS * DAY) add(r, due < t ? `Calibration overdue since ${r.due_date}` : `Calibration due ${r.due_date}`);
+    if (ins && ins > t) add(r, `In service date ${r.in_service_date} is in the future`);
+    if (r.in_service_date && !r.due_date) add(r, 'In service with no due date');
     const fam = x => x.replace(/^(1-\d{4}|SK-\d{4}|EC-\d{4}).*/, '$1');
     const o = oemIds(r.oem_no);
     if (WMAP[m.w] && m.sure && o.length && /^(1-|SK-)/.test(m.ids[0]) && !o.some(x => m.ids.includes(x) || (x === fam(x) && m.ids.some(i => fam(i) === x)))) add(r, `OEM # "${r.oem_no}" does not match ${m.w}, which is ${m.ids.join(' / ')}`);

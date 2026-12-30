@@ -3,7 +3,7 @@ const GageUI = (() => {
   const G = GageRules, LS = 'tsrs_gages_v1', $ = id => document.getElementById(id);
   const FIELDS = ['id', 'w_no', 'oem_no', 'serial', 'description', 'cal_date', 'in_service_date', 'due_date', 'calibrated_by'];
   const blank = () => ({ comp: 'bolster', family: '', size: '', variant: '', stab: '', land: '', year: '', bowl: '', liner: '', slope: '', wall: '', insert: '', roof: '' });
-  let tracker = [], stamp = '', where = '', view = 'check', sel = blank(), done = new Set(), openK = '', dec = null, onlyOpen = false, q = '', built = false, seq = 0;
+  let tracker = [], stamp = '', where = '', view = 'check', sel = blank(), done = new Set(), openK = '', dec = null, onlyOpen = false, q = '', tf = 'all', built = false, seq = 0;
 
   /* ── DATA ── */
   async function load() {
@@ -161,13 +161,13 @@ const GageUI = (() => {
     const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
     if (!tracker.length) return ['', `${pl(s.total, 'gage', 'gages')} required`, 'Ownership and in-service status are not checked yet.'];
     const parts = [s.shelf && `${s.shelf} owned but not in service`, s.overdue && `${s.overdue} overdue for calibration`, s.verify && `${s.verify} on hand but the marking must be read`, s.none && `${s.none} not owned`, s.gaps && `${pl(s.gaps, 'check has', 'checks have')} no listed gage or size yet`].filter(Boolean);
-    const warn = s.warn ? ` ${pl(s.warn, 'in-service gage has', 'in-service gages have')} a calibration date to check.` : '';
+    const warn = s.warn ? ` ${pl(s.warn, 'in-service gage is', 'in-service gages are')} due within 6 months or ${s.warn === 1 ? 'has' : 'have'} a date to fix.` : '';
     if (!parts.length) return s.warn ? ['wa', 'All required gages are in service', warn.trim()] : ['ok', 'Ready: all required gages are in service', `${s.total} of ${s.total} required gages in service and in date.`];
     return ['no', `Not ready: ${s.ready} of ${s.total} required gages in service`, parts.join(', ') + '.' + warn];
   }
   const shortId = i => i.gap ? 'None listed' : i.label && !/^(SK|1-|EC-\d{4}(-\d)?$)/.test(i.id) ? i.label : i.id.replace(/^EC-1157.*/, 'EC-1157-A');
   const date = v => /^\d{4}-\d\d-\d\d$/.test(v || '') ? fmtDate(v) : v ? v + ' (check)' : 'none';
-  const facts = r => [['Winchester', r.w_no], ['Serial', String(r.serial || '').replace(/^SN:?\s*/, '')], ...(r.cal_date || r.in_service_date || r.due_date ? [['Calibrated', date(r.cal_date)], ['In service', date(r.in_service_date)], ['Due', date(r.due_date)], ['By', r.calibrated_by]] : [['Dates', 'None in tracker']])]
+  const facts = r => [['Winchester', r.w_no], ['Serial', String(r.serial || '').replace(/^SN:?\s*/, '')], ...(r.in_service_date || r.due_date ? [['In service', date(r.in_service_date)], ['Due', date(r.due_date)], ['Cal. by', r.calibrated_by]] : [['Dates', 'None in tracker']])]
     .filter(f => f[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   function rowHTML(i) {
     const s = i.status, [h, ...more] = s.hits, have = tracker.length > 0, no = shortId(i);
@@ -178,7 +178,7 @@ const GageUI = (() => {
   }
   /* TS numbers for the whole casting, at the top of the result */
   function pullList(items) {
-    if (!tracker.length) return `<div class="gv-load"><div><b>Gage Tracker not loaded here yet</b>Load it to show TS numbers, serials and calibration dates. Download the Gage Tracker sheet as Excel (.xlsx) first.</div><button class="gv-btn gv-primary" id="gvLoad">Load Gage Tracker</button></div>`;
+    if (!tracker.length) return `<div class="gv-load"><div><b>Gage Tracker not loaded here yet</b>Load it to show TS numbers, serials and due dates. Download the Gage Tracker sheet as Excel (.xlsx) first.</div><button class="gv-btn gv-primary" id="gvLoad">Load Gage Tracker</button></div>`;
     const own = items.filter(i => i.status.hits.length && !i.support), row = (t, l) => l.length ? `<div class="gv-pull"><span class="gv-ql">${t}</span><div>${l.map(i => `<span class="gv-tag ${i.status.k}"><b>${esc(i.status.hits[0].row.id)}</b> ${esc(shortId(i))}</span>`).join('')}</div></div>` : '';
     const must = own.filter(i => !i.cond), h = row('In service', must.filter(i => G.USABLE.has(i.status.k))) + row('Owned, not usable yet', must.filter(i => !G.USABLE.has(i.status.k))) + row('Only if it applies', own.filter(i => i.cond));
     return h ? `<div class="gv-pulls"><div class="gv-name">TS gages for this casting</div>${h}</div>` : '';
@@ -207,7 +207,7 @@ const GageUI = (() => {
     const buy = {}, idle = {};
     const cell = (n, o, comp, idx) => { const r = G.evaluate(preset(o, comp), tracker), s = r.sum;
       r.items.filter(i => !i.support && !i.cond && !i.gap).forEach(i => { const m = i.status.k === 'none' ? buy : i.status.k === 'shelf' || i.status.k === 'overdue' ? idle : null; if (m) (m[i.id] = m[i.id] || { i, n: new Set() }).n.add(n); });
-      const pc = x => x / s.total * 100, t = [s.shelf + s.overdue && `${s.shelf + s.overdue} to put in service`, s.verify && `${s.verify} to verify`, s.none && `${s.none} to buy`, s.gaps && `${s.gaps} not listed`, s.warn && `${s.warn} in service with a date to check`].filter(Boolean).join(', ');
+      const pc = x => x / s.total * 100, t = [s.shelf + s.overdue && `${s.shelf + s.overdue} to put in service`, s.verify && `${s.verify} to verify`, s.none && `${s.none} to buy`, s.gaps && `${s.gaps} not listed`, s.warn && `${s.warn} in service, due soon or date to fix`].filter(Boolean).join(', ');
       return `<td><button class="gv-link" data-i="${idx}" data-c="${comp}">${s.ready} of ${s.total} in service</button><div class="gv-bar" aria-hidden="true"><i class="a" style="width:${pc(s.ready)}%"></i><i class="b" style="width:${pc(s.shelf + s.overdue)}%"></i><i class="v" style="width:${pc(s.verify)}%"></i><i class="c" style="width:${pc(s.none)}%"></i></div><div class="gv-sub">${t || 'Ready'}</div></td>`; };
     const rows = G.COVERAGE.map(([n, o], x) => `<tr><td><b>${esc(n)}</b></td>${cell(n, o, 'bolster', x)}${cell(n, o, 'sideframe', x)}</tr>`).join('');
     const top = (m, last) => Object.values(m).sort((a, c) => c.n.size - a.n.size || a.i.id.localeCompare(c.i.id)).map(({ i, n }) => `<tr><td class="n"><b>${esc(shortId(i))}</b></td><td>${esc(i.name)}</td><td class="n">${esc(last(i))}</td><td class="n">${n.size}</td></tr>`).join('');
@@ -215,18 +215,29 @@ const GageUI = (() => {
     b.innerHTML = `<div class="gv-stack"><div class="gv-panel"><div class="gv-title">What TSRS can gage today</div><div class="gv-lead">Assumes a casting made after 1993, 14 in bowl on 70 ton and 16 x 1 3/4 on larger, lined bowl, welded roof liner and as-cast slope. Open any cell for the full list.
         <div class="gv-key" style="margin-top:8px"><span><i style="background:#219653"></i>In service</span><span><i style="background:#E9A13B"></i>Owned, not in service</span><span><i style="background:#5B8DEF"></i>Read marking</span><span><i style="background:#D63031"></i>Not owned</span></div></div>
         <div class="gv-scroll"><table><thead><tr><th>Truck</th><th>Bolster</th><th>Side frame</th></tr></thead><tbody>${rows}</tbody></table></div></div>
-      <div class="gv-two">${tbl('Owned, needs to go in service', 'Calibrate and date these first. Trucks is how many of the rows above need the gage.', 'TSRS ID', idle, i => i.status.hits.map(h => h.row.id).join(', '))}
+      <div class="gv-two">${tbl('Owned, needs to go in service', 'Put these in service first. Trucks is how many of the rows above need the gage.', 'TSRS ID', idle, i => i.status.hits.map(h => h.row.id).join(', '))}
         ${tbl('Not owned', 'Needed by at least one truck above. Buy only for trucks TSRS plans to run.', 'Winchester', buy, i => i.buy || 'Ask OEM')}</div></div>`;
     b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { sel = preset(G.COVERAGE[x.dataset.i][1], x.dataset.c); done = new Set(Object.keys(sel)); openK = ''; dec = null; view = 'check'; render(); $('gageView').scrollTop = 0; scrollTo(0, 0); focusOpen(); });
   }
 
   function renderTracker() {
     const b = $('gvBody'); if (!tracker.length) { b.innerHTML = needLoad(); return; }
-    const issues = G.auditTracker(tracker);
-    b.innerHTML = `<div class="gv-stack"><div class="gv-panel"><div class="gv-title">Fix in the tracker (${issues.length})</div><div class="gv-lead">Correct these in the Gage Tracker sheet, then update the portal.</div><div class="gv-scroll"><table><tbody>${issues.map(i => `<tr><td class="n"><b>${esc(i.id)}</b></td><td>${esc(i.msg)}</td></tr>`).join('')}</tbody></table></div></div>
-      <div class="gv-panel"><div class="gv-title">All gages</div><div class="gv-lead"><input class="gv-search" id="gvQ" aria-label="Search gages" placeholder="Search by ID, W number, OEM number or description" value="${esc(q)}"/></div><div class="gv-scroll"><table><thead><tr><th>ID</th><th>Gage</th><th>Identified as</th><th>Description</th><th>Calibrated</th><th>Due</th><th>Status</th></tr></thead><tbody id="gvRows"></tbody></table></div></div></div>`;
-    const fill = () => { const t = q.toLowerCase(); $('gvRows').innerHTML = tracker.filter(r => !t || FIELDS.some(k => String(r[k] || '').toLowerCase().includes(t))).map(r => { const m = G.identify(r), s = G.gageState(r);
-      return `<tr><td class="n"><b>${esc(r.id)}</b></td><td class="n">${esc(r.w_no)}</td><td>${esc(m.ids.join(', ').replace(/BOWL-(GO|SCRAP|DIA|DEPTH)/g, 'Bowl'))}${m.ids.length && !m.sure ? '?' : ''}</td><td>${esc(r.description)}</td><td class="n">${esc(r.cal_date)}</td><td class="n">${esc(r.due_date)}</td><td class="n"><span class="gv-chip ${s.k}">${esc(s.t)}</span></td></tr>`; }).join('') || '<tr><td colspan="7">No gages match.</td></tr>'; };
+    const issues = G.auditTracker(tracker), rank = { overdue: 0, soon: 1, check: 2 };
+    const all = tracker.map(r => ({ r, s: G.gageState(r) })).sort((a, c) => (rank[a.s.k] ?? 9) - (rank[c.s.k] ?? 9) || (a.s.k in rank ? a.r.due_date.localeCompare(c.r.due_date) : 0) || a.r.id.localeCompare(c.r.id));
+    const is = { all: () => true, in: x => x.s.k !== 'shelf', out: x => x.s.k === 'shelf', due: x => x.s.k === 'soon', att: x => x.s.k === 'overdue' || x.s.k === 'check' };
+    const tiles = [['all', 'Total gages'], ['in', 'In service'], ['out', 'Not in service'], ['due', 'Due in 6 months'], ['att', 'Overdue or date to fix']];
+    b.innerHTML = `<div class="gv-stack"><div class="gv-panel"><div class="gv-title">Gage Tracker recap</div>
+        <div class="gv-tiles">${tiles.map(([k, l]) => `<button class="gv-tile ${k}" data-f="${k}"><b>${all.filter(is[k]).length}</b>${l}</button>`).join('')}</div>
+        <div class="gv-lead">Highlighted gages are listed first: coming due within 6 months, overdue, or with a date to fix. Tap a box to filter.</div>
+        <div class="gv-lead"><input class="gv-search" id="gvQ" aria-label="Search gages" placeholder="Search by ID, W number, OEM number or description" value="${esc(q)}"/></div>
+        <div class="gv-scroll"><table><thead><tr><th>ID</th><th>Status</th><th>Due</th><th>In service</th><th>Description</th><th>Winchester</th><th>Identified as</th><th>Serial</th></tr></thead><tbody id="gvRows"></tbody></table></div></div>
+      <div class="gv-panel"><div class="gv-title">Tracker entries to correct (${issues.length})</div><div class="gv-lead">Correct these in the Gage Tracker sheet, then update the portal.</div><div class="gv-scroll"><table><tbody>${issues.map(i => `<tr><td class="n"><b>${esc(i.id)}</b></td><td>${esc(i.msg)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+    const day = v => /^\d{4}-\d\d-\d\d$/.test(v || '') ? date(v) : v || '';
+    const fill = () => { const t = q.toLowerCase();
+      b.querySelectorAll('[data-f]').forEach(x => { x.classList.toggle('on', x.dataset.f === tf); x.setAttribute('aria-pressed', x.dataset.f === tf); });
+      $('gvRows').innerHTML = all.filter(is[tf]).filter(({ r }) => !t || FIELDS.some(k => String(r[k] || '').toLowerCase().includes(t))).map(({ r, s }) => { const m = G.identify(r);
+        return `<tr class="${s.k in rank ? 'hl ' + s.k : ''}"><td class="n"><b>${esc(r.id)}</b></td><td class="n"><span class="gv-chip ${s.k}">${esc(s.t)}</span></td><td class="n">${esc(day(r.due_date))}</td><td class="n">${esc(day(r.in_service_date))}</td><td class="gv-desc">${esc(r.description)}</td><td class="n">${esc(r.w_no)}</td><td>${esc(m.ids.filter(x => !/^INST/.test(x)).join(', ').replace(/BOWL-(GO|SCRAP|DIA|DEPTH)/g, 'Bowl'))}${m.ids.length && !m.sure ? '?' : ''}</td><td class="n">${esc(r.serial)}</td></tr>`; }).join('') || '<tr><td colspan="8">No gages match.</td></tr>'; };
+    b.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { tf = tf === x.dataset.f ? 'all' : x.dataset.f; fill(); });
     $('gvQ').oninput = e => { q = e.target.value; fill(); }; fill();
   }
 
