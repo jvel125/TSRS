@@ -1,3 +1,4 @@
+-- ALREADY RUN. Do not run again on its own: it brings back access for every signed-in account. If you do, run supabase-access.sql right after.
 -- Status of the Google Drive -> portal gage sync. One row, written only by the gage-sync function.
 CREATE TABLE IF NOT EXISTS public.gage_sync (
   id          int PRIMARY KEY DEFAULT 1 CHECK (id = 1),

@@ -1,4 +1,4 @@
-/* TSRS Gage Tracker -> partner portal.
+/* TSRS Gage Tracker -> TSRS Portal.
    Checks the Gage Tracker in Google Drive every 5 minutes and sends it to the portal when it has changed.
    It only reads that one file. Set up: run "setup" once and approve access. To stop: run "stop". */
 const FILE_ID = 'PASTE_FILE_ID';

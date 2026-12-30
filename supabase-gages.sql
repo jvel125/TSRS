@@ -1,3 +1,4 @@
+-- ALREADY RUN. Do not run again on its own: it brings back access for every signed-in account. If you do, run supabase-access.sql right after.
 -- Gage tracker table for the partner portal's Gages tab. Signed-in partners only.
 -- Run in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- Then open the portal, Gages tab, "Update from tracker", and pick the Gage Tracker .xlsx.
