@@ -359,6 +359,13 @@
         </select>
       </div>
       <div class="field">
+        <label for="fBoard">Board</label>
+        <select id="fBoard" onchange="onBoardPick()">
+          <option value="sales">Sales</option>
+          <option value="operations">Operations</option>
+        </select>
+      </div>
+      <div class="field">
         <label>Stage</label>
         <select id="fStage" onchange="updateModalDot()"></select>
       </div>
@@ -724,12 +731,19 @@ function toggleAction(cid,aid,done){
 async function delCard(id){await removeCard(id);renderAll();toast('Card deleted');}
 
 /* ── MODAL ── */
-function getStageColor(sid){return (getStages().find(x=>x.id===sid)||{color:'#8A96A8'}).color;}
+function modalStages(){return BOARDS[document.getElementById('fBoard').value].stages;}
+function getStageColor(sid){return (modalStages().find(x=>x.id===sid)||{color:'#8A96A8'}).color;}
 function updateModalDot(){document.getElementById('modalStageDot').style.background=getStageColor(document.getElementById('fStage').value);}
 function populateStageSelect(sel){
   const el=document.getElementById('fStage');
-  el.innerHTML=getStages().map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${s.label}</option>`).join('');
+  el.innerHTML=modalStages().map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${s.label}</option>`).join('');
   updateModalDot();
+}
+
+/* Changing the board swaps the stage list: first stage of the new board, or the card's own stage when switched back. */
+function onBoardPick(){
+  const c=editId&&cards.find(x=>x.id===editId), b=document.getElementById('fBoard').value;
+  populateStageSelect(c&&c.board===b?c.stage:BOARDS[b].stages[0].id);
 }
 
 function openModal(stageId){
@@ -739,6 +753,7 @@ function openModal(stageId){
   ['fCompany','fContact','fValue','fTags','fNotes'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fAssignee').value='JV';
   document.getElementById('aiList').innerHTML='';
+  document.getElementById('fBoard').value=activeBoard;
   populateStageSelect(stageId||getStages()[0].id);
   document.getElementById('modalBackdrop').classList.add('open');
   document.getElementById('fCompany').focus();
@@ -755,6 +770,7 @@ function editCard(id){
   document.getElementById('fValue').value=c.value||'';
   document.getElementById('fTags').value=(c.tags||[]).join(', ');
   document.getElementById('fNotes').value=c.notes||'';
+  document.getElementById('fBoard').value=c.board;
   populateStageSelect(c.stage);
   document.getElementById('aiList').innerHTML=(c.actions||[]).map((a,i)=>aiRowHTML(a,i)).join('');
   document.getElementById('modalBackdrop').classList.add('open');
@@ -790,7 +806,7 @@ async function saveCard(){
   if(!company){document.getElementById('fCompany').focus();return;}
   const existing=editId?cards.find(x=>x.id===editId):null;
   const card={
-    id:editId||uid(), board:activeBoard,
+    id:editId||uid(), board:document.getElementById('fBoard').value,
     stage:document.getElementById('fStage').value,
     company,
     contact:document.getElementById('fContact').value.trim(),
@@ -804,9 +820,11 @@ async function saveCard(){
   };
   if(editId){const i=cards.findIndex(x=>x.id===editId);if(i>=0)cards[i]=card;else cards.push(card);}
   else{cards.push(card);}
+  const to=card.board==='sales'?'Sales':'Operations';
+  const msg=existing?(existing.board!==card.board?'Moved to '+to:'Card updated'):(card.board!==activeBoard?'Card added to '+to:'Card added');
   await upsertCard(card);
   renderAll(); closeModal();
-  toast(editId?'Card updated':'Card added');
+  toast(msg);
 }
 
 async function deleteFromModal(){
