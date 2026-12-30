@@ -193,15 +193,15 @@ function bolsterAAR(o, out) {
   const b = o.bowl, dia = b ? b.split('x')[0] : '';
   const g = 'AAR M-214: center bowl';
   if (!b) { out.push({ group: g, gap: true, name: 'Center bowl gages', why: 'Pick the bowl size to get exact gage numbers.', src: SRC.m214 }); return; }
-  out.push({ group: g, id: 'BOWL-GO ' + b, label: 'EC-1126 type', name: `Bowl gage, ${b.replace('x', ' in x ')}`, why: 'Finished bowl diameter and depth', src: SRC.m214 + '; ' + SRC.win });
-  out.push({ group: g, id: 'BOWL-SCRAP ' + b, label: 'NO-GO', name: `Bowl scrap / rework gage, ${b.replace('x', ' in x ')}`, why: 'Incoming check: rework or scrap the bowl', src: SRC.m214 + '; ' + SRC.win });
+  out.push({ group: g, id: 'BOWL-GO ' + b, label: 'Bowl (EC-1126)', name: `Bowl gage, ${b.replace('x', ' in x ')}`, why: 'Finished bowl diameter and depth', src: SRC.m214 + '; ' + SRC.win });
+  out.push({ group: g, id: 'BOWL-SCRAP ' + b, label: 'Bowl scrap / rework', name: `Bowl scrap / rework gage, ${b.replace('x', ' in x ')}`, why: 'Incoming check: rework or scrap the bowl', src: SRC.m214 + '; ' + SRC.win });
   const dep = dia === '14' ? '14' : b === '16x2' ? '16 max' : dia === '16' ? '16 shallow' : '';
   const liners = o.liner === 'yes' ? ['lined'] : o.liner === 'no' ? ['bare'] : ['bare', 'lined'];
   if (!dep) out.push({ group: g, gap: true, name: 'Bowl depth gage', why: `No W1109 / W1110 size found for a ${dia} in bowl. Ask Winchester.`, src: SRC.win });
-  else liners.forEach(k => out.push({ group: g, id: `BOWL-DEPTH ${k} ${dep}`, label: k === 'lined' ? 'With liner' : 'No liner',
+  else liners.forEach(k => out.push({ group: g, id: `BOWL-DEPTH ${k} ${dep}`, label: k === 'lined' ? 'Bowl depth, lined' : 'Bowl depth, no liner',
     name: `Bowl depth gage, ${k === 'lined' ? 'with' : 'without'} wear liner, ${dep.replace('16 shallow', '16 in shallow').replace('16 max', '16 in max depth').replace(/^14$/, '14 in')}`,
     why: 'Bowl depth', when: liners.length > 1 ? (k === 'lined' ? 'If a horizontal liner is used' : 'If no horizontal liner') : '', src: SRC.win }));
-  out.push({ group: g, id: 'BOWL-DIA ' + dia, label: 'EC-1127 type', name: `Center bowl diameter gage, ${dia} in`, why: 'Bowl with a vertical ring wear liner', cond: 'Only if a vertical ring liner is used', src: SRC.m214 });
+  out.push({ group: g, id: 'BOWL-DIA ' + dia, label: 'Bowl ring (EC-1127)', name: `Center bowl diameter gage, ${dia} in`, why: 'Bowl with a vertical ring wear liner', cond: 'Only if a vertical ring liner is used', src: SRC.m214 });
 }
 function sideframeAAR(o, out, hasOem) {
   const g = 'AAR M-214: side frame', brg = SIZES.find(s => s.id === o.size).brg;

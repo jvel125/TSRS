@@ -159,19 +159,29 @@ const GageUI = (() => {
   }
   function verdict(s) {
     const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-    if (!tracker.length) return ['', `${pl(s.total, 'gage', 'gages')} required`, 'Load the Gage Tracker to see what TSRS owns and what is in service.'];
+    if (!tracker.length) return ['', `${pl(s.total, 'gage', 'gages')} required`, 'Ownership and in-service status are not checked yet.'];
     const parts = [s.shelf && `${s.shelf} owned but not in service`, s.overdue && `${s.overdue} overdue for calibration`, s.verify && `${s.verify} on hand but the marking must be read`, s.none && `${s.none} not owned`, s.gaps && `${pl(s.gaps, 'check has', 'checks have')} no listed gage or size yet`].filter(Boolean);
     const warn = s.warn ? ` ${pl(s.warn, 'in-service gage has', 'in-service gages have')} a calibration date to check.` : '';
     if (!parts.length) return s.warn ? ['wa', 'All required gages are in service', warn.trim()] : ['ok', 'Ready: all required gages are in service', `${s.total} of ${s.total} required gages in service and in date.`];
     return ['no', `Not ready: ${s.ready} of ${s.total} required gages in service`, parts.join(', ') + '.' + warn];
   }
   const shortId = i => i.gap ? 'None listed' : i.label && !/^(SK|1-|EC-\d{4}(-\d)?$)/.test(i.id) ? i.label : i.id.replace(/^EC-1157.*/, 'EC-1157-A');
+  const date = v => /^\d{4}-\d\d-\d\d$/.test(v || '') ? fmtDate(v) : v ? v + ' (check)' : 'none';
+  const facts = r => [['Winchester', r.w_no], ['Serial', String(r.serial || '').replace(/^SN:?\s*/, '')], ...(r.cal_date || r.in_service_date || r.due_date ? [['Calibrated', date(r.cal_date)], ['In service', date(r.in_service_date)], ['Due', date(r.due_date)], ['By', r.calibrated_by]] : [['Dates', 'None in tracker']])]
+    .filter(f => f[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   function rowHTML(i) {
-    const s = i.status, own = s.hits.map(h => `<div class="gv-sub"><b>${esc(h.row.id)}</b> ${esc([h.row.w_no, h.row.serial].filter(Boolean).join(', '))}${h.k === 'verify' ? `<br>${esc(h.state.t)}` : h.state.k === 'shelf' ? '' : `<br>Calibrated ${esc(h.row.cal_date || 'no date')}, due ${esc(h.row.due_date || 'no date')}`}</div>`).join('');
-    const have = tracker.length > 0;
-    return `<div class="gv-row"><div class="gv-no">${esc(shortId(i))}${i.aar && i.aar !== i.id ? `<small>Covers ${esc(i.aar)}</small>` : ''}</div>
-      <div><div class="gv-name">${esc(i.name)}</div>${i.cond || i.when ? `<div class="gv-sub when">${esc(i.cond || i.when)}</div>` : ''}${i.why ? `<div class="gv-sub">${esc(i.why)}</div>` : ''}${i.note ? `<div class="gv-sub">${esc(i.note)}</div>` : ''}<div class="gv-src">${esc(i.src)}</div></div>
-      <div class="gv-stat">${have || i.gap ? `<span class="gv-chip ${s.k}">${esc(s.t)}</span>${own}` : ''}${(!have || s.k === 'none') && i.buy ? `<div class="gv-sub">Winchester ${esc(i.buy)}${/X$/.test(i.buy) ? ', state the size or OEM number' : ''}</div>` : ''}</div></div>`;
+    const s = i.status, [h, ...more] = s.hits, have = tracker.length > 0, no = shortId(i);
+    const ref = i.gap || i.support ? '' : `${esc(no)}${i.aar && i.aar !== i.id ? ` (covers ${esc(i.aar)})` : ''}`;
+    return `<div class="gv-row"><div class="gv-no">${h ? esc(h.row.id) : have || i.gap ? '<span class="gv-nots">No TS gage</span>' : esc(no)}${have || i.gap ? `<div><span class="gv-chip ${s.k}">${esc(s.t)}</span></div>` : ''}</div>
+      <div><div class="gv-name">${esc(i.name)}</div>${ref && (have || i.aar) ? `<div class="gv-ref">${ref}</div>` : ''}${i.cond || i.when ? `<div class="gv-sub when">${esc(i.cond || i.when)}</div>` : ''}${i.why ? `<div class="gv-sub">${esc(i.why)}</div>` : ''}${i.note ? `<div class="gv-sub">${esc(i.note)}</div>` : ''}<div class="gv-src">${esc(i.src)}</div></div>
+      <div class="gv-stat">${h ? `<dl class="gv-facts">${facts(h.row)}</dl>${more.length ? `<div class="gv-sub">Also: ${more.map(x => `<b>${esc(x.row.id)}</b> (${esc(x.t.toLowerCase())})`).join(', ')}</div>` : ''}` : i.buy ? `<div class="gv-sub">${have ? 'Order ' : ''}Winchester <b>${esc(i.buy)}</b>${/X$/.test(i.buy) ? ', state the size or OEM number' : ''}</div>` : ''}</div></div>`;
+  }
+  /* TS numbers for the whole casting, at the top of the result */
+  function pullList(items) {
+    if (!tracker.length) return `<div class="gv-load"><div><b>Gage Tracker not loaded here yet</b>Load it to show TS numbers, serials and calibration dates. Download the Gage Tracker sheet as Excel (.xlsx) first.</div><button class="gv-btn gv-primary" id="gvLoad">Load Gage Tracker</button></div>`;
+    const own = items.filter(i => i.status.hits.length && !i.support), row = (t, l) => l.length ? `<div class="gv-pull"><span class="gv-ql">${t}</span><div>${l.map(i => `<span class="gv-tag ${i.status.k}"><b>${esc(i.status.hits[0].row.id)}</b> ${esc(shortId(i))}</span>`).join('')}</div></div>` : '';
+    const must = own.filter(i => !i.cond), h = row('In service', must.filter(i => G.USABLE.has(i.status.k))) + row('Owned, not usable yet', must.filter(i => !G.USABLE.has(i.status.k))) + row('Only if it applies', own.filter(i => i.cond));
+    return h ? `<div class="gv-pulls"><div class="gv-name">TS gages for this casting</div>${h}</div>` : '';
   }
   function result() {
     const o = $('gvOut'), r = G.evaluate(sel, tracker);
@@ -179,17 +189,18 @@ const GageUI = (() => {
     if (r.error) { o.innerHTML = `<div class="gv-empty"><b>${sel.family ? esc(r.error) : 'Which casting are you reconditioning?'}</b>Enter the AAR casting code, or pick the truck details, to list every gage it needs.</div>`; return; }
     const [cls, h, p] = verdict(r.sum), done = i => !i.gap && G.USABLE.has(i.status.k), list = onlyOpen && tracker.length ? r.items.filter(i => !done(i)) : r.items, groups = [...new Set(list.map(i => i.group))];
     o.innerHTML = `<div class="gv-verdict"><div><h2 class="${cls}">${esc(h)}</h2><p>${esc(p)}</p><p>${esc((dec && dec.ok ? dec.raw.toUpperCase() + ': ' : '') + describe())}</p></div>
-        <div class="acts">${tracker.length ? `<button class="gv-btn" id="gvOpen" aria-pressed="${onlyOpen}">${onlyOpen ? 'Show all' : 'Only what needs action'}</button>` : ''}<button class="gv-btn" id="gvCopy">Copy list</button><button class="gv-btn" onclick="print()">Print</button></div></div>
+        <div class="acts">${tracker.length ? `<button class="gv-btn" id="gvOpen" aria-pressed="${onlyOpen}">${onlyOpen ? 'Show all' : 'Only what needs action'}</button>` : ''}<button class="gv-btn" id="gvCopy">Copy list</button><button class="gv-btn" onclick="print()">Print</button></div></div>${pullList(r.items)}
       ${groups.map(g => `<div class="gv-group">${esc(g)}</div>${list.filter(i => i.group === g).map(rowHTML).join('')}`).join('') || '<div class="gv-empty">Nothing needs action.</div>'}
       <div class="gv-notes">${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}<p>Draft tool. Confirm against the current AAR and OEM manuals before releasing a casting.</p></div>`;
+    if ($('gvLoad')) $('gvLoad').onclick = () => $('gvFile').click();
     if ($('gvOpen')) $('gvOpen').onclick = () => { onlyOpen = !onlyOpen; result(); };
     $('gvCopy').onclick = async () => {
-      const t = [describe(), h, p, '', ...list.map(i => [shortId(i), i.name, i.cond || i.when || '', tracker.length || i.gap ? i.status.t : '', i.status.hits.map(x => x.row.id).join(' '), i.status.k === 'none' && i.buy ? 'Winchester ' + i.buy : ''].filter(Boolean).join(' | '))].join('\n');
+      const t = [describe(), h, p, '', ...list.map(i => [i.status.hits.map(x => x.row.id).join(' ') || (tracker.length ? 'No TS gage' : ''), shortId(i), i.name, i.cond || i.when || '', tracker.length || i.gap ? i.status.t : '', i.status.hits.length ? 'Due ' + date(i.status.hits[0].row.due_date) : '', i.status.k === 'none' && i.buy ? 'Winchester ' + i.buy : ''].filter(Boolean).join(' | '))].join('\n');
       try { await navigator.clipboard.writeText(t); toast('List copied'); } catch (e) { toast('Copy was blocked by the browser'); }
     };
   }
 
-  const needLoad = () => `<div class="gv-panel gv-empty"><b>Load the Gage Tracker first</b>In Google Sheets or Drive, download the Gage Tracker as Excel (.xlsx), then use Update from tracker.</div>`;
+  const needLoad = () => `<div class="gv-panel gv-empty"><b>Load the Gage Tracker first</b>In Google Sheets or Drive, download the Gage Tracker as Excel (.xlsx), then load it here.<br/><button class="gv-btn gv-primary" onclick="document.getElementById('gvFile').click()">Load Gage Tracker</button></div>`;
   const preset = (o, comp) => ({ ...blank(), land: 'reg', ...o, comp, bowl: o.size === '70' ? '14x1-1/8' : '16x1-3/4', year: '2000', liner: 'yes', roof: 'welded', slope: 'cast', wall: 'straight', insert: 'no' });
   function renderCoverage() {
     const b = $('gvBody'); if (!tracker.length) { b.innerHTML = needLoad(); return; }
