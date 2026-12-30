@@ -86,3 +86,6 @@ test('Tracker dates and header parsing', () => {
   assert.equal(r.length, 1); assert.equal(r[0].cal_date, '2026-02-01');
   assert.throws(() => G.trackerFromRows([['a']]), /header/); assert.throws(() => G.trackerFromRows([h, [1, 'X', 'W1'], [1, 'X', 'W2']]), /twice/);
 });
+test('Only ASF and Barber trucks are marked AAR approved', () => {
+  assert.deepEqual(Object.entries(G.FAMILIES).filter(([, f]) => f.aar).map(([k, f]) => k + ' ' + f.aar), ['barber T2 Barber', 'rc T1 ASF', 'ssrc T1 ASF', 'rm T1 ASF', 'mc T1 ASF']);
+});

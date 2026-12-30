@@ -35,9 +35,10 @@ const BOWLS = [
 ];
 
 /* Families: sizes offered and variant choices */
+/* TSRS truck types on the AAR M-214 approval (audit 11/19/2026): T1 ASF, T2 Barber. When AAR adds one, set aar on its family below. */
 const FAMILIES = {
-  barber: { label: 'Barber S-2 (Wabtec SCT)', sizes: ['50', '70', '100', '125'] },
-  rc:     { label: 'Ride Control (ASF)', sizes: ['70', '100', '125'], variants: [
+  barber: { label: 'Barber S-2 (Wabtec SCT)', aar: 'T2 Barber', sizes: ['50', '70', '100', '125'] },
+  rc:     { label: 'Ride Control (ASF)', aar: 'T1 ASF', sizes: ['70', '100', '125'], variants: [
     { id: 'rc70', size: '70', label: '70T Ride Control' },
     { id: 'rc70ll53', size: '70', label: '70T low level, 5 ft 3 in wheel base' },
     { id: 'rc70ll51', size: '70', label: '70T low level, 5 ft 1 in wheel base' },
@@ -45,13 +46,13 @@ const FAMILIES = {
     { id: 'rc9', size: '100', label: '100T, 9 coil' },
     { id: 'rc125', size: '125', label: '125T Grade C, standard rotation stops' },
     { id: 'rc125wl', size: '125', label: '125T Grade C, wide land rotation stops' } ] },
-  ssrc:   { label: 'Super Service Ride Control (ASF)', sizes: ['70', '100'], variants: [
+  ssrc:   { label: 'Super Service Ride Control (ASF)', aar: 'T1 ASF', sizes: ['70', '100'], variants: [
     { id: 'ss70', size: '70', label: '70T, all other patterns' },
     { id: 'ss70p', size: '70', label: '70T, bolster 498 / side frame 496' },
     { id: 'ss100', size: '100', label: '100T, all other patterns' },
     { id: 'ss100p', size: '100', label: '100T, bolster 22444 (C,L,M,N,O,P,R), 22472, 472 / side frame 22470, 470' } ] },
-  rm:     { label: 'RideMaster (ASF)', sizes: ['70', '100'] },
-  mc:     { label: 'Motion Control / Super Service RideMaster (ASF)', sizes: ['70', '100', '125'] },
+  rm:     { label: 'RideMaster (ASF)', aar: 'T1 ASF', sizes: ['70', '100'] },
+  mc:     { label: 'Motion Control / Super Service RideMaster (ASF)', aar: 'T1 ASF', sizes: ['70', '100', '125'] },
   sm:     { label: 'Swing Motion', sizes: ['70', '100', '125'], variants: [
     { id: 'smstd', size: '70', label: '6 x 11 standard' },
     { id: 'smlow', size: '70', label: '6 x 11 low deck' } ] },
