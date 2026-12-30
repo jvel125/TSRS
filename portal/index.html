@@ -31,7 +31,6 @@
       --success:  #219653;
       --stage-prospect:    #5B8DEF;
       --stage-proposal:    #C8972A;
-      --stage-negotiation: #E17A2A;
       --stage-won:         #219653;
       --stage-lost:        #D63031;
       --stage-backlog:     #8A96A8;
@@ -453,8 +452,7 @@ const BOARDS = {
     stages: [
       { id:'prospect',    label:'Prospect',    color:'#5B8DEF' },
       { id:'proposal',    label:'RFQ/Proposal', color:'#C8972A' },
-      { id:'negotiation', label:'Negotiation', color:'#E17A2A' },
-      { id:'closed-won',  label:'Closed Won',  color:'#219653' },
+      { id:'closed-won',  label:'In Process',  color:'#219653' },
       { id:'closed-lost', label:'Closed Lost', color:'#D63031' },
     ],
     pills: [{id:'all',label:'All'},...Object.entries(SERVICES).map(([id,label])=>({id,label})),{id:'overdue',label:'Overdue'}],
@@ -471,7 +469,7 @@ const BOARDS = {
 };
 
 /* Retired stages: cards saved under an old stage show in its replacement column. */
-const RETIRED = { sales: { qualified: 'prospect' }, operations: { review: 'done' } };
+const RETIRED = { sales: { qualified: 'prospect', negotiation: 'proposal' }, operations: { review: 'done' } };
 function normCard(c) { const to = RETIRED[c.board]?.[c.stage]; return to ? { ...c, stage: to } : c; }
 
 const AVS = { JV:{i:'JV',c:'av-navy'}, AV:{i:'AV',c:'av-green'}, RR:{i:'RR',c:'av-plum'}, LN:{i:'LN',c:'av-gold'}, ER:{i:'ER',c:'av-blue'} };
@@ -654,7 +652,7 @@ function renderBoard() {
     board.appendChild(col);
   });
   const bc = cards.filter(c=>c.board===activeBoard);
-  const active = bc.filter(c=>!['closed-won','closed-lost','done'].includes(c.stage));
+  const active = bc.filter(c=>!['closed-lost','done'].includes(c.stage));
   const tv = active.reduce((s,c)=>s+(Number(c.value)||0),0);
   document.getElementById('pageMeta').textContent=`${active.length} active · ${money(tv)||'$0'} in progress`;
 }
@@ -698,7 +696,7 @@ function renderKPI() {
     const tv=bc.reduce((s,c)=>s+(Number(c.value)||0),0);
     const won=bc.filter(c=>c.stage==='closed-won');
     const wv=won.reduce((s,c)=>s+(Number(c.value)||0),0);
-    tiles=[{v:bc.length,l:'Leads',cls:''},{v:money(tv)||'$0',l:'Pipeline Value',cls:'accent'},{v:won.length,l:'Closed Won',cls:'green'},{v:money(wv)||'$0',l:'Won Value',cls:'accent'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
+    tiles=[{v:bc.length,l:'Leads',cls:''},{v:money(tv)||'$0',l:'Pipeline Value',cls:'accent'},{v:won.length,l:'In Process',cls:'green'},{v:money(wv)||'$0',l:'In Process Value',cls:'accent'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
   } else {
     tiles=[{v:bc.length,l:'Tasks',cls:''},{v:bc.filter(c=>c.stage==='inprog').length,l:'In Progress',cls:''},{v:bc.filter(c=>c.stage==='blocked').length,l:'Blocked',cls:bc.filter(c=>c.stage==='blocked').length?'red':''},{v:bc.filter(c=>c.stage==='done').length,l:'Completed',cls:'green'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
   }
