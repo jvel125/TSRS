@@ -260,6 +260,7 @@
     }
     @media (max-width: 600px) { .nav-search { display: none; } .sync-label { display: none; } }
   </style>
+  <link rel="stylesheet" href="/portal/gages.css"/>
 </head>
 <body>
 
@@ -268,6 +269,7 @@
   <div class="nav-tabs">
     <button class="nav-tab active" id="tabSales" onclick="switchBoard('sales')">Sales</button>
     <button class="nav-tab" id="tabOps" onclick="switchBoard('operations')">Operations</button>
+    <button class="nav-tab" id="tabGages" onclick="switchBoard('gages')">Gages</button>
   </div>
   <div class="nav-search">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -321,6 +323,8 @@
 <div class="board-wrap" id="boardWrap">
   <div class="board" id="board"></div>
 </div>
+
+<main class="gv" id="gageView"></main>
 
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
@@ -377,6 +381,8 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/portal/gage-data.js"></script>
+<script src="/portal/gages.js"></script>
 <script>
 /* ── SUPABASE CONFIG — replace with your project values ── */
 const SUPABASE_URL = 'https://rymjufmsosfbattorgcx.supabase.co';
@@ -444,6 +450,7 @@ async function initSupabase() {
 let realtimeChan = null;
 async function startBoard(session) {
   hideLogin(session);
+  GageUI.load();
   try { localStorage.removeItem('tsrs_v3'); } catch(e) {}
   try {
     const { data, error } = await sb.from('cards').select('*');
@@ -457,7 +464,7 @@ async function startBoard(session) {
 
 /* ── SIGN-IN ── */
 function showLogin() {
-  cards = []; renderAll();
+  cards = []; renderAll(); GageUI.clear();
   if (realtimeChan) { sb.removeChannel(realtimeChan); realtimeChan = null; }
   document.getElementById('loginGate').classList.add('show');
   document.getElementById('btnSignOut').style.display = 'none';
@@ -653,6 +660,9 @@ function renderPills() {
 
 /* ── BOARD SWITCH ── */
 function switchBoard(board) {
+  document.getElementById('tabGages').classList.toggle('active',board==='gages');
+  GageUI.show(board==='gages');
+  if (board==='gages') { ['tabSales','tabOps'].forEach(t=>document.getElementById(t).classList.remove('active')); return; }
   activeBoard=board; activeFilter='all';
   document.getElementById('tabSales').classList.toggle('active',board==='sales');
   document.getElementById('tabOps').classList.toggle('active',board==='operations');

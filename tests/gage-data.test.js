@@ -1,0 +1,87 @@
+// Run: node --test tests/*.test.js
+const test = require('node:test'), assert = require('node:assert');
+const G = require('../portal/gage-data.js');
+const ids = (o, f = () => true) => G.required({ year: 2000, liner: 'yes', roof: 'welded', slope: 'cast', wall: 'straight', insert: 'no', bowl: '16x1-3/4', ...o }).items.filter(i => /^OEM/.test(i.group) && f(i)).map(i => i.gap ? 'GAP' : i.id).join(' ');
+const bol = o => ids({ comp: 'bolster', ...o }), sf = o => ids({ comp: 'sideframe', ...o });
+
+test('Ride Control and SSRC dash selection matches the Amsted tables', () => {
+  const rc = (variant, size) => ({ family: variant.startsWith('ss') ? 'ssrc' : 'rc', variant, size });
+  assert.equal(bol(rc('rc70', '70')), '1-7927-1 1-8062-2 1-8985-1 1-8982-4 1-8986-2 1-8988-2');
+  assert.equal(bol(rc('rc70ll53', '70')), '1-7927-2 1-8062-3 1-8985-1 1-8982-4 1-8986-2 1-8988-2');
+  assert.equal(bol(rc('rc70ll51', '70')), '1-7927-4 1-8062-3 1-9031-1 1-8982-2 1-8986-1 1-8988-1');
+  assert.equal(bol(rc('rc78', '100')), '1-7927-1 1-8062-2 1-8985-2 1-8982-4 1-8986-3 1-8988-3');
+  assert.equal(bol(rc('rc9', '100')), '1-7927-1 1-8062-2 1-8985-3 1-8982-4 1-8986-4 1-8988-4');
+  assert.equal(bol(rc('rc125', '125')), '1-7927-1 1-8062-2 1-8985-2 1-8982-4 1-8986-3 1-8988-3');
+  assert.equal(bol(rc('rc125wl', '125')), '1-7927-1 1-8062-2 1-8985-3 1-8982-6 1-8987-1 1-8988-5');
+  assert.equal(bol(rc('ss70', '70')), '1-7927-1 1-8062-1 1-8985-5 1-8982-8 1-8986-4 1-8987-3 1-8988-7');
+  assert.equal(bol(rc('ss100', '100')), '1-7927-1 1-8062-1 1-8985-1 1-8982-8 1-8986-4 1-8988-4');
+  assert.equal(bol(rc('ss100p', '100')), '1-7927-1 1-8062-1 1-8985-1 1-8982-9 1-8987-1 1-8988-4');
+  assert.equal(sf(rc('rc70', '70')), '1-8989-2 1-8990-2 1-8991-2 1-8992-2');
+  assert.equal(sf(rc('rc78', '100')), '1-8989-2 1-8990-3 1-8991-3 1-8992-3');
+  assert.equal(sf(rc('rc9', '100')), '1-8989-2 1-8990-4 1-8991-4 1-8992-4');
+  assert.equal(sf(rc('rc125wl', '125')), '1-8989-4 1-8990-6 1-8991-4');
+  assert.equal(sf(rc('ss70', '70')), '1-8989-5 1-8990-9 1-8991-2 1-8992-4');
+  assert.equal(sf(rc('ss100', '100')), '1-8989-5 1-8990-7 1-8991-4 1-8992-4');
+  assert.equal(sf(rc('ss100p', '100')), '1-8989-6 1-8990-6 1-8991-4');
+});
+test('Slope wear plates switch the construction point gage', () => {
+  assert.match(bol({ family: 'rc', size: '100', variant: 'rc9', slope: 'plate' }), /1-9025-3/);
+  assert.match(bol({ family: 'rc', size: '100', variant: 'rc9', slope: '' }), /1-8985-3 1-9025-3/);
+  assert.match(bol({ family: 'ssrc', size: '70', variant: 'ss70', slope: 'plate' }), /GAP/);
+});
+test('Cast date picks the gib gage, and an unknown date lists both', () => {
+  const b = { family: 'barber', size: '100', stab: 'C', land: 'reg' };
+  assert.match(bol({ ...b, year: 1987 }), /SK-1504-2A/); assert.match(bol({ ...b, year: 1986 }), /SK-1504-2B/); assert.match(bol({ ...b, year: '' }), /SK-1504-2B SK-1504-2A/);
+  assert.match(bol({ family: 'rc', size: '70', variant: 'rc70ll51', year: 1993 }), /1-8982-1 1-8982-2/);
+});
+test('Barber selection matches the SCT tables', () => {
+  const b = (stab, size, land = 'reg') => ({ family: 'barber', stab, size, land });
+  assert.equal(bol(b('C', '100', 'comb')), 'SK-1689-6 SK-2546-1 SK-1504-6A');
+  assert.equal(bol(b('A', '70', 'wl')), 'SK-1689-3 SK-2546-1 SK-1504-10A');
+  assert.equal(bol(b('B', '70', 'd4')), 'SK-1689-10 SK-2546-1 SK-1504-4A');
+  assert.equal(bol(b('D', '100')), 'SK-1689-8 SK-2546-2 SK-1504-13');
+  assert.equal(bol(b('HD', '100')), 'SK-1689-7 SK-2546-3 SK-1504-11');
+  assert.equal(bol(b('9C', '100')), 'SK-1689-11 SK-2546-4 SK-1504-11');
+  assert.equal(bol(b('E', '100')), 'SK-2527-1 SK-2548 SK-2264-2');
+  assert.equal(bol(b('E', '70')), 'SK-2527-2 SK-2548 SK-2264-1');
+  assert.equal(bol(b('C', '125')), 'SK-1689-4 SK-2546-6 SK-1504-3A');
+  assert.equal(bol(b('HD', '125')), 'SK-1689-9 SK-2546-5 SK-1504-12');
+  assert.equal(bol(b('9C', '125')), 'GAP GAP GAP');
+  const col = { 'C 50': 'SK-1503-1', 'C 70': 'SK-1503-4', 'C 100': 'SK-1503-4', 'C 125': 'SK-1560-1', 'D 100': 'SK-1503-7', '9C 100': 'SK-1503-7', 'HD 100': 'SK-1432', 'HD 125': 'SK-1560-2', 'E 70': 'SK-2265', 'E 100': 'SK-2524', 'HD 70': 'GAP', '9C 125': 'GAP' };
+  for (const k in col) { const [s, z] = k.split(' '); assert.equal(sf(b(s, z)), col[k], k); }
+});
+test('Casting codes decode', () => {
+  const d = c => { const r = G.decodeCode(c); return r.ok ? [r.set.comp, r.set.family, r.size, r.set.stab, r.set.land, r.set.bowl].join('|') : r.msg; };
+  assert.equal(d('B9S-21EA-BX'), 'bolster|barber|100|C|lpc|14x1-1/8');
+  assert.equal(d('b9s 58'), 'bolster|barber|100|A|reg|16x1-3/4');
+  assert.equal(d('B9S-BC'), 'bolster|barber|100|C|comb|16x2'); // chart alias of AW
+  assert.equal(d('F9S-05BN-UA'), 'sideframe|barber|100|C|lpc|');
+  assert.equal(d('FGS03'), 'sideframe|barber|125|HD|reg|');
+  assert.equal(G.decodeCode('F9S').ok, false); assert.equal(G.decodeCode('X9S01').ok, false); assert.equal(G.decodeCode('F8S01').ok, false);
+  assert.ok(G.decodeCode('F9A01').pick); assert.ok(G.decodeCode('B9SSA').partial); assert.ok(G.decodeCode('F9SZZ').partial);
+});
+test('No bolster design code sits under two bowl sizes, and aliases resolve', () => {
+  for (const z in G.BO) { const all = Object.values(G.BO[z]).flatMap(Object.keys); assert.equal(new Set(all).size, all.length, z); }
+  const nine = Object.values(G.BO['9']).flatMap(Object.keys);
+  for (const a in G.ALIAS9) { assert.ok(!nine.includes(a), a); assert.ok(nine.includes(G.ALIAS9[a]), a); }
+});
+test('Every offered truck and size gives a list', () => {
+  for (const [n, o] of G.COVERAGE) for (const comp of ['bolster', 'sideframe', 'both']) { const r = G.required({ ...o, comp, bowl: '16x2' }); assert.ok(!r.error && r.items.length > 5, n); r.items.forEach(i => assert.ok(!/undefined|NaN|null/.test(JSON.stringify([i.id, i.name, i.src])), n + JSON.stringify(i))); }
+});
+const T = new Date('2026-06-01T00:00:00'), row = x => ({ id: 'X-1', w_no: 'W841-2', oem_no: '', serial: '', description: '', cal_date: '2026-01-05', in_service_date: '2026-02-01', due_date: '2028-02-01', ...x });
+test('Gage states', () => {
+  const s = x => G.matchGage('1-8985-2', [row(x)], T).k;
+  assert.equal(s({}), 'ok'); assert.equal(s({ in_service_date: '' }), 'shelf'); assert.equal(s({ due_date: '2026-05-01' }), 'overdue'); assert.equal(s({ due_date: '2026-06-20' }), 'soon');
+  assert.equal(s({ cal_date: '2018-01-01' }), 'check'); assert.equal(s({ cal_date: '5/28/0205' }), 'check'); assert.equal(s({ due_date: '2//2028' }), 'check'); assert.equal(s({ w_no: 'W841-3' }), 'none');
+  assert.equal(G.matchGage('1-8982-4', [row({ w_no: 'W862-2' })], T).k, 'verify');
+  assert.equal(G.matchGage('1-8989-2', [row({ w_no: 'W857-2', oem_no: '1-8982-2' })], T).k, 'ok'); // W number wins over a mistyped OEM number
+  assert.equal(G.matchGage('1-9201', [row({ w_no: '', oem_no: '1-9201' })], T).k, 'ok');
+  assert.equal(G.matchGage('1-8985-2', [row({ in_service_date: '' }), row({ id: 'X-2' })], T).k, 'ok'); // best copy wins
+});
+test('Tracker dates and header parsing', () => {
+  assert.equal(G.cleanDate(46054), '2026-02-01'); assert.equal(G.cleanDate('2/1/28'), '2028-02-01'); assert.equal(G.cleanDate('2//2028'), '2//2028'); assert.equal(G.cleanDate('5/28/0205'), '5/28/0205');
+  const h = ['COUNT:', 'TS Unique ID#', 'GAGE TYPE:', 'OEM #', 'ID #:', 'GAGE GROUP:', 'CALIBRATION DATE:', 'IN SERVICE DATE:', 'DUE DATE:', 'CALIBRATED BY:'];
+  const r = G.trackerFromRows([[], h, [1, 'X-1', 'W678', 'EC-1200', 'S1', 'Roof', 46054, '', '', 'W'], [2, 'X-2']]);
+  assert.equal(r.length, 1); assert.equal(r[0].cal_date, '2026-02-01');
+  assert.throws(() => G.trackerFromRows([['a']]), /header/); assert.throws(() => G.trackerFromRows([h, [1, 'X', 'W1'], [1, 'X', 'W2']]), /twice/);
+});

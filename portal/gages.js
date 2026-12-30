@@ -1,0 +1,198 @@
+/* Gage verification view. Rules live in gage-data.js; the tracker lives behind sign-in (Supabase "gages" table). */
+const GageUI = (() => {
+  const G = GageRules, LS = 'tsrs_gages_v1', $ = id => document.getElementById(id);
+  const FIELDS = ['id', 'w_no', 'oem_no', 'serial', 'description', 'cal_date', 'in_service_date', 'due_date', 'calibrated_by'];
+  const blank = () => ({ comp: 'bolster', family: '', size: '', variant: '', stab: '', land: 'reg', year: '', bowl: '', liner: '', slope: '', wall: '', insert: '', roof: '' });
+  let tracker = [], stamp = '', where = '', view = 'check', sel = blank(), dec = null, onlyOpen = false, q = '', built = false, seq = 0;
+
+  /* ── DATA ── */
+  async function load() {
+    const my = ++seq; tracker = []; where = ''; stamp = '';
+    const { data, error } = await sb.from('gages').select('*').order('id');
+    if (my !== seq) return;
+    if (!error) { tracker = data || []; where = 'shared'; stamp = tracker.reduce((m, r) => r.updated_at > m ? r.updated_at : m, ''); }
+    else {
+      /* Table not created yet: keep the tracker in this browser only, so the draft can still be used */
+      where = /PGRST205|42P01/.test(error.code || '') ? 'local' : 'error';
+      if (where === 'local') try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) { tracker = s.rows; stamp = s.at; } } catch (e) {}
+    }
+    if (built) render();
+  }
+  function clear() { seq++; tracker = []; stamp = ''; where = ''; sel = blank(); dec = null; q = ''; try { localStorage.removeItem(LS); } catch (e) {} if (built) { build(); render(); } }
+
+  async function unzip(buf, names) {
+    const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {}; let e = buf.byteLength - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('That is not an Excel (.xlsx) file.');
+    let p = dv.getUint32(e + 16, true);
+    for (let n = dv.getUint16(e + 10, true); n--;) {
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), lo = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+      if (!names.test(name)) continue;
+      const at = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u8.slice(at, at + size);
+      out[name] = method === 0 ? new TextDecoder().decode(raw) : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    return out;
+  }
+  async function readTracker(file) {
+    const z = await unzip(await file.arrayBuffer(), /^xl\/(sharedStrings\.xml|worksheets\/[^/]+\.xml)$/);
+    const sheets = Object.keys(z).filter(k => /worksheets/.test(k)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })); let err;
+    for (const s of sheets) try { return G.trackerFromRows(G.sheetRows(z[s], z['xl/sharedStrings.xml'])); } catch (e) { err = err && !/header row/.test(err.message) ? err : e; }
+    throw err || new Error('No sheets found in that file.');
+  }
+  async function upload(input) {
+    const f = input.files[0]; input.value = ''; if (!f) return;
+    try {
+      const rows = await readTracker(f), at = new Date().toISOString(), keep = new Set(rows.map(r => r.id)), gone = tracker.filter(r => !keep.has(r.id)).map(r => r.id);
+      if (gone.length && !confirm(`This file has ${rows.length} gages and no longer lists ${gone.length} now in the portal (${gone.slice(0, 5).join(', ')}${gone.length > 5 ? ', …' : ''}). Remove them from the portal?`)) return;
+      const clean = rows.map(r => ({ ...Object.fromEntries(FIELDS.map(k => [k, r[k]])), updated_at: at }));
+      if (where === 'shared') {
+        const { error } = await sb.from('gages').upsert(clean); if (error) throw new Error('Could not save to the portal: ' + error.message);
+        if (gone.length) { const d = await sb.from('gages').delete().in('id', gone); if (d.error) throw new Error('Gages saved, but old rows were not removed: ' + d.error.message); }
+      } else if (where === 'local') localStorage.setItem(LS, JSON.stringify({ rows: clean, at }));
+      else throw new Error('The portal could not reach the gage table. Reload and try again.');
+      tracker = clean; stamp = at; render(); toast(`${rows.length} gages loaded`);
+    } catch (e) { console.error(e); alert(e.message); if (where === 'shared') load(); }
+  }
+
+  /* ── VIEW ── */
+  const opts = (list, v, first) => (first ? `<option value="">${first}</option>` : '') + list.map(o => `<option value="${o.id}"${o.id === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+  const field = (label, html) => `<div><label>${label}${html}</label></div>`;
+  const pick = (k, label, list, first) => field(label, `<select data-k="${k}">${opts(list, sel[k], first)}</select>`);
+  const fmtDate = s => s ? new Date(s.length === 10 ? s + 'T00:00:00' : s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+
+  function build() {
+    $('gageView').innerHTML = `
+      <div class="gv-head"><span class="page-title">Gage Verification</span><span class="gv-draft">Draft</span>
+        <div class="gv-seg" id="gvTabs"><button data-v="check">Check a casting</button><button data-v="coverage">Coverage</button><button data-v="tracker">Tracker</button></div>
+        <div class="gv-tracker"><span id="gvStamp"></span><button class="gv-btn" id="gvUp">Update from tracker</button><input type="file" id="gvFile" accept=".xlsx" hidden/></div></div>
+      <div class="gv-body" id="gvBody"></div>`;
+    $('gvTabs').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; render(); } };
+    $('gvUp').onclick = () => $('gvFile').click();
+    $('gvFile').onchange = e => upload(e.target);
+    built = true;
+  }
+  function render() {
+    $('gvTabs').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === view); b.setAttribute('aria-pressed', b.dataset.v === view); });
+    $('gvStamp').textContent = tracker.length ? `${tracker.length} gages, updated ${fmtDate(stamp)}${where === 'local' ? ' (this browser only)' : ''}` : where === 'error' ? 'Could not load the gage table' : where ? 'No tracker loaded yet' : 'Loading…';
+    ({ check: renderCheck, coverage: renderCoverage, tracker: renderTracker })[view]();
+  }
+
+  function renderCheck() {
+    const b = $('gvBody');
+    b.innerHTML = `<div class="gv-check"><div class="gv-panel gv-form-panel"><form class="gv-form" id="gvForm" onsubmit="return false">
+        <div><label for="gvCode">AAR casting code</label><input id="gvCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="B9S-58" value="${esc(dec ? dec.raw : '')}"/><div class="gv-msg" id="gvMsg"></div></div>
+        <div id="gvPicks" style="display:grid;gap:13px"></div>
+        <button type="button" class="gv-btn" id="gvReset">Start over</button></form></div>
+      <div class="gv-panel" id="gvOut"></div></div>`;
+    $('gvCode').oninput = e => { const v = e.target.value; dec = G.decodeCode(v); if (dec) dec.raw = v; if (dec && dec.ok) sel = { ...blank(), year: sel.year, liner: sel.liner, roof: sel.roof, ...dec.set }; picks(); result(); };
+    $('gvReset').onclick = () => { sel = blank(); dec = null; renderCheck(); };
+    $('gvPicks').onchange = e => { const k = e.target.dataset.k; if (k) set(k, e.target.value); };
+    $('gvPicks').onclick = e => { const c = e.target.closest('[data-comp]'); if (c) set('comp', c.dataset.comp); };
+    picks(); result();
+  }
+  function set(k, v) {
+    sel[k] = v;
+    if (k === 'family') { sel.variant = ''; sel.stab = ''; if (v && !G.FAMILIES[v].sizes.includes(sel.size)) sel.size = G.FAMILIES[v].sizes.length === 1 ? G.FAMILIES[v].sizes[0] : ''; }
+    if (k === 'size') sel.variant = '';
+    picks(); result();
+  }
+  function picks() {
+    const F = G.FAMILIES[sel.family], m = $('gvMsg'), act = document.activeElement && document.activeElement.dataset.k;
+    m.className = 'gv-msg' + (dec ? dec.ok && !dec.partial ? ' good' : ' warn' : '');
+    m.textContent = !dec ? 'First 5 characters are enough. Example: F9S-07 or B9S-58.' : [dec.ok && !dec.partial ? describe() + (dec.alias ? ` (chart redirects to ${dec.alias})` : '') + '.' : '', dec.msg].filter(Boolean).join(' ');
+    let h = `<div class="gv-seg">${[['bolster', 'Bolster'], ['sideframe', 'Side frame'], ['both', 'Both']].map(([k, l]) => `<button type="button" data-comp="${k}" class="${sel.comp === k ? 'on' : ''}" aria-pressed="${sel.comp === k}">${l}</button>`).join('')}</div>`;
+    h += pick('family', 'Truck type', Object.entries(G.FAMILIES).map(([id, f]) => ({ id, label: f.label })), 'Pick a truck type');
+    if (F) {
+      h += pick('size', 'Capacity and bearing', G.SIZES.filter(s => F.sizes.includes(s.id)), 'Pick a size');
+      if (sel.family === 'barber') { h += pick('stab', 'Stabilizer', G.STABS, 'Pick a stabilizer');
+        if ('ABC'.includes(sel.stab || '-')) h += pick('land', 'Column land', G.LANDS); }
+      const vs = (F.variants || []).filter(v => v.size === sel.size);
+      if (vs.length) h += pick('variant', 'Version', vs, 'Pick a version');
+      const unsure = 'Not sure (list both)';
+      if (sel.comp !== 'sideframe') {
+        h += pick('bowl', 'Center bowl', G.BOWLS, 'Pick a bowl size');
+        h += pick('liner', 'Horizontal bowl liner', [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }], unsure);
+        if (sel.family === 'rc' || sel.family === 'ssrc' || (sel.family === 'barber' && 'ABC'.includes(sel.stab || '-'))) h += field('Year cast', `<input data-k="year" type="number" inputmode="numeric" min="1950" max="2099" placeholder="Not sure" value="${esc(sel.year)}"/>`);
+        if (sel.family === 'rc' || sel.family === 'ssrc') h += pick('slope', 'Pocket slope', [{ id: 'cast', label: 'As cast' }, { id: 'plate', label: 'Slope wear plate' }], unsure);
+        if (sel.family === 'barber') {
+          if (['D', 'HD', '9C'].includes(sel.stab)) h += pick('wall', 'Outboard pocket sidewall', [{ id: 'straight', label: 'Straight' }, { id: 'angled', label: 'Angled (single piece iron wedge)' }], unsure);
+          h += pick('insert', 'Split wedge inserts', [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }], 'Not sure (list if applicable)');
+        }
+      }
+      if (sel.comp !== 'bolster') h += pick('roof', 'Pedestal roof liner', [{ id: 'welded', label: 'Welded' }, { id: 'snap', label: 'Snap-on' }], unsure);
+    }
+    $('gvPicks').innerHTML = h;
+    if (act) { const el = $('gvPicks').querySelector(`[data-k="${act}"]`); if (el) el.focus(); }
+  }
+  function describe() {
+    const F = G.FAMILIES[sel.family]; if (!F) return '';
+    const s = G.SIZES.find(x => x.id === sel.size), v = (F.variants || []).find(x => x.id === sel.variant), st = G.STABS.find(x => x.id === sel.stab), l = G.LANDS.find(x => x.id === sel.land);
+    return [sel.family === 'barber' ? 'Barber' + (st ? ' ' + st.label : '') : F.label, v ? v.label : s ? s.label : '', st && 'ABC'.includes(sel.stab) ? l.label.toLowerCase() : '',
+      { bolster: 'bolster', sideframe: 'side frame', both: 'bolster and side frame' }[sel.comp], sel.comp !== 'sideframe' && sel.bowl ? G.BOWLS.find(b => b.id === sel.bowl).label + ' bowl' : ''].filter(Boolean).join(', ');
+  }
+  function verdict(s) {
+    const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+    if (!tracker.length) return ['', `${pl(s.total, 'gage', 'gages')} required`, 'Load the Gage Tracker to see what TSRS owns and what is in service.'];
+    const parts = [s.shelf && `${s.shelf} owned but not in service`, s.overdue && `${s.overdue} overdue for calibration`, s.verify && `${s.verify} on hand but the marking must be read`, s.none && `${s.none} not owned`, s.gaps && `${pl(s.gaps, 'check has', 'checks have')} no listed gage or size yet`].filter(Boolean);
+    const warn = s.warn ? ` ${pl(s.warn, 'in-service gage has', 'in-service gages have')} a calibration date to check.` : '';
+    if (!parts.length) return s.warn ? ['wa', 'All required gages are in service', warn.trim()] : ['ok', 'Ready: all required gages are in service', `${s.total} of ${s.total} required gages in service and in date.`];
+    return ['no', `Not ready: ${s.ready} of ${s.total} required gages in service`, parts.join(', ') + '.' + warn];
+  }
+  const shortId = i => i.gap ? 'None listed' : i.label && !/^(SK|1-|EC-\d{4}(-\d)?$)/.test(i.id) ? i.label : i.id.replace(/^EC-1157.*/, 'EC-1157-A');
+  function rowHTML(i) {
+    const s = i.status, own = s.hits.map(h => `<div class="gv-sub"><b>${esc(h.row.id)}</b> ${esc([h.row.w_no, h.row.serial].filter(Boolean).join(', '))}${h.k === 'verify' ? `<br>${esc(h.state.t)}` : h.state.k === 'shelf' ? '' : `<br>Calibrated ${esc(h.row.cal_date || 'no date')}, due ${esc(h.row.due_date || 'no date')}`}</div>`).join('');
+    const have = tracker.length > 0;
+    return `<div class="gv-row"><div class="gv-no">${esc(shortId(i))}${i.aar && i.aar !== i.id ? `<small>Covers ${esc(i.aar)}</small>` : ''}</div>
+      <div><div class="gv-name">${esc(i.name)}</div>${i.cond || i.when ? `<div class="gv-sub when">${esc(i.cond || i.when)}</div>` : ''}${i.why ? `<div class="gv-sub">${esc(i.why)}</div>` : ''}${i.note ? `<div class="gv-sub">${esc(i.note)}</div>` : ''}<div class="gv-src">${esc(i.src)}</div></div>
+      <div class="gv-stat">${have || i.gap ? `<span class="gv-chip ${s.k}">${esc(s.t)}</span>${own}` : ''}${(!have || s.k === 'none') && i.buy ? `<div class="gv-sub">Winchester ${esc(i.buy)}${/X$/.test(i.buy) ? ', state the size or OEM number' : ''}</div>` : ''}</div></div>`;
+  }
+  function result() {
+    const o = $('gvOut'), r = G.evaluate(sel, tracker);
+    if (r.error) { o.innerHTML = `<div class="gv-empty"><b>${sel.family ? esc(r.error) : 'Which casting are you reconditioning?'}</b>Enter the AAR casting code, or pick the truck details, to list every gage it needs.</div>`; return; }
+    const [cls, h, p] = verdict(r.sum), done = i => !i.gap && G.USABLE.has(i.status.k), list = onlyOpen && tracker.length ? r.items.filter(i => !done(i)) : r.items, groups = [...new Set(list.map(i => i.group))];
+    o.innerHTML = `<div class="gv-verdict"><div><h2 class="${cls}">${esc(h)}</h2><p>${esc(p)}</p><p>${esc((dec && dec.ok ? dec.raw.toUpperCase() + ': ' : '') + describe())}</p></div>
+        <div class="acts">${tracker.length ? `<button class="gv-btn" id="gvOpen" aria-pressed="${onlyOpen}">${onlyOpen ? 'Show all' : 'Only what needs action'}</button>` : ''}<button class="gv-btn" id="gvCopy">Copy list</button><button class="gv-btn" onclick="print()">Print</button></div></div>
+      ${groups.map(g => `<div class="gv-group">${esc(g)}</div>${list.filter(i => i.group === g).map(rowHTML).join('')}`).join('') || '<div class="gv-empty">Nothing needs action.</div>'}
+      <div class="gv-notes">${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}<p>Draft tool. Confirm against the current AAR and OEM manuals before releasing a casting.</p></div>`;
+    if ($('gvOpen')) $('gvOpen').onclick = () => { onlyOpen = !onlyOpen; result(); };
+    $('gvCopy').onclick = async () => {
+      const t = [describe(), h, p, '', ...list.map(i => [shortId(i), i.name, i.cond || i.when || '', tracker.length || i.gap ? i.status.t : '', i.status.hits.map(x => x.row.id).join(' '), i.status.k === 'none' && i.buy ? 'Winchester ' + i.buy : ''].filter(Boolean).join(' | '))].join('\n');
+      try { await navigator.clipboard.writeText(t); toast('List copied'); } catch (e) { toast('Copy was blocked by the browser'); }
+    };
+  }
+
+  const needLoad = () => `<div class="gv-panel gv-empty"><b>Load the Gage Tracker first</b>In Google Sheets or Drive, download the Gage Tracker as Excel (.xlsx), then use Update from tracker.</div>`;
+  const preset = (o, comp) => ({ ...blank(), ...o, comp, bowl: o.size === '70' ? '14x1-1/8' : '16x1-3/4', year: '2000', liner: 'yes', roof: 'welded', slope: 'cast', wall: 'straight', insert: 'no' });
+  function renderCoverage() {
+    const b = $('gvBody'); if (!tracker.length) { b.innerHTML = needLoad(); return; }
+    const buy = {}, idle = {};
+    const cell = (n, o, comp, idx) => { const r = G.evaluate(preset(o, comp), tracker), s = r.sum;
+      r.items.filter(i => !i.support && !i.cond && !i.gap).forEach(i => { const m = i.status.k === 'none' ? buy : i.status.k === 'shelf' || i.status.k === 'overdue' ? idle : null; if (m) (m[i.id] = m[i.id] || { i, n: new Set() }).n.add(n); });
+      const pc = x => x / s.total * 100, t = [s.shelf + s.overdue && `${s.shelf + s.overdue} to put in service`, s.verify && `${s.verify} to verify`, s.none && `${s.none} to buy`, s.gaps && `${s.gaps} not listed`, s.warn && `${s.warn} in service with a date to check`].filter(Boolean).join(', ');
+      return `<td><button class="gv-link" data-i="${idx}" data-c="${comp}">${s.ready} of ${s.total} in service</button><div class="gv-bar" aria-hidden="true"><i class="a" style="width:${pc(s.ready)}%"></i><i class="b" style="width:${pc(s.shelf + s.overdue)}%"></i><i class="v" style="width:${pc(s.verify)}%"></i><i class="c" style="width:${pc(s.none)}%"></i></div><div class="gv-sub">${t || 'Ready'}</div></td>`; };
+    const rows = G.COVERAGE.map(([n, o], x) => `<tr><td><b>${esc(n)}</b></td>${cell(n, o, 'bolster', x)}${cell(n, o, 'sideframe', x)}</tr>`).join('');
+    const top = (m, last) => Object.values(m).sort((a, c) => c.n.size - a.n.size || a.i.id.localeCompare(c.i.id)).map(({ i, n }) => `<tr><td class="n"><b>${esc(shortId(i))}</b></td><td>${esc(i.name)}</td><td class="n">${esc(last(i))}</td><td class="n">${n.size}</td></tr>`).join('');
+    const tbl = (t, lead, h, m, last) => `<div class="gv-panel"><div class="gv-title">${t} (${Object.keys(m).length})</div><div class="gv-lead">${lead}</div><div class="gv-scroll"><table><thead><tr><th>Gage</th><th>Use</th><th>${h}</th><th>Trucks</th></tr></thead><tbody>${top(m, last)}</tbody></table></div></div>`;
+    b.innerHTML = `<div class="gv-stack"><div class="gv-panel"><div class="gv-title">What TSRS can gage today</div><div class="gv-lead">Assumes a casting made after 1993, 14 in bowl on 70 ton and 16 x 1 3/4 on larger, lined bowl, welded roof liner and as-cast slope. Open any cell for the full list.
+        <div class="gv-key" style="margin-top:8px"><span><i style="background:#219653"></i>In service</span><span><i style="background:#E9A13B"></i>Owned, not in service</span><span><i style="background:#5B8DEF"></i>Read marking</span><span><i style="background:#D63031"></i>Not owned</span></div></div>
+        <div class="gv-scroll"><table><thead><tr><th>Truck</th><th>Bolster</th><th>Side frame</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="gv-two">${tbl('Owned, needs to go in service', 'Calibrate and date these first. Trucks is how many of the rows above need the gage.', 'TSRS ID', idle, i => i.status.hits.map(h => h.row.id).join(', '))}
+        ${tbl('Not owned', 'Needed by at least one truck above. Buy only for trucks TSRS plans to run.', 'Winchester', buy, i => i.buy || 'Ask OEM')}</div></div>`;
+    b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { sel = preset(G.COVERAGE[x.dataset.i][1], x.dataset.c); dec = null; view = 'check'; render(); $('gageView').scrollTop = 0; scrollTo(0, 0); });
+  }
+
+  function renderTracker() {
+    const b = $('gvBody'); if (!tracker.length) { b.innerHTML = needLoad(); return; }
+    const issues = G.auditTracker(tracker);
+    b.innerHTML = `<div class="gv-stack"><div class="gv-panel"><div class="gv-title">Fix in the tracker (${issues.length})</div><div class="gv-lead">Correct these in the Gage Tracker sheet, then update the portal.</div><div class="gv-scroll"><table><tbody>${issues.map(i => `<tr><td class="n"><b>${esc(i.id)}</b></td><td>${esc(i.msg)}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="gv-panel"><div class="gv-title">All gages</div><div class="gv-lead"><input class="gv-search" id="gvQ" aria-label="Search gages" placeholder="Search by ID, W number, OEM number or description" value="${esc(q)}"/></div><div class="gv-scroll"><table><thead><tr><th>ID</th><th>Gage</th><th>Identified as</th><th>Description</th><th>Calibrated</th><th>Due</th><th>Status</th></tr></thead><tbody id="gvRows"></tbody></table></div></div></div>`;
+    const fill = () => { const t = q.toLowerCase(); $('gvRows').innerHTML = tracker.filter(r => !t || FIELDS.some(k => String(r[k] || '').toLowerCase().includes(t))).map(r => { const m = G.identify(r), s = G.gageState(r);
+      return `<tr><td class="n"><b>${esc(r.id)}</b></td><td class="n">${esc(r.w_no)}</td><td>${esc(m.ids.join(', ').replace(/BOWL-(GO|SCRAP|DIA|DEPTH)/g, 'Bowl'))}${m.ids.length && !m.sure ? '?' : ''}</td><td>${esc(r.description)}</td><td class="n">${esc(r.cal_date)}</td><td class="n">${esc(r.due_date)}</td><td class="n"><span class="gv-chip ${s.k}">${esc(s.t)}</span></td></tr>`; }).join('') || '<tr><td colspan="7">No gages match.</td></tr>'; };
+    $('gvQ').oninput = e => { q = e.target.value; fill(); }; fill();
+  }
+
+  function show(on) { document.body.classList.toggle('gage-mode', on); if (on) { if (!built) build(); render(); } }
+  return { load, clear, show };
+})();
