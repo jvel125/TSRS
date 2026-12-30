@@ -144,41 +144,50 @@
     .card-del { position: absolute; top: 8px; right: 8px; border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 11px; padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; }
     .card:hover .card-del { opacity: 1; }
     .card-del:hover { background: #fde8e8; color: var(--danger); }
-    .card-co { font: 700 15px 'Barlow Condensed', sans-serif; color: var(--txt); padding-right: 20px; letter-spacing: .03em; text-transform: uppercase; }
-    .card-person { font: 400 12px 'Barlow', sans-serif; color: var(--txt-2); margin-top: 2px; }
-    .card-value { font: 600 13px 'Barlow Condensed', sans-serif; color: var(--gold); margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-    .tag { border-radius: 4px; padding: 2px 6px; font: 600 10px 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+    @media (hover: none) { .card-del { display: none; } }  /* no hover on touch: delete from the form instead */
+    .card-co { font: 700 16px/1.2 'Barlow Condensed', sans-serif; color: var(--txt); padding-right: 20px; letter-spacing: .02em; overflow-wrap: anywhere; }
+    .card-person { font: 400 13px 'Barlow', sans-serif; color: var(--txt-2); margin-top: 2px; }
+    .card-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 9px; }
+    .card-qty { font: 500 13px 'Barlow', sans-serif; color: var(--txt-2); font-variant-numeric: tabular-nums; }
+    .card-value { font: 700 16px 'Barlow Condensed', sans-serif; color: var(--txt); font-variant-numeric: tabular-nums; margin-left: auto; }
+    .tag { border-radius: 5px; padding: 3px 8px; font: 600 12px 'Barlow', sans-serif; white-space: nowrap; }
+    .svc-parts          { background: #e8f0fe; color: #2F5FB8; }
+    .svc-reconditioning { background: #fbf1dc; color: #80590B; }
+    .svc-icl            { background: #e6f9f0; color: #1B7A43; }
+    .svc-none { border: 1px dashed var(--border); color: var(--txt-3); padding: 2px 8px; font-weight: 500; }
     .t-rail { background: #e8f0fe; color: #3A70D4; }
     .t-new  { background: #e6f9f0; color: #219653; }
     .t-ops  { background: #f3e8ff; color: #7c3aed; }
     @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .svc-parts { background: rgba(58,112,212,.18); color: #7aadff; }
+      :root:not([data-theme="light"]) .svc-reconditioning { background: rgba(200,151,42,.2); color: #E9BC5B; }
+      :root:not([data-theme="light"]) .svc-icl { background: rgba(33,150,83,.18); color: #4cd98a; }
       :root:not([data-theme="light"]) .t-rail { background: rgba(58,112,212,.18); color: #7aadff; }
       :root:not([data-theme="light"]) .t-new  { background: rgba(33,150,83,.18);  color: #4cd98a; }
       :root:not([data-theme="light"]) .t-ops  { background: rgba(124,58,237,.18); color: #c084fc; }
     }
 
     /* ACTIONS */
-    .card-actions-block { margin-top: 8px; }
-    .actions-hd { font: 600 10px 'Barlow', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
-    .overdue-badge { background: #fde8e8; color: var(--danger); border-radius: 4px; padding: 1px 5px; font-size: 10px; }
-    .action-row { display: flex; align-items: flex-start; gap: 6px; padding: 2px 0; }
-    .action-row input[type="checkbox"] { margin-top: 2px; accent-color: var(--navy); flex-shrink: 0; }
-    .action-txt { font: 400 12px 'Barlow', sans-serif; color: var(--txt-2); flex: 1; line-height: 1.4; }
+    .card-actions-block { margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--border-lt); }
+    .overdue-badge { background: #fde8e8; color: var(--danger); border-radius: 4px; padding: 1px 6px; font: 600 11px 'Barlow', sans-serif; }
+    .more-actions { font: 500 12px 'Barlow', sans-serif; color: var(--txt-3); padding: 3px 0 0 22px; }
+    .action-row { display: flex; align-items: flex-start; gap: 7px; padding: 4px 0; }
+    .action-row input[type="checkbox"] { width: 15px; height: 15px; margin-top: 1px; accent-color: var(--navy); flex-shrink: 0; }
+    .action-txt { font: 400 13px 'Barlow', sans-serif; color: var(--txt-2); flex: 1; line-height: 1.4; }
     .action-txt.done { text-decoration: line-through; color: var(--txt-3); }
-    .due-badge { font: 500 10px 'Barlow', sans-serif; border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
+    .due-badge { font: 600 11px 'Barlow', sans-serif; border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
     .due-overdue { background: #fde8e8; color: var(--danger); }
     .due-soon    { background: #fff4e6; color: var(--warn); }
     .due-ok      { background: #e6f9f0; color: var(--success); }
     .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-lt); }
-    .assignee-row { display: flex; align-items: center; gap: 5px; font: 500 11px 'Barlow', sans-serif; color: var(--txt-3); }
-    .avi { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 9px 'Barlow', sans-serif; color: #fff; }
+    .assignee-row { display: flex; align-items: center; gap: 6px; font: 500 12px 'Barlow', sans-serif; color: var(--txt-3); }
+    .avi { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 9px 'Barlow', sans-serif; color: #fff; }
     .av-navy { background: var(--navy); }
     .av-gold { background: var(--gold); }
     .av-blue { background: #3A70D4; }
     .av-green { background: #1B7A43; }
     .av-plum { background: #7A3E8E; }
-    .card-date { font: 400 11px 'Barlow', sans-serif; color: var(--txt-3); }
+    .card-date { font: 400 12px 'Barlow', sans-serif; color: var(--txt-3); }
 
     /* MODAL */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; align-items: flex-start; justify-content: center; padding: 20px 16px; overflow-y: auto; }
@@ -191,16 +200,23 @@
     .modal-close:hover { background: var(--bg); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .fspan { grid-column: 1/-1; }
-    .field label { display: block; font: 600 11px 'Barlow', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
-    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px; color: var(--txt); font: 400 13px 'Barlow', sans-serif; outline: none; transition: border-color .15s; }
+    .job-row { grid-column: 1/-1; display: grid; grid-template-columns: 1.5fr 1fr 1.2fr; gap: 14px; }
+    .form-grid [hidden] { display: none; }
+    .money { position: relative; } .money::before { content: '$'; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--txt-3); font: 400 14px 'Barlow', sans-serif; }
+    .field .money input { padding-left: 24px; }
+    .field label { display: block; font: 600 13px 'Barlow', sans-serif; color: var(--txt-2); margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px; color: var(--txt); font: 400 14px 'Barlow', sans-serif; outline: none; transition: border-color .15s; }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--navy); }
     .field textarea { resize: vertical; min-height: 70px; }
-    .ai-section-title { font: 600 12px 'Barlow', sans-serif; color: var(--txt-2); margin: 18px 0 10px; }
+    .ai-section-title { font: 600 13px 'Barlow', sans-serif; color: var(--txt-2); margin: 18px 0 10px; }
     .btn-add-ai { border: 1px dashed var(--border); background: none; cursor: pointer; color: var(--txt-3); font: 500 12px 'Barlow', sans-serif; border-radius: 7px; padding: 7px 12px; width: 100%; text-align: center; transition: all .15s; margin-bottom: 16px; }
     .btn-add-ai:hover { border-color: var(--navy); color: var(--navy); }
     .ai-row { display: flex; gap: 8px; align-items: center; margin-bottom: 7px; }
-    .ai-row input[type="text"] { flex: 1; }
-    .ai-row input[type="date"] { width: 130px; flex-shrink: 0; }
+    .ai-row input[type="text"], .ai-row input[type="date"] { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 9px 10px; color: var(--txt); font: 400 14px 'Barlow', sans-serif; }
+    .ai-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--navy); flex-shrink: 0; }
+    .ai-row .ai-done:checked + .ai-txt { text-decoration: line-through; color: var(--txt-3); }
+    .ai-row input[type="text"] { flex: 1; min-width: 0; }
+    .ai-row input[type="date"] { width: 140px; flex-shrink: 0; }
     .ai-del { border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 14px; padding: 4px; }
     .ai-del:hover { color: var(--danger); }
     .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
@@ -213,6 +229,21 @@
     .btn-new:hover { background: var(--navy-mid); }
     .btn-dng { background: #fde8e8; color: var(--danger); }
     .btn-dng:hover { background: var(--danger); color: #fff; }
+
+    #btnDelete { margin-right: auto; }
+    @media (max-width: 600px) {
+      /* The form fills the screen, with Save always in reach. 16px inputs stop iPhones zooming in. */
+      .modal-backdrop { padding: 0; }
+      .modal { max-width: none; min-height: 100%; border-radius: 0; padding: 0 16px; margin: 0; display: flex; flex-direction: column; }
+      .modal-head { position: sticky; top: 0; z-index: 2; background: var(--surface); margin: 0 -16px 14px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+      .modal-footer { position: sticky; bottom: 0; z-index: 2; background: var(--surface); margin: auto -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+      .modal-footer .btn { padding: 12px 18px; } .modal-footer .btn-primary { flex: 1; }
+      .job-row { grid-template-columns: 1fr 1fr; } .job-row .field:first-child { grid-column: 1/-1; }
+      .field input, .field select, .field textarea, .ai-row input[type="text"], .ai-row input[type="date"] { font-size: 16px; }
+      .field input, .field select { height: 44px; }
+      .ai-row { flex-wrap: wrap; } .ai-row input[type="text"] { flex: 1 1 60%; } .ai-row input[type="date"] { order: 4; flex: 1; margin-left: 26px; }
+      .ai-row { padding-bottom: 8px; border-bottom: 1px solid var(--border-lt); } .ai-del { padding: 10px; }
+    }
 
     /* TOAST */
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a2a3a; color: #fff; border-radius: 10px; padding: 10px 18px; font: 500 13px 'Barlow', sans-serif; box-shadow: var(--shadow-lg); z-index: 999; transition: transform .25s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
@@ -337,19 +368,19 @@
     <div class="modal-head">
       <div class="modal-stage-dot" id="modalStageDot"></div>
       <span class="modal-title" id="modalTitle">New Card</span>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-close" aria-label="Close" onclick="closeModal()">✕</button>
     </div>
     <div class="form-grid">
       <div class="field fspan">
-        <label>Company / Topic</label>
+        <label for="fCompany">Company / Topic</label>
         <input type="text" id="fCompany" placeholder="Company name or topic"/>
       </div>
       <div class="field">
-        <label>Contact</label>
+        <label for="fContact">Contact</label>
         <input type="text" id="fContact" placeholder="Name"/>
       </div>
       <div class="field">
-        <label>Assignee</label>
+        <label for="fAssignee">Assignee</label>
         <select id="fAssignee">
           <option value="JV">JV — Jorge Velasco</option>
           <option value="AV">AV — Alejandro Velasco</option>
@@ -357,6 +388,20 @@
           <option value="LN">LN — Ryan Looney</option>
           <option value="ER">ER — Ernie Guzman</option>
         </select>
+      </div>
+      <div class="job-row">
+        <div class="field" id="serviceField">
+          <label for="fService">Service</label>
+          <select id="fService"></select>
+        </div>
+        <div class="field" id="qtyField">
+          <label for="fQty">Quantity</label>
+          <input type="number" id="fQty" min="0" step="1" inputmode="numeric" placeholder="0"/>
+        </div>
+        <div class="field">
+          <label for="fValue">Total value</label>
+          <div class="money"><input type="number" id="fValue" placeholder="0" min="0" step="any" inputmode="decimal"/></div>
+        </div>
       </div>
       <div class="field">
         <label for="fBoard">Board</label>
@@ -366,19 +411,15 @@
         </select>
       </div>
       <div class="field">
-        <label>Stage</label>
+        <label for="fStage">Stage</label>
         <select id="fStage" onchange="updateModalDot()"></select>
       </div>
-      <div class="field">
-        <label>Value ($)</label>
-        <input type="number" id="fValue" placeholder="0" min="0"/>
-      </div>
-      <div class="field">
-        <label>Tags (comma-separated)</label>
-        <input type="text" id="fTags" placeholder="rail, new"/>
+      <div class="field fspan" id="tagsField">
+        <label for="fTags">Tags (comma-separated)</label>
+        <input type="text" id="fTags" placeholder="ops"/>
       </div>
       <div class="field fspan">
-        <label>Notes</label>
+        <label for="fNotes">Notes</label>
         <textarea id="fNotes" placeholder="Context, status, or next steps…"></textarea>
       </div>
     </div>
@@ -386,8 +427,8 @@
     <div id="aiList"></div>
     <button class="btn-add-ai" onclick="addAI()">+ Add action item</button>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
       <button class="btn btn-dng" id="btnDelete" onclick="deleteFromModal()" style="display:none">Delete</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
       <button class="btn btn-primary" onclick="saveCard()">Save</button>
     </div>
   </div>
@@ -403,6 +444,9 @@
 const SUPABASE_URL = 'https://rymjufmsosfbattorgcx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uMJQCIq1zwW2WWJ26ZBrRA_SXuP5rtD';
 
+/* ── SERVICES (sales cards) ── */
+const SERVICES = { parts: 'Parts', reconditioning: 'Reconditioning', icl: 'ICL' };
+
 /* ── BOARD DEFINITIONS ── */
 const BOARDS = {
   sales: {
@@ -413,7 +457,7 @@ const BOARDS = {
       { id:'closed-won',  label:'Closed Won',  color:'#219653' },
       { id:'closed-lost', label:'Closed Lost', color:'#D63031' },
     ],
-    pills: [{id:'all',label:'All'},{id:'rail',label:'Rail'},{id:'new',label:'New'},{id:'overdue',label:'Overdue'}],
+    pills: [{id:'all',label:'All'},...Object.entries(SERVICES).map(([id,label])=>({id,label})),{id:'overdue',label:'Overdue'}],
   },
   operations: {
     stages: [
@@ -578,7 +622,7 @@ function matchFilter(c) {
   if (q && !c.company.toLowerCase().includes(q) && !(c.contact||'').toLowerCase().includes(q)) return false;
   if (activeFilter === 'all') return true;
   if (activeFilter === 'overdue') return c.actions.some(a=>!a.done&&a.due&&dueCls(a.due)==='overdue');
-  return (c.tags||[]).includes(activeFilter);
+  return activeBoard === 'sales' ? c.service === activeFilter : (c.tags||[]).includes(activeFilter);
 }
 
 function renderBoard() {
@@ -618,27 +662,29 @@ function renderBoard() {
 function renderCard(c) {
   const av = AVS[c.assignee]||{i:c.assignee,c:'av-navy'};
   const od = c.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length;
-  const tags = (c.tags||[]).map(t=>`<span class="tag ${TAG_CLS[t]||'t-new'}">${t}</span>`).join('');
-  const ais = c.actions.length?`
+  const svc = SERVICES[c.service] ? `<span class="tag svc-${c.service}">${SERVICES[c.service]}</span>` : c.board==='sales' ? '<span class="tag svc-none">Set service</span>' : '';
+  const tags = c.board==='sales' ? '' : (c.tags||[]).map(t=>`<span class="tag ${TAG_CLS[t]||'t-new'}">${esc(t)}</span>`).join('');
+  const facts = svc + tags + (c.qty?`<span class="card-qty">Qty ${Number(c.qty).toLocaleString()}</span>`:'') + (c.value?`<span class="card-value">${money(c.value)}</span>`:'');
+  const list = [...c.actions].sort((a,b)=>a.done-b.done), shown = list.slice(0,3);  /* open items first */
+  const ais = list.length?`
     <div class="card-actions-block">
-      <div class="actions-hd">Actions${od?`<span class="overdue-badge">${od} overdue</span>`:''}</div>
-      ${c.actions.map(a=>`
+      ${shown.map(a=>`
         <div class="action-row">
-          <input type="checkbox" ${a.done?'checked':''} onchange="toggleAction('${c.id}','${a.id}',this.checked)" onclick="event.stopPropagation()"/>
+          <input type="checkbox" aria-label="Done" ${a.done?'checked':''} onchange="toggleAction('${c.id}','${a.id}',this.checked)" onclick="event.stopPropagation()"/>
           <span class="action-txt ${a.done?'done':''}">${esc(a.text)}</span>
-          ${a.due?`<span class="due-badge due-${dueCls(a.due)}">${dueFmt(a.due)}</span>`:''}
+          ${a.due&&!a.done?`<span class="due-badge due-${dueCls(a.due)}">${dueFmt(a.due)}</span>`:''}
         </div>`).join('')}
+      ${list.length>3?`<div class="more-actions">+${list.length-3} more</div>`:''}
     </div>`:'';
   return `<div class="card" id="c-${c.id}" draggable="true" ondragstart="startDrag('${c.id}')" ondragend="endDrag()" onclick="editCard('${c.id}')">
     <button class="card-del" onclick="event.stopPropagation();delCard('${c.id}')">✕</button>
     <div class="card-co">${esc(c.company)}</div>
     ${c.contact?`<div class="card-person">${esc(c.contact)}</div>`:''}
-    ${c.value?`<div class="card-value">${money(c.value)}</div>`:''}
-    ${tags?`<div class="card-tags">${tags}</div>`:''}
+    ${facts?`<div class="card-facts">${facts}</div>`:''}
     ${ais}
     <div class="card-foot">
-      <div class="assignee-row"><div class="avi ${av.c}">${av.i}</div>${av.i}</div>
-      <div class="card-date">${c.created||''}</div>
+      <div class="assignee-row"><div class="avi ${av.c}">${av.i}</div>${od?`<span class="overdue-badge">${od} overdue</span>`:''}</div>
+      <div class="card-date">${c.created?'Added '+new Date(c.created+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}</div>
     </div>
   </div>`;
 }
@@ -744,17 +790,25 @@ function populateStageSelect(sel){
 function onBoardPick(){
   const c=editId&&cards.find(x=>x.id===editId), b=document.getElementById('fBoard').value;
   populateStageSelect(c&&c.board===b?c.stage:BOARDS[b].stages[0].id);
+  boardFields();
+}
+/* Sales cards have service and quantity; Operations cards have tags, plus service and quantity when the job came from Sales. */
+function boardFields(){
+  const c=editId&&cards.find(x=>x.id===editId), sales=document.getElementById('fBoard').value==='sales', job=sales||!!(c&&(c.service||c.qty));
+  document.getElementById('serviceField').hidden=document.getElementById('qtyField').hidden=!job;
+  document.getElementById('tagsField').hidden=sales;
 }
 
 function openModal(stageId){
   editId=null;
   document.getElementById('modalTitle').textContent='New Card';
   document.getElementById('btnDelete').style.display='none';
-  ['fCompany','fContact','fValue','fTags','fNotes'].forEach(id=>document.getElementById(id).value='');
+  ['fCompany','fContact','fService','fQty','fValue','fTags','fNotes'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fAssignee').value='JV';
   document.getElementById('aiList').innerHTML='';
   document.getElementById('fBoard').value=activeBoard;
   populateStageSelect(stageId||getStages()[0].id);
+  boardFields();
   document.getElementById('modalBackdrop').classList.add('open');
   document.getElementById('fCompany').focus();
 }
@@ -767,38 +821,32 @@ function editCard(id){
   document.getElementById('fCompany').value=c.company||'';
   document.getElementById('fContact').value=c.contact||'';
   document.getElementById('fAssignee').value=c.assignee||'JV';
+  document.getElementById('fService').value=c.service||'';
+  document.getElementById('fQty').value=c.qty||'';
   document.getElementById('fValue').value=c.value||'';
   document.getElementById('fTags').value=(c.tags||[]).join(', ');
   document.getElementById('fNotes').value=c.notes||'';
   document.getElementById('fBoard').value=c.board;
   populateStageSelect(c.stage);
-  document.getElementById('aiList').innerHTML=(c.actions||[]).map((a,i)=>aiRowHTML(a,i)).join('');
+  boardFields();
+  document.getElementById('aiList').innerHTML=(c.actions||[]).map(aiRowHTML).join('');
   document.getElementById('modalBackdrop').classList.add('open');
 }
 
-function aiRowHTML(a,i){
-  return `<div class="ai-row" id="ai-${i}"><input type="text" class="ai-txt" placeholder="Action item…" value="${esc(a.text)}"/><input type="date" class="ai-due" value="${a.due||''}"/><button class="ai-del" onclick="removeAI(${i})">✕</button></div>`;
+function aiRowHTML(a){
+  return `<div class="ai-row" data-id="${esc(a.id)}"><input type="checkbox" class="ai-done" aria-label="Done" ${a.done?'checked':''}/><input type="text" class="ai-txt" aria-label="Action item" placeholder="Action item…" value="${esc(a.text)}"/><input type="date" class="ai-due" aria-label="Due date" value="${a.due||''}"/><button class="ai-del" aria-label="Remove action item" onclick="this.parentNode.remove()">✕</button></div>`;
 }
 
 function addAI(){
   const list=document.getElementById('aiList');
-  const i=list.children.length;
-  const row=document.createElement('div');
-  row.className='ai-row'; row.id='ai-'+i;
-  row.innerHTML=`<input type="text" class="ai-txt" placeholder="Action item…"/><input type="date" class="ai-due"/><button class="ai-del" onclick="removeAI(${i})">✕</button>`;
-  list.appendChild(row);
-  row.querySelector('.ai-txt').focus();
+  list.insertAdjacentHTML('beforeend',aiRowHTML({id:uid(),text:''}));
+  list.lastElementChild.querySelector('.ai-txt').focus();
 }
 
-function removeAI(i){document.getElementById('ai-'+i)?.remove();}
-
-function collectAI(existing){
-  return Array.from(document.querySelectorAll('#aiList .ai-row')).map((row,i)=>{
-    const txt=row.querySelector('.ai-txt').value.trim();
-    const due=row.querySelector('.ai-due').value;
-    const ex=existing&&existing[i];
-    return {id:ex?.id||uid(),text:txt,due,done:ex?.done||false};
-  }).filter(a=>a.text);
+function collectAI(){
+  return Array.from(document.querySelectorAll('#aiList .ai-row')).map(row=>({
+    id:row.dataset.id, text:row.querySelector('.ai-txt').value.trim(), due:row.querySelector('.ai-due').value, done:row.querySelector('.ai-done').checked,
+  })).filter(a=>a.text);
 }
 
 async function saveCard(){
@@ -812,10 +860,12 @@ async function saveCard(){
     contact:document.getElementById('fContact').value.trim(),
     value:parseFloat(document.getElementById('fValue').value)||0,
     assignee:document.getElementById('fAssignee').value,
+    service:document.getElementById('fService').value,
+    qty:Math.round(Math.max(0,Number(document.getElementById('fQty').value)))||null,
     tags:document.getElementById('fTags').value.split(',').map(t=>t.trim()).filter(Boolean),
     notes:document.getElementById('fNotes').value.trim(),
     created:existing?.created||new Date().toISOString().slice(0,10),
-    actions:collectAI(existing?.actions||[]),
+    actions:collectAI(),
     updated_at:new Date().toISOString(),
   };
   if(editId){const i=cards.findIndex(x=>x.id===editId);if(i>=0)cards[i]=card;else cards.push(card);}
@@ -862,6 +912,7 @@ window.addEventListener('appinstalled',()=>{document.getElementById('btnInstall'
 if('serviceWorker' in navigator){navigator.serviceWorker.register("/portal/sw.js",{scope:"/portal/"}).catch(()=>{});}
 
 /* ── INIT ── */
+document.getElementById('fService').innerHTML='<option value="">Select…</option>'+Object.entries(SERVICES).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 if (recall('tsrs_board') === 'operations') activeBoard = 'operations';  /* the board the Boards tab returns to */
 showView(savedView());
 initSupabase();
