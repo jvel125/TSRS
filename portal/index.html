@@ -37,7 +37,6 @@
       --stage-backlog:     #8A96A8;
       --stage-inprog:      #5B8DEF;
       --stage-blocked:     #D63031;
-      --stage-review:      #C8972A;
       --stage-done:        #219653;
       --radius: 10px;
       --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
@@ -56,7 +55,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
+    html, body { min-height: 100%; }
     body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--txt); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
 
     /* NAV */
@@ -119,18 +118,18 @@
     .progress-seg { height: 100%; transition: width .4s; }
 
     /* BOARD */
-    .board-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; min-height: 0; }
-    .board { display: flex; gap: 10px; padding: 14px 16px; min-width: max-content; height: 100%; align-items: flex-start; }
+    .board-wrap { flex: 1 0 auto; }  /* the page scrolls, so column headings can stick under the nav */
+    .board { display: flex; gap: 10px; padding: 14px 16px 28px; align-items: stretch; }
 
     /* COLUMN */
-    .col { width: 282px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-height: calc(100vh - 230px); }
-    .col-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-lt); flex-shrink: 0; }
+    .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .col-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-lt); flex-shrink: 0; position: sticky; top: 56px; z-index: 5; background: var(--surface); border-radius: var(--radius) var(--radius) 0 0; }
     .col-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .col-label { font: 600 13px 'Barlow', sans-serif; color: var(--txt); flex: 1; }
     .col-badge { background: var(--bg); color: var(--txt-2); border-radius: 20px; padding: 1px 7px; font: 600 11px 'Barlow', sans-serif; }
     .col-total { font: 500 11px 'Barlow', sans-serif; color: var(--txt-3); font-variant-numeric: tabular-nums; }
-    .col-cards { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 7px; scrollbar-width: thin; }
-    .col-cards.drag-over { background: color-mix(in srgb, var(--navy) 6%, transparent); }
+    .col-cards { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+    .col.drag-over { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
     .col-add { border: none; background: none; cursor: pointer; padding: 8px 12px; color: var(--txt-3); font: 500 12px 'Barlow', sans-serif; text-align: left; border-top: 1px solid var(--border-lt); transition: color .15s; flex-shrink: 0; }
     .col-add:hover { color: var(--navy); }
     .empty-col { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px; color: var(--txt-3); font: 500 12px 'Barlow', sans-serif; text-align: center; }
@@ -231,10 +230,12 @@
     .btn-signout { border: 1px solid rgba(255,255,255,.25); background: transparent; color: rgba(255,255,255,.85); border-radius: 7px; padding: 5px 10px; font: 600 12px 'Barlow', sans-serif; cursor: pointer; flex-shrink: 0; }
     .btn-signout:hover { color: #fff; border-color: rgba(255,255,255,.5); }
 
-    /* MOBILE STAGE TABS (phones only) */
+    .col-label { white-space: nowrap; }
+    @media (min-width: 901px) and (max-width: 1240px) { .col-total { display: none; } }
+
+    /* STAGE TABS (phones and small tablets) */
     .stage-nav { display: none; }
-    @media (max-width: 700px) {
-      html, body { height: auto; min-height: 100%; }
+    @media (max-width: 900px) {
       .sub-head { padding: 10px 14px; gap: 8px; }
       .page-meta { order: 3; flex-basis: 100%; margin-top: -4px; }
       .pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -251,11 +252,10 @@
       .stage-chip .n { background: var(--bg); border-radius: 10px; padding: 0 6px; font-size: 11px; }
       .stage-chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
       .stage-chip.on .n { background: rgba(255,255,255,.18); }
-      .board-wrap { overflow: visible; flex: none; }
-      .board { padding: 6px 14px 24px; height: auto; min-width: 0; display: block; }
-      .col { width: 100%; max-height: none; }
+      .board-wrap { flex: none; }
+      .board { padding: 6px 14px 24px; display: block; }
       .col:not(.m-on) { display: none; }
-      .col-cards { overflow-y: visible; }
+      .col-head { position: static; }
     }
     @media (max-width: 600px) { .nav-search { display: none; } .sync-label { display: none; } }
   </style>
@@ -404,18 +404,17 @@ const BOARDS = {
     title: 'Operations Board',
     stages: [
       { id:'backlog', label:'Backlog',     color:'#8A96A8' },
-      { id:'inprog',  label:'In Progress', color:'#5B8DEF' },
       { id:'blocked', label:'Blocked',     color:'#D63031' },
-      { id:'review',  label:'Review',      color:'#C8972A' },
-      { id:'done',    label:'Done',        color:'#219653' },
+      { id:'inprog',  label:'In Progress', color:'#5B8DEF' },
+      { id:'done',    label:'Completed',   color:'#219653' },
     ],
     pills: [{id:'all',label:'All'},{id:'ops',label:'Ops'},{id:'overdue',label:'Overdue'}],
   },
 };
 
 /* Retired stages: cards saved under an old stage show in its replacement column. */
-const RETIRED = { qualified: 'prospect' };
-function normCard(c) { return c.board === 'sales' && RETIRED[c.stage] ? { ...c, stage: RETIRED[c.stage] } : c; }
+const RETIRED = { sales: { qualified: 'prospect' }, operations: { review: 'done' } };
+function normCard(c) { const to = RETIRED[c.board]?.[c.stage]; return to ? { ...c, stage: to } : c; }
 
 const AVS = { JV:{i:'JV',c:'av-navy'}, LN:{i:'LN',c:'av-gold'}, ER:{i:'ER',c:'av-blue'} };
 const TAG_CLS = { rail:'t-rail', new:'t-new', ops:'t-ops' };
@@ -552,6 +551,8 @@ function renderStageNav() {
 }
 function goStage(id) {
   mobileStage = id; renderStageNav();
+  const top = document.getElementById('boardWrap').offsetTop - 56 - document.getElementById('stageNav').offsetHeight;
+  if (scrollY > top) scrollTo(0, top);  /* start the new stage at its first card */
   document.querySelector(`.stage-chip[data-s="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
 }
 
@@ -586,11 +587,10 @@ function renderBoard() {
         ${sl.length?sl.map(renderCard).join(''):`<div class="empty-col"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="11" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="16" width="13" height="3" rx="1.5" fill="currentColor"/></svg>Nothing here</div>`}
       </div>
       <button class="col-add" onclick="openModal('${stage.id}')">+ Add</button>`;
-    const cc = col.querySelector('.col-cards');
-    cc.addEventListener('dragover',e=>{e.preventDefault();cc.classList.add('drag-over');});
-    cc.addEventListener('dragleave',()=>cc.classList.remove('drag-over'));
-    cc.addEventListener('drop',e=>{
-      e.preventDefault();cc.classList.remove('drag-over');
+    col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('drag-over');});
+    col.addEventListener('dragleave',e=>{if(!col.contains(e.relatedTarget))col.classList.remove('drag-over');});
+    col.addEventListener('drop',e=>{
+      e.preventDefault();col.classList.remove('drag-over');
       if(dragId){const c=cards.find(x=>x.id===dragId);if(c){c.stage=stage.id;upsertCard(c);renderAll();toast('Moved to '+stage.label);}dragId=null;}
     });
     board.appendChild(col);
@@ -640,7 +640,7 @@ function renderKPI() {
     const wv=won.reduce((s,c)=>s+(Number(c.value)||0),0);
     tiles=[{v:bc.length,l:'Leads',cls:''},{v:money(tv)||'$0',l:'Pipeline Value',cls:'accent'},{v:won.length,l:'Closed Won',cls:'green'},{v:money(wv)||'$0',l:'Won Value',cls:'accent'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
   } else {
-    tiles=[{v:bc.length,l:'Tasks',cls:''},{v:bc.filter(c=>c.stage==='inprog').length,l:'In Progress',cls:''},{v:bc.filter(c=>c.stage==='blocked').length,l:'Blocked',cls:bc.filter(c=>c.stage==='blocked').length?'red':''},{v:bc.filter(c=>c.stage==='done').length,l:'Done',cls:'green'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
+    tiles=[{v:bc.length,l:'Tasks',cls:''},{v:bc.filter(c=>c.stage==='inprog').length,l:'In Progress',cls:''},{v:bc.filter(c=>c.stage==='blocked').length,l:'Blocked',cls:bc.filter(c=>c.stage==='blocked').length?'red':''},{v:bc.filter(c=>c.stage==='done').length,l:'Completed',cls:'green'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
   }
   document.getElementById('kpiStrip').innerHTML=tiles.map(t=>`<div class="kpi"><div class="kpi-val ${t.cls}">${t.v}</div><div class="kpi-lbl">${t.l}</div></div>`).join('');
 }
@@ -662,6 +662,7 @@ function renderPills() {
 
 /* ── BOARD SWITCH ── */
 function switchBoard(board) {
+  scrollTo(0, 0);
   document.getElementById('tabGages').classList.toggle('active',board==='gages');
   GageUI.show(board==='gages');
   if (board==='gages') { ['tabSales','tabOps'].forEach(t=>document.getElementById(t).classList.remove('active')); return; }
