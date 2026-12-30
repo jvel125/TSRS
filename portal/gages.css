@@ -92,7 +92,7 @@ body.gage-mode .gv { display: block; flex: 1 0 auto; }
 @media (max-width: 700px) {
   body.gage-mode .gv { overflow: visible; }
   body.gage-mode .stage-nav { display: none; }
-  .nav { gap: 6px; padding: 0 8px; } .nav-brand img { height: 28px; } .nav-tabs { gap: 0; } .nav-tab { padding: 5px 7px; letter-spacing: .02em; } .btn-signout { white-space: nowrap; padding: 5px 8px; }
+  .nav { gap: 6px; padding: 0 8px; } .nav-brand img { height: 28px; } .nav-tab { padding: 9px 16px; font-size: 13px; } .btn-signout { white-space: nowrap; padding: 5px 8px; }
   .gv-head { padding: 10px 14px; } .gv-head .gv-seg { width: 100%; order: 3; } .gv-tracker { width: 100%; margin-left: 0; justify-content: space-between; order: 4; }
   .gv-body { padding: 12px; } .gv-form input, .gv-search { font-size: 16px; }
   .gv-row { grid-template-columns: minmax(0, 1fr); gap: 3px; } .gv-stat { margin-top: 5px; } .gv-pull { grid-template-columns: minmax(0, 1fr); } .gv-no { display: flex; align-items: center; gap: 10px; } .gv-no .gv-chip { margin: 0; }

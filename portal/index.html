@@ -88,6 +88,9 @@
     .sub-head { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
     .sub-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .page-title { font: 700 18px 'Barlow Condensed', sans-serif; color: var(--txt); }
+    .board-seg { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+    .board-seg button { border: 0; background: none; color: var(--txt-2); border-radius: 6px; padding: 7px 16px; font: 600 14px 'Barlow', sans-serif; cursor: pointer; }
+    .board-seg button.active { background: var(--navy); color: #fff; }
     .page-meta { font: 400 12px 'Barlow', sans-serif; color: var(--txt-3); }
     .pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill { border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 4px 12px; font: 500 12px 'Barlow', sans-serif; cursor: pointer; transition: all .15s; }
@@ -266,8 +269,7 @@
 <nav class="nav">
   <a class="nav-brand" href="#" aria-label="TSRS"><img src="/images/tsrs-monogram.png" alt="TSRS" width="53" height="34"/></a>
   <div class="nav-tabs">
-    <button class="nav-tab active" id="tabSales" onclick="switchBoard('sales')">Sales</button>
-    <button class="nav-tab" id="tabOps" onclick="switchBoard('operations')">Operations</button>
+    <button class="nav-tab active" id="tabBoards" onclick="switchBoard(activeBoard)">Boards</button>
     <button class="nav-tab" id="tabGages" onclick="switchBoard('gages')">Gages</button>
   </div>
   <div class="nav-search">
@@ -301,7 +303,10 @@
 
 <div class="sub-head">
   <div class="sub-row">
-    <span class="page-title" id="pageTitle">Sales Pipeline</span>
+    <div class="board-seg" role="group" aria-label="Board">
+      <button id="tabSales" class="active" onclick="switchBoard('sales')">Sales</button>
+      <button id="tabOps" onclick="switchBoard('operations')">Operations</button>
+    </div>
     <span class="page-meta" id="pageMeta"></span>
     <button class="btn-new" style="margin-left:auto" onclick="openModal(null)">+ New</button>
   </div>
@@ -390,7 +395,6 @@ const SUPABASE_KEY = 'sb_publishable_uMJQCIq1zwW2WWJ26ZBrRA_SXuP5rtD';
 /* ── BOARD DEFINITIONS ── */
 const BOARDS = {
   sales: {
-    title: 'Sales Pipeline',
     stages: [
       { id:'prospect',    label:'Prospect',    color:'#5B8DEF' },
       { id:'proposal',    label:'RFQ/Proposal', color:'#C8972A' },
@@ -401,7 +405,6 @@ const BOARDS = {
     pills: [{id:'all',label:'All'},{id:'rail',label:'Rail'},{id:'new',label:'New'},{id:'overdue',label:'Overdue'}],
   },
   operations: {
-    title: 'Operations Board',
     stages: [
       { id:'backlog', label:'Backlog',     color:'#8A96A8' },
       { id:'blocked', label:'Blocked',     color:'#D63031' },
@@ -660,18 +663,32 @@ function renderPills() {
   ).join('');
 }
 
-/* ── BOARD SWITCH ── */
-function switchBoard(board) {
+/* ── VIEW SWITCH: Boards (Sales or Operations) and Gages ── */
+/* Each view has a link (#sales, #operations, #gages), and the portal reopens where this browser left off. */
+const VIEWS = ['sales','operations','gages'];
+function recall(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+function savedView() {
+  const h = location.hash.slice(1);
+  return VIEWS.includes(h) ? h : VIEWS.includes(recall('tsrs_view')) ? recall('tsrs_view') : 'sales';
+}
+function switchBoard(view) {
+  showView(view);
+  history.replaceState(null, '', '#' + view);
+}
+function showView(view) {
+  const gages = view === 'gages', mark = (id, on) => { const b = document.getElementById(id); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
+  try { localStorage.setItem('tsrs_view', view); if (!gages) localStorage.setItem('tsrs_board', view); } catch(e) {}
   scrollTo(0, 0);
-  document.getElementById('tabGages').classList.toggle('active',board==='gages');
-  GageUI.show(board==='gages');
-  if (board==='gages') { ['tabSales','tabOps'].forEach(t=>document.getElementById(t).classList.remove('active')); return; }
-  activeBoard=board; activeFilter='all';
-  document.getElementById('tabSales').classList.toggle('active',board==='sales');
-  document.getElementById('tabOps').classList.toggle('active',board==='operations');
-  document.getElementById('pageTitle').textContent=BOARDS[board].title;
+  mark('tabBoards', !gages); mark('tabGages', gages);
+  GageUI.show(gages);
+  if (gages) return;
+  activeBoard = view; activeFilter = 'all';
+  mark('tabSales', view === 'sales'); mark('tabOps', view === 'operations');
   renderPills(); renderAll();
 }
+window.addEventListener('hashchange', () => {
+  if (VIEWS.includes(location.hash.slice(1)) && !document.getElementById('modalBackdrop').classList.contains('open')) showView(savedView());
+});
 
 /* ── DRAG ── */
 function startDrag(id){dragId=id;document.getElementById('c-'+id)?.classList.add('dragging');}
@@ -823,7 +840,8 @@ window.addEventListener('appinstalled',()=>{document.getElementById('btnInstall'
 if('serviceWorker' in navigator){navigator.serviceWorker.register("/portal/sw.js",{scope:"/portal/"}).catch(()=>{});}
 
 /* ── INIT ── */
-switchBoard('sales');
+if (recall('tsrs_board') === 'operations') activeBoard = 'operations';  /* the board the Boards tab returns to */
+showView(savedView());
 initSupabase();
 </script>
 </body>
