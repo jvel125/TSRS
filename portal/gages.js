@@ -182,9 +182,11 @@ const GageUI = (() => {
       { bolster: 'bolster', sideframe: 'side frame', both: 'bolster and side frame' }[sel.comp], sel.comp !== 'sideframe' && sel.bowl ? G.BOWLS.find(b => b.id === sel.bowl).label + ' bowl' : ''].filter(Boolean).join(', ');
   }
   /* Gages alone do not make a casting releasable: the truck type must be on the AAR approval too */
+  /* A decoded truck we hold no OEM gage list for is known, so do not call it unidentified */
+  const unlisted = () => dec && dec.ok && dec.truck && dec.set.family === 'other' ? `${dec.truck}. Confirm it is covered by our AAR approval (ASF and Barber).` : 'Truck type not identified. TSRS is AAR approved for ASF and Barber only.';
   function approval() {
     const F = G.FAMILIES[sel.family];
-    return F.aar ? `<p class="gv-aar">AAR approved: ${esc(F.aar)}</p>` : `<p class="gv-aar no">${sel.family === 'other' ? 'Truck type not identified. TSRS is AAR approved for ASF and Barber only.' : 'Not on our AAR approval. TSRS is approved for ASF and Barber only.'}</p>`;
+    return F.aar ? `<p class="gv-aar">AAR approved: ${esc(F.aar)}</p>` : `<p class="gv-aar no">${sel.family === 'other' ? esc(unlisted()) : 'Not on our AAR approval. TSRS is approved for ASF and Barber only.'}</p>`;
   }
   function verdict(s) {
     const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
@@ -216,7 +218,7 @@ const GageUI = (() => {
     const due = x => x.row.due_date ? 'Due ' + date(x.row.due_date) : 'No due date', tone = k => !have ? '' : k === 'ok' ? 'ok' : k === 'none' || k === 'overdue' || k === 'gap' ? 'no' : 'wa', kit = r.items.filter(i => i.support);
     const logo = (() => { try { const m = document.querySelector('.nav-brand img'), c = document.createElement('canvas'); c.width = m.naturalWidth; c.height = m.naturalHeight; const x = c.getContext('2d'); x.fillStyle = '#0D2240'; x.fillRect(0, 0, c.width, c.height); x.drawImage(m, 0, 0); return { jpeg: atob(c.toDataURL('image/jpeg', .92).split(',')[1]), w: c.width, h: c.height }; } catch (e) { return null; } })();
     const bytes = GageSheet.make({ logo, date: fmtDate(new Date().toISOString()), stamp: have && stamp ? fmtDate(stamp) : '', title: [code, { bolster: 'Bolster', sideframe: 'Side frame', both: 'Bolster and side frame' }[sel.comp]].filter(Boolean).join('  '),
-      aar: F.aar ? 'AAR approved: ' + F.aar : sel.family === 'other' ? 'Truck type not identified. TSRS is AAR approved for ASF and Barber only.' : 'Not on our AAR approval', aarOk: !!F.aar, verdict: h, detail: p, tone: cls,
+      aar: F.aar ? 'AAR approved: ' + F.aar : sel.family === 'other' ? unlisted() : 'Not on our AAR approval', aarOk: !!F.aar, verdict: h, detail: p, tone: cls,
       traits: t.list.map(x => ({ label: x.label, value: x.value + (x.from === 'Assumed, confirm' ? ' (assumed)' : ''), open: !x.sure || x.from === 'Assumed, confirm' })),
       groups: [...new Set(r.items.filter(i => !i.support).map(i => i.group))].map(g => ({ name: g, rows: r.items.map((i, n) => ({ i, n })).filter(x => x.i.group === g).map(({ i, n }) => { const x = i.status.hits[0]; return {
         ts: x ? x.row.id : have ? 'None' : '', serial: x ? String(x.row.serial || '').replace(/^SN:?\s*/, '') : '', name: i.name, cond: i.cond || i.when || '', no: i.gap ? '' : shortId(i), by: t.text[n],

@@ -148,6 +148,55 @@ const BO = {
 /* Superseded designations the chart redirects to a current one */
 const ALIAS9 = { '27': '11', '28': '13', '29': '23', '33': '24', '77': '74', '83': '75', AD: 'AC', AJ: 'AH', AN: 'AM', AS: 'AR', AV: 'AU', AX: 'AW', AZ: 'AY', BB: 'BA', BC: 'AW', BD: 'AW', BK: 'AY' };
 
+/* ── ASF, NATIONAL, BUCKEYE AND PENNSY CASTING CODES (AAR MSRP S-II, S-392, 02/2019: EC-3031 to EC-3033, EC-3035 to EC-3037, EC-3040) ──
+   Truck per designer letter, F or B, bearing size and design code. Value = family:variant. A family outside FAMILIES has no OEM gage list here. */
+const AMSTED = {
+  A: { maker: 'ASF', drawing: 'EC-3031 / EC-3035',
+    F5: parse('01,02=rc'),
+    F7: parse('01,02=rc:rc70 03=rc:rc70ll53 04=rc:rc70ll51 05=rm 06=ssrc'),
+    F9: parse('01,02,03,04,05=rc:rc78 06,07=rc:rc9 08,09=ssrc 10=rm 11=ssrc|rm|mc'),
+    FG: parse('01,02,03=rc'),
+    B5: parse('01,02,03=rc'),
+    B7: parse('01,02,03,04,05,06,08,54,55,56,57=rc:rc70 07=rc:rc70ll53 11=rc:rc70ll51 12,58=ssrc 09,10,52,53=rm'),
+    B9: parse('01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,19,20,21,58,59,60,61,62,63,64,65,66,67,69,70,71,AA,BB,CC,DD,EE,FF,GG,TT,HH,JJ,KK=rc:rc78 18,68,MM=rc:rc9 24,90,91,NN=ssrc 92,93,WW,XX=ssrc|mc 22,23,25,26,51,52,53,54,PP,RR,UU,VV=rm 94,95,YY,ZZ=mc 96,AB=tk'),
+    BG: parse('01,02,51,52,AA,BB=rc') },
+  N: { maker: 'National', drawing: 'EC-3033 / EC-3037',
+    F5: parse('01=nat'), F7: parse('01,02,03,05=nat 10=sm:smstd 12,13,14=sm:smlow'), F9: parse('01,02,03,04=nat 10=sm'), FG: parse('02,03,04=nat 10=sm'),
+    B5: parse('01,02,03=nat'),
+    B7: parse('01,02,03,04,05,06,07,08,09,10,11,12,13,50,51,52=nat 15,16,60,61=sm:smstd 17=sm:smlow'),
+    B9: parse('01,02,03,04,05,06,07,08,09,10,11,12,13,14,54,55,56,57,58,59,60,61,62,63,64,6A,6B,6C,6D,6E=nat 20,21,70,71,7A,7B=sm'),
+    BG: parse('57,59,65,67,68,69,5A,5B,AA,CC,DD,EE=nat 72,73,FF,GG=sm') },
+  B: { maker: 'Buckeye', drawing: 'EC-3032 / EC-3036',
+    F5: parse('01=cr'), F7: parse('01=cr 02,03,04=xcr'), F9: parse('01=cr 02,03=xcr'), FG: parse('01,02=xcr'),
+    B5: parse('01,02,03=cr'), B7: parse('01,02,03,04,05,06=cr 07,08,09,10,50,51=xcr'), B9: parse('01,02,03,04=cr 50,51,52,AA,BB=xcr'), BG: parse('50,51,AA,BB=xcr') },
+  P: { maker: 'Pennsy', drawing: 'EC-3040',
+    B5: parse('02,03,06,07=sw'), B7: parse('06,07,08,11,12,13,14,56,57,58,61,62,63=sw'),
+    B9: parse('08,09,10,11,12,13,14,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,58,59,60,61,62,63,64,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,AA,AB,AC,AD,AE,AF,AG,AH,AJ,AK,AL,AM,AN,AP,AR,AS,AT,AU,AV,AW,AX,AY,AZ,BA,BB,BC,BD,BE,BF,BG,BH,BJ=sw'),
+    BG: parse('54,55,AD,AE=sw') },
+};
+const TRUCK = { rc: 'Ride Control', ssrc: 'Super Service Ride Control', rm: 'RideMaster', mc: 'Motion Control / Super Service RideMaster', tk: 'TrakMaster', nat: 'C-1 / Super C-1', sm: 'Swing Motion', xcr: 'XC-R', cr: 'Cushion Ride', sw: 'Split Wedge' };
+/* These four designers number bowls alike: under 50 is the small bowl, 50 and up is 16 x 1 3/4, any letter is 16 x 2. The chart leaves two ASF codes open. */
+const amstedBowl = (mk, z, d) => mk === 'A' && z === '9' && (d === '90' || d === 'AB') ? '' : /[A-Z]/.test(d) ? '16x2' : +d >= 50 ? '16x1-3/4' : z === '5' ? '12x1-1/8' : '14x1-1/8';
+/* Old bolster codes the chart sends to a current one (gib spacing) */
+const USE = { A7: { '01': '04', '02': '05', '03': '06' }, A9: { '01': '08', '02': '09', '03': '10', '04': '11', '05': '12', '06': '13', '07': '14' },
+  N7: { '01': '04', '02': '05', '03': '06' }, N9: { '01': '04', '02': '05', '03': '06' } };
+function amsted(out, mk, d, z) {
+  const M = AMSTED[mk], set = out.set, v = (M[(out.comp === 'bolster' ? 'B' : 'F') + z] || {})[d];
+  if (!v) {
+    const why = /^S[A-Z]$/.test(d) ? 'Special design. AAR says to contact the manufacturer.' : `Design "${d}" is not on the AAR chart for this size (${M.drawing}). Check the casting.`;
+    const family = mk === 'A' ? 'rc' : mk === 'N' ? 'nat' : mk === 'B' && out.size === '100' ? 'xcr' : 'other';
+    return { ...out, partial: true, set: { ...set, family }, msg: `${M.maker} casting. ${why} Pick the truck type by hand.` };
+  }
+  const [fams, variant] = v.split(':'), pick = fams.split('|'), bowl = out.comp === 'bolster' ? amstedBowl(mk, z, d) : '';
+  if (bowl) set.bowl = bowl;
+  const use = out.comp === 'bolster' && (USE[mk + z] || {})[d]; if (use) out.alias = use;
+  if (pick.length > 1) return { ...out, partial: true, pick, set: { ...set, family: pick[0] }, msg: `ASF casting. The AAR chart allows ${pick.map(f => TRUCK[f]).join(' or ')} for this code. Confirm the truck type below.` };
+  const truck = `${M.maker} ${TRUCK[fams]}`, F = FAMILIES[fams];
+  if (!F || !F.sizes.includes(out.size)) return { ...out, truck, set: { ...set, family: 'other' }, msg: `${truck}. We have no OEM gage list for it in this size, so only the AAR gages are listed.` };
+  if (variant) set.variant = variant;
+  return { ...out, truck, set: { ...set, family: fams }, msg: truck + '.' };
+}
+
 function decodeCode(raw) {
   const s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!s) return null;
@@ -170,15 +219,15 @@ function decodeCode(raw) {
       if (k !== d) out.alias = k;
       for (const b in BO[s[1]]) if (BO[s[1]][b][k]) { v = BO[s[1]][b][k]; out.set.bowl = b; }
     }
+    const only = comp === 'bolster' && s[1] === '9' && { '48': '14x1-1/8', '5V': '16x1-3/4' }[d];  /* on the AAR chart (drawing 6619), not on SCT's */
+    if (only) return { ...out, partial: true, set: { ...out.set, bowl: only }, msg: 'On the AAR chart, but it does not name the stabilizer. Pick that by hand.' };
     if (!v) return { ...out, partial: true, msg: `Design "${d}" is not on the SCT chart for this size. Check the casting, or pick the details by hand.` };
     const [stab, land] = v.split(':');
     out.set.stab = stab; out.set.land = land || 'reg';
     if (mk === 'C') out.msg = 'Combination Barber / Ride Control frame. Gages below are the Barber set; switch to Ride Control if that is how the truck is equipped.';
     return out;
   }
-  if (mk === 'A') return { ...out, partial: true, pick: ['rc', 'ssrc', 'rm', 'mc'], set: { ...out.set, family: 'rc' }, msg: 'ASF casting. The code does not say which truck without the AAR chart, so confirm the truck type below (Ride Control, Super Service, RideMaster or Motion Control).' };
-  if (mk === 'B') return { ...out, partial: true, set: { ...out.set, family: size === '100' ? 'xcr' : 'other' }, msg: 'Buckeye casting. Confirm the truck type below.' };
-  if (mk === 'N') return { ...out, partial: true, set: { ...out.set, family: 'nat' }, msg: 'National casting. Confirm C-1 or Swing Motion below.' };
+  if (AMSTED[mk]) return amsted(out, mk, d, s[1]);
   return { ...out, partial: true, set: { ...out.set, family: 'other' }, msg: `Designer letter "${mk}" is not decoded here. Pick the truck type by hand.` };
 }
 
@@ -386,7 +435,7 @@ function required(input) {
   if (o.family === 'q4') notes.push('G-1297 (same as SK-1546-1) is an assembled truck check, not a casting gage.');
   if (o.family === 'mc') notes.push('The manual gives one gage set with no size split. Confirm it covers your size before buying.');
   if (B && o.bowl && /^16x1/.test(o.bowl)) notes.push('Winchester calls the 16 in depth gages "shallow" and "max depth" without giving the depth. Check the marking against this bowl.');
-  if (o.family === 'other') notes.push('Truck not identified: this list has AAR gages only. M-214 also needs the OEM gages for the actual truck.');
+  if (o.family === 'other') notes.push('This list has AAR gages only. M-214 also needs the OEM gages for the actual truck.');
   return { items: out, notes };
 }
 
@@ -532,5 +581,5 @@ const COVERAGE = [
   ['TrakMaster 100T', { family: 'tk', size: '100' }], ['Buckeye XC-R 100T', { family: 'xcr', size: '100' }], ['Strato Q4 70T', { family: 'q4', size: '70' }], ['National C-1 100T', { family: 'nat', size: '100' }],
 ];
 
-return { SRC, SIZES, BOWLS, FAMILIES, STABS, LANDS, WMAP, SF, BO, ALIAS9, COVERAGE, USABLE, decodeCode, required, qualify, evaluate, matchGage, gageState, identify, auditTracker, buyNo, cleanDate, sheetRows, trackerFromRows };
+return { SRC, SIZES, BOWLS, FAMILIES, STABS, LANDS, WMAP, SF, BO, ALIAS9, COVERAGE, USABLE, AMSTED, decodeCode, required, qualify, evaluate, matchGage, gageState, identify, auditTracker, buyNo, cleanDate, sheetRows, trackerFromRows };
 });

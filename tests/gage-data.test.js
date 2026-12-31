@@ -58,7 +58,7 @@ test('Casting codes decode', () => {
   assert.equal(d('F9S-05BN-UA'), 'sideframe|barber|100|C|lpc|');
   assert.equal(d('FGS03'), 'sideframe|barber|125|HD|reg|');
   assert.equal(G.decodeCode('F9S').ok, false); assert.equal(G.decodeCode('X9S01').ok, false); assert.equal(G.decodeCode('F8S01').ok, false);
-  assert.ok(G.decodeCode('F9A01').pick); assert.ok(G.decodeCode('B9SSA').partial); assert.ok(G.decodeCode('F9SZZ').partial);
+  assert.ok(G.decodeCode('F9A11').pick); assert.ok(G.decodeCode('B9SSA').partial); assert.ok(G.decodeCode('F9SZZ').partial);
 });
 test('No bolster design code sits under two bowl sizes, and aliases resolve', () => {
   for (const z in G.BO) { const all = Object.values(G.BO[z]).flatMap(Object.keys); assert.equal(new Set(all).size, all.length, z); }
@@ -100,4 +100,22 @@ test('Each gage reports the characteristics that qualified it', () => {
   assert.equal(why({ ...b, liner: '' }, 'BOWL-DEPTH bare 16 shallow'), 'bowl liner');
   /* Every OEM gage traces back to at least one characteristic, and the list matches required() */
   for (const [n, o] of G.COVERAGE) { const x = { ...base, ...o, comp: 'both' }, r = G.qualify(x, opts); assert.deepEqual(r.items, G.required(x).items); r.items.forEach((i, k) => { if (/^OEM/.test(i.group)) assert.ok(r.by[k].length, n + ' ' + (i.id || i.name)); }); }
+});
+
+test('ASF, National, Buckeye and Pennsy codes decode from AAR S-II', () => {
+  const d = c => { const r = G.decodeCode(c); return [r.set.family, r.size, r.set.variant || '', r.set.bowl || '', r.partial ? 'ask' : ''].join('|'); };
+  const want = { 'B9A-61EA-BN': 'rc|100|rc78|16x1-3/4|', B9A58: 'rc|100|rc78|16x1-3/4|', B9A18: 'rc|100|rc9|14x1-1/8|', B9AMM: 'rc|100|rc9|16x2|', B7A04: 'rc|70|rc70|14x1-1/8|', B7A07: 'rc|70|rc70ll53|14x1-1/8|',
+    B7A11: 'rc|70|rc70ll51|14x1-1/8|', B7A58: 'ssrc|70||16x1-3/4|', B9A91: 'ssrc|100||16x1-3/4|', B9A90: 'ssrc|100|||', B9APP: 'rm|100||16x2|', B9A94: 'mc|100||16x1-3/4|', B9A96: 'tk|100||16x1-3/4|', B9AAB: 'tk|100|||',
+    B9A92: 'ssrc|100||16x1-3/4|ask', BGA52: 'rc|125||16x1-3/4|', B5A01: 'other|50||12x1-1/8|', B9ASA: 'rc|100|||ask', F9A06: 'rc|100|rc9||', F9A08: 'ssrc|100|||', F9A10: 'rm|100|||', F9A11: 'ssrc|100|||ask', F7A03: 'rc|70|rc70ll53||',
+    B9N54: 'nat|100||16x1-3/4|', B9N6A: 'nat|100||16x2|', BGN5A: 'nat|125||16x2|', B9N20: 'sm|100||14x1-1/8|', B7N17: 'sm|70|smlow|14x1-1/8|', F7N10: 'sm|70|smstd||', B9B50: 'xcr|100||16x1-3/4|', B7B07: 'other|70||14x1-1/8|',
+    B9P58: 'other|100||16x1-3/4|', B9S48: 'barber|100||14x1-1/8|ask' };
+  for (const c in want) assert.equal(d(c), want[c], c);
+  assert.equal(G.decodeCode('B9A04').alias, '11'); assert.deepEqual(G.decodeCode('F9A11').pick, ['ssrc', 'rm', 'mc']);
+});
+test('Every AAR chart code gives a truck and size the gage list can use', () => {
+  for (const mk in G.AMSTED) for (const k in G.AMSTED[mk]) if (/^[FB][579G]$/.test(k)) for (const c in G.AMSTED[mk][k]) {
+    const r = G.decodeCode(k + mk + c), F = G.FAMILIES[r.set.family]; assert.ok(r.ok && F.sizes.includes(r.size), k + mk + c);
+    if (r.set.variant) assert.ok(F.variants.some(v => v.id === r.set.variant && v.size === r.size), k + mk + c);
+    if (r.set.bowl) assert.ok(G.BOWLS.some(b => b.id === r.set.bowl), k + mk + c);
+  }
 });
