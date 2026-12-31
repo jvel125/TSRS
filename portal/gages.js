@@ -58,6 +58,8 @@ const GageUI = (() => {
   }
   async function upload(input) {
     const f = input.files[0]; input.value = ''; if (!f || !can('gages', 'edit')) return;
+    /* A browser cannot see which Drive folder a file came from, so ask */
+    if (!confirm('Is this the current Gage Tracker?\n\nNever load a copy from a Draft or Archive folder.')) return;
     try {
       const rows = await readTracker(f), at = new Date().toISOString(), keep = new Set(rows.map(r => r.id)), gone = tracker.filter(r => !keep.has(r.id)).map(r => r.id);
       if (gone.length && !confirm(`This file has ${rows.length} gages and no longer lists ${gone.length} now in the portal (${gone.slice(0, 5).join(', ')}${gone.length > 5 ? ', …' : ''}). Remove them from the portal?`)) return;
@@ -240,7 +242,7 @@ const GageUI = (() => {
   }
   /* TS numbers for the whole casting, at the top of the result */
   function pullList(items) {
-    if (!tracker.length) return `<div class="gv-load"><div><b>Gage Tracker not loaded here yet</b>Load it to show TS numbers, serials and due dates. Download the Gage Tracker sheet as Excel (.xlsx) first.</div><button class="gv-btn gv-primary" id="gvLoad">Load Gage Tracker</button></div>`;
+    if (!tracker.length) return `<div class="gv-load"><div><b>Gage Tracker not loaded here yet</b>Load it to show TS numbers, serials and due dates. Download the current Gage Tracker as Excel (.xlsx) first, never a copy from a Draft or Archive folder.</div><button class="gv-btn gv-primary" id="gvLoad">Load Gage Tracker</button></div>`;
     const own = items.filter(i => i.status.hits.length && !i.support), row = (t, l) => l.length ? `<div class="gv-pull"><span class="gv-ql">${t}</span><div>${l.map(i => `<span class="gv-tag ${i.status.k}"><b>${esc(i.status.hits[0].row.id)}</b> ${esc(shortId(i))}</span>`).join('')}</div></div>` : '';
     const must = own.filter(i => !i.cond), h = row('In service', must.filter(i => G.USABLE.has(i.status.k))) + row('Owned, not usable yet', must.filter(i => !G.USABLE.has(i.status.k))) + row('Only if it applies', own.filter(i => i.cond));
     return h ? `<div class="gv-pulls"><div class="gv-name">TS gages for this casting</div>${h}</div>` : '';

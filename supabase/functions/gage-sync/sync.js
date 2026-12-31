@@ -68,6 +68,15 @@ async function readTracker(buf) {
 
 /* A bad file must never empty the portal: refuse one that drops more gages than this at once. */
 const MAX_DROP = 10, MAX_BYTES = 5e6;
+/* Standing rule: nothing from a Draft or Archive folder in Google Drive ever reaches the portal.
+   No folder list means the rule cannot be checked, so that is refused too. */
+const BLOCKED = /draft|archiv/i;
+function checkFolders(header) {
+  let f; try { f = JSON.parse(decodeURIComponent(header || '')); } catch (e) {}
+  if (!Array.isArray(f) || !f.length || !f.every(n => typeof n === 'string')) throw new Error('Could not confirm which Google Drive folder the tracker is in. Nothing was changed.');
+  const bad = f.find(n => BLOCKED.test(n));
+  if (bad) throw new Error(`The tracker is in the "${bad.slice(0, 80)}" folder. The portal never uses Draft or Archive files. Nothing was changed.`);
+}
 const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -82,6 +91,7 @@ async function handle(req, env, fetcher = fetch) {
   };
   const at = new Date().toISOString(), note = o => db('gage_sync?on_conflict=id', 'POST', [{ id: 1, checked_at: at, ...o }], 'resolution=merge-duplicates');
   try {
+    checkFolders(req.headers.get('x-drive-folders'));
     const buf = await req.arrayBuffer();
     if (!buf.byteLength || buf.byteLength > MAX_BYTES) throw new Error('The tracker file is empty or too large.');
     const rows = await readTracker(buf), keep = new Set(rows.map(r => r.id));
