@@ -23,9 +23,9 @@ const SRC = {
 
 const SIZES = [
   { id: '50',  label: '50 ton (5 1/2 x 10)',        brg: '5 1/2 x 10' },
-  { id: '70',  label: '70 ton (6 x 11)',            brg: '6 x 11' },
+  { id: '70',  label: '70 ton (6 x 11, 6 x 8)',            brg: '6 x 11' },
   { id: '100', label: '100/110 ton (6 1/2 x 12, 6 1/2 x 9)', brg: '6 1/2 x 12' },
-  { id: '125', label: '125 ton (7 x 12)',           brg: '7 x 12' },
+  { id: '125', label: '125 ton (7 x 12, 7 x 9)',           brg: '7 x 12' },
 ];
 const BOWLS = [
   { id: '12x1-1/8', label: '12 in x 1 1/8' }, { id: '14x1-1/8', label: '14 in x 1 1/8' },
