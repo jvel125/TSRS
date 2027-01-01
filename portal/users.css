@@ -1,6 +1,6 @@
 /* Users view, view-only states and the no-access page */
 .us { display: none; }
-body:is(.users-mode, .none-mode) :is(.sub-head, .kpi-strip, .progress-bar, .stage-nav, .board-wrap) { display: none; }
+body.none-mode .sub-head, body.users-mode .sub-head > :not(.board-seg), body:is(.users-mode, .none-mode) :is(.kpi-strip, .progress-bar, .stage-nav, .board-wrap) { display: none; }
 body:is(.users-mode, .none-mode) .sync-row { margin-left: auto; }
 body.none-mode .nav-tabs { display: none; }
 .no-access:not([hidden]) { display: block; padding: 70px 24px; text-align: center; font: 400 15px/1.5 'Barlow', sans-serif; color: var(--txt-2); } .no-access b { display: block; font: 700 22px 'Barlow Condensed', sans-serif; color: var(--txt); }

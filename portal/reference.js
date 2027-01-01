@@ -46,7 +46,6 @@ const RefUI = (() => {
   });
   function show(x) {
     document.body.classList.toggle('ref-mode', x);
-    [['subWip', !x], ['subRef', x]].forEach(([id, on]) => { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); });
     if (x && ME && where !== 'on') load();
   }
   return { load, clear, show };

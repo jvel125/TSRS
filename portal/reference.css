@@ -1,10 +1,11 @@
 /* Shop sub-sections and the Reference Center */
-.sh-tabs { display: flex; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.sh-tabs { display: none; } body.in-shop .sh-tabs:not(.one) { display: flex; }
+.sh-tabs { padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 #refView, body.ref-mode #shopView { display: none; } body.ref-mode #refView { display: block; }
 .rf-draft { display: inline-block; background: var(--gold); color: #1B1406; border-radius: 4px; padding: 1px 7px; font: 700 12px/1.5 'Barlow', sans-serif; letter-spacing: .06em; vertical-align: middle; }
 .rf-note { padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); color: var(--txt-2); }
 .rf-body { max-width: 1400px; --step: #F4EFE6; --line: #0D2240; }
-.rf-pick { margin: 0 0 14px; } .rf-pick .sh-chip { min-height: 44px; border-radius: 22px; padding: 5px 18px; font-size: 14px; }
+.rf-pick { margin: 0 0 14px; } .rf-pick .sh-chip { font-family: 'Barlow', sans-serif; min-height: 44px; border-radius: 22px; padding: 5px 18px; font-size: 14px; }
 .rf-top { background: var(--navy); color: #F4EFE6; border-radius: var(--radius); padding: 16px 20px; }
 .rf-top h1 { font: 700 28px/1.15 'Barlow Condensed', sans-serif; } .rf-top p { color: var(--gold-lt); font-size: 16px; margin-top: 4px; }
 .rf-body section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px 16px; margin-top: 14px; }
@@ -40,3 +41,4 @@
   .rf-phase.back > ol > li:first-child::before { display: none; }
 }
 @media (max-width: 640px) { .sh-tabs { padding: 8px 14px; } .sh-tabs .board-seg { width: 100%; } .sh-tabs button { flex: 1 1 auto; padding: 7px 4px; } }
+@media (max-width: 374px) { .sh-tabs button { font-size: 13px; } .rf-pick .sh-chip { padding: 5px 12px; } }

@@ -78,8 +78,7 @@ const GageUI = (() => {
 
   function build() {
     $('gageView').innerHTML = `
-      <div class="gv-head"><span class="page-title">Gage Verification</span>
-        <div class="board-seg" id="gvTabs" role="group" aria-label="Gage section"><button data-v="check">Check a casting</button><button data-v="coverage">Coverage</button><button data-v="tracker">Tracker</button></div>
+      <div class="gv-head"><div class="sh-chips rf-pick" id="gvTabs" role="group" aria-label="Gage section"><button class="sh-chip" data-v="check">Check a casting</button><button class="sh-chip" data-v="coverage">Coverage</button><button class="sh-chip" data-v="tracker">Tracker</button></div>
         <div class="gv-tracker"><span id="gvStamp"></span><button class="gv-btn" id="gvUp">Update from tracker</button><input type="file" id="gvFile" accept=".xlsx" hidden/></div></div>
       <div class="gv-body" id="gvBody"></div>`;
     $('gvTabs').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; render(); } };
@@ -92,7 +91,7 @@ const GageUI = (() => {
     const n = `${tracker.length} gages`, el = $('gvStamp'), on = drive && drive.checked_at, late = on && Date.now() - new Date(drive.checked_at) > STALE_HOURS * 3600000;
     const when = s => new Date(s).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     const bad = on && where === 'shared' && (drive.error ? `Google Drive sync problem: ${drive.error}` : late ? `Google Drive sync has not run since ${when(drive.checked_at)}` : '');
-    el.classList.toggle('bad', !!bad);
+    el.classList.toggle('bad', !!bad); el.parentNode.classList.toggle('quiet', !bad && !!tracker.length && view !== 'tracker');  /* phones show the date on the Tracker tab only, unless something is wrong */
     el.textContent = where === 'error' ? 'Could not load the gage table' : bad ? bad : !tracker.length ? where ? 'No tracker loaded yet' : 'Loading…' : on ? `${n}, synced from Google Drive ${when(stamp)}` : `${n}, updated ${fmtDate(stamp)}${where === 'local' ? ' (this browser only)' : ''}`;
     $('gvUp').hidden = !!on && !bad;  /* the manual button is only a backup once the sync is running */
   }

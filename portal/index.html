@@ -301,7 +301,8 @@
     }
     @media (max-width: 600px) { .sync-label { display: none; } .nav { padding: 0 8px; gap: 6px; } .nav-brand img { height: 28px; } .nav-tabs { gap: 0; } .nav-tab { padding: 5px 7px; letter-spacing: .02em; } .btn-signout { padding: 5px 7px; white-space: nowrap; } }
     @media (max-width: 440px) { .is-admin .nav-brand { display: none; } }
-    @media (max-width: 374px) { .board-seg button { padding: 7px 11px; } .btn-new { padding: 6px 12px; } }
+    @media (max-width: 480px) { .sub-head .board-seg button { padding: 7px 12px; } }
+    @media (max-width: 374px) { .sub-head .board-seg button { padding: 7px 8px; } .btn-new { padding: 6px 15px; } .btn-new span { display: none; } }
     /* Thumb-sized targets on touch screens. Filters stay compact: their tap area reaches past the edge. */
     @media (pointer: coarse) {
       .nav-tab, .btn-signout, .btn-install, .btn-new, .col-add, .btn-add-ai, .modal-footer .btn, .board-seg button { min-height: 44px; }
@@ -325,10 +326,8 @@
 <nav class="nav">
   <a class="nav-brand" href="#" aria-label="TSRS"><img src="/images/tsrs-monogram.png" alt="TSRS" width="53" height="34"/></a>
   <div class="nav-tabs">
-    <button class="nav-tab active" id="tabBoards" onclick="switchBoard(activeBoard)">Boards</button>
-    <button class="nav-tab" id="tabShop" onclick="switchBoard('shop')">Shop</button>
-    <button class="nav-tab" id="tabGages" onclick="switchBoard('gages')">Gages</button>
-    <button class="nav-tab" id="tabUsers" onclick="switchBoard('users')" hidden>Users</button>
+    <button class="nav-tab active" id="tabAdmin" onclick="switchBoard(activeBoard)">Admin</button>
+    <button class="nav-tab" id="tabShop" onclick="switchBoard(SHOP_VIEWS.find(viewOpen))">Shop</button>
   </div>
   <div class="sync-row">
     <div class="sync-dot" id="syncDot"></div>
@@ -356,9 +355,10 @@
 </div>
 
 <div class="sub-head">
-  <div class="board-seg" role="group" aria-label="Board">
+  <div class="board-seg" role="group" aria-label="Admin section">
     <button id="tabSales" class="active" onclick="switchBoard('sales')">Sales</button>
     <button id="tabOps" onclick="switchBoard('operations')">Operations</button>
+    <button id="tabUsers" onclick="switchBoard('users')" hidden>Users</button>
   </div>
   <div class="filters">
     <select class="who-pick" id="whoPick" aria-label="Show cards for" onchange="setWho(this.value)"></select>
@@ -370,7 +370,7 @@
     <button class="btn-clear" id="btnClear" aria-label="Clear search" onclick="clearSearch()">✕</button>
   </div>
   <button class="btn-find" id="btnFind" aria-label="Search cards" aria-expanded="false" aria-controls="searchBox" onclick="toggleSearch()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
-  <button class="btn-new" onclick="openModal(null)">+ New</button>
+  <button class="btn-new" aria-label="New card" onclick="openModal(null)">+<span> New</span></button>
 </div>
 
 <div class="kpi-strip" id="kpiStrip"></div>
@@ -381,12 +381,13 @@
   <div class="board" id="board"></div>
 </div>
 
+<div class="sh-tabs" id="shopTabs"><div class="board-seg" role="group" aria-label="Shop section">
+  <button id="subWip" onclick="switchBoard('shop')">Work In Progress</button>
+  <button id="subGages" onclick="switchBoard('gages')">Gages</button>
+  <button id="subRef" onclick="switchBoard('reference')">Reference Center</button>
+</div></div>
 <main class="gv" id="gageView"></main>
 <main class="sh" id="shopArea">
-  <div class="sh-tabs"><div class="board-seg" role="group" aria-label="Shop section">
-    <button id="subWip" onclick="switchBoard('shop')">Shop Work In Progress</button>
-    <button id="subRef" onclick="switchBoard('reference')">Reference Center</button>
-  </div></div>
   <div id="shopView"></div><div id="refView"></div>
 </main>
 <main class="us" id="usersView"></main>
@@ -533,8 +534,9 @@ async function loadMe(user) {
   return data[0] || {};
 }
 function applyAccess() {
-  const has = { tabBoards: can('boards'), tabShop: can('shop'), tabGages: can('gages'), tabUsers: !!(ME && ME.admin) };
+  const shop = can('shop'), gages = can('gages'), has = { tabAdmin: can('boards'), tabShop: shop || gages, tabUsers: !!(ME && ME.admin), subWip: shop, subGages: gages, subRef: shop };
   Object.entries(has).forEach(([id, ok]) => { document.getElementById(id).hidden = !ok; });
+  document.getElementById('shopTabs').classList.toggle('one', !shop);  /* gages only: nothing to switch between */
   const none = !!ME && !Object.values(has).some(Boolean);
   document.getElementById('noAccess').hidden = !none; document.body.classList.toggle('none-mode', none);
   document.body.classList.toggle('is-admin', has.tabUsers);
@@ -782,9 +784,9 @@ function renderPills() {
 function PEOPLE() { return Object.fromEntries([...document.getElementById('fAssignee').options].map(o => [o.value, o.text.replace(/^\w+ — /, '')])); }
 function myInitials() { const n = (ME&&ME.name||'').trim().toLowerCase(); return n ? (Object.entries(PEOPLE()).find(([,p]) => p.toLowerCase()===n)||[''])[0] : ''; }
 
-/* ── VIEW SWITCH: Boards (Sales or Operations), Shop, Gages and Users ── */
+/* ── VIEW SWITCH: Admin (Sales, Operations, Users) and Shop (Work In Progress, Gages, Reference Center) ── */
 /* Each view has a link (#sales, #operations, #shop, #reference, #gages, #users), and the portal reopens where this browser left off. */
-const VIEWS = ['sales','operations','shop','reference','gages','users'];
+const VIEWS = ['sales','operations','shop','gages','reference','users'], SHOP_VIEWS = ['shop','gages'];
 function viewOpen(v) { return !ME || (v === 'users' ? !!ME.admin : can(v === 'sales' || v === 'operations' ? 'boards' : v === 'reference' ? 'shop' : v)); }
 function recall(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
 function savedView() {
@@ -799,11 +801,11 @@ function showView(view) {
   const gages = view === 'gages', ref = view === 'reference', shop = view === 'shop' || ref, users = view === 'users', board = !gages && !shop && !users, mark = (id, on) => { const b = document.getElementById(id); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); };
   if (ME || !configured) try { localStorage.setItem('tsrs_view', view); if (board) localStorage.setItem('tsrs_board', view); } catch(e) {}
   scrollTo(0, 0);
-  mark('tabBoards', board); mark('tabShop', shop); mark('tabGages', gages); mark('tabUsers', users);
+  mark('tabAdmin', board || users); mark('tabShop', shop || gages); mark('tabUsers', users); mark('tabSales', view === 'sales'); mark('tabOps', view === 'operations');
+  mark('subWip', view === 'shop'); mark('subGages', gages); mark('subRef', ref); document.body.classList.toggle('in-shop', shop || gages);
   GageUI.show(gages); ShopUI.show(shop); RefUI.show(ref); UsersUI.show(users);
   if (!board) return;
   activeBoard = view; activeFilter = 'all'; activeTile = '';
-  mark('tabSales', view === 'sales'); mark('tabOps', view === 'operations');
   renderPills(); renderAll();
 }
 window.addEventListener('hashchange', () => {
