@@ -114,10 +114,15 @@ const GageUI = (() => {
       if (dec && dec.ok) { sel = { ...blank(), ...dec.set }; openK = ''; done = new Set(Object.keys(dec.set).filter(k => !(dec.partial && k === 'family'))); }
       picks(); result();
     };
-    $('gvFind').onclick = () => { find = find ? null : { comp: sel.comp === 'both' ? undefined : sel.comp }; picks(); result(); if (find) focusOpen(); };
+    $('gvFind').onclick = () => { find = find ? null : { comp: sel.comp === 'both' ? undefined : sel.comp }; spot = ''; picks(); result(); if (find) { focusOpen(true); } };
     $('gvReset').onclick = () => { find = null; assumed.clear(); sel = blank(); done.clear(); openK = ''; dec = null; renderCheck(); };
     $('gvPicks').onclick = e => {
       const fa = e.target.closest('[data-find]'), fe = e.target.closest('[data-fedit]'), fc = e.target.closest('[data-code]');
+      const sp = e.target.closest('[data-spot]');
+      if (e.target.closest('[data-type]')) { find = null; picks(); result(); $('gvCode').focus(); return $('gvCode').scrollIntoView({ block: 'center' }); }
+      if (e.target.closest('[data-ask]')) return focusOpen();
+      if (sp) { spot = sp.dataset.spot; picks(); const b = $('gvPicks').querySelector(`button[data-spot="${spot}"]`); return b.focus({ preventScroll: true }); }
+      if (fa || fe) spot = '';
       if (fa) { find = { ...find, [fa.dataset.find]: fa.dataset.val }; picks(); result(); return focusOpen(); }
       if (fe) { const ks = ['comp', 'size', 'maker', 'truck', 'land', 'bowl']; find = Object.fromEntries(Object.entries(find).filter(([k]) => ks.indexOf(k) < ks.indexOf(fe.dataset.fedit))); picks(); result(); return focusOpen(); }
       if (fc) return useCode(fc.dataset.code, fc.dataset.unread === '1');
@@ -126,6 +131,7 @@ const GageUI = (() => {
       else if (o) answer(o.dataset.set, o.dataset.val);
       else if (ed) { openK = openK === ed.dataset.edit ? '' : ed.dataset.edit; picks(); focusOpen(); }
     };
+    $('gvPicks').addEventListener('toggle', e => { if (e.target.matches('.gv-map') && e.target.isConnected) mapOpen = e.target.open; }, true);
     picks(); result();
   }
 
@@ -136,14 +142,52 @@ const GageUI = (() => {
     dec = unread ? null : { ...d, raw: code.slice(0, 3) + '-' + code.slice(3), found: true }; $('gvCode').value = dec ? dec.raw : '';
     picks(); result(); focusOpen();
   }
+  /* Where the markings are. Own simplified drawings, not to scale. Locations follow AAR S-312 and S-314 and the Barber marking diagrams; the bolster spot beside the side bearing pad is from a casting in the shop.
+     Each spot: name, where and what, then marks as [view, badge x, badge y, [x, y, w, h, optional]...] */
+  const RAISED = 'Raised letters about 1 in tall, nine characters. You only need the first five.';
+  const MARKS = {
+    bolster: { ex: ['B9S-21', 'EA-BX'], views: [['Top of bolster', 124]], spots: {
+      code: ['Casting code', `On top, near one end. It can also be at the very tip, or beside the side bearing pad, so check both ends. ${RAISED}`, [0, 294, 11, [289, 40, 9, 44], [303, 46, 7, 32, 1], [229, 42, 8, 40, 1]]],
+      maker: ['Maker mark', 'On top, near the other end from the code. This is the foundry that poured it, which may not be the truck designer.', [0, 24, 113, [19, 73, 10, 10]]],
+      pattern: ['Pattern number', 'On top, near the other end from the code. This is the foundry\'s own number, so don\'t type it in the code box.', [0, 24, 11, [19, 36, 10, 32]]],
+      date: ['Date cast', 'Month and year. On top, between the side bearing pad and the wedge pockets.', [0, 76, 11, [72, 36, 8, 20], [72, 68, 8, 20]]],
+      serial: ['Serial number', 'On top beside the wedge pockets, usually at the code end. It can also be on the side wall.', [0, 247, 113, [243, 66, 8, 24]]],
+      id: ['AAR ID', 'The letters AAR, the steel grade and a number. This is not the casting code. Castings made before July 1980 may not have it.', [0, 247, 11, [243, 34, 8, 26]]] } },
+    sideframe: { ex: ['F9S-07', 'AN-UA'], views: [['Outside face', 138], ['Inside face', 138]], spots: {
+      code: ['Casting code', `Outside face, along the top, to the right of center. ${RAISED}`, [0, 216, 11, [198, 31, 36, 9]]],
+      truck: ['Truck type', 'Outside face, above the center opening. Some have it below the opening instead. Combination frames may not have it.', [0, 160, 11, [138, 31, 44, 9], [138, 112, 44, 9, 1]]],
+      maker: ['Maker mark', 'Outside face, top left. This is the foundry that poured it, which may not be the truck designer.', [0, 62, 11, [57, 31, 10, 10]]],
+      pattern: ['Pattern number', 'Outside face, along the top, to the left of center. This is the foundry\'s own number, so don\'t type it in the code box.', [0, 102, 11, [88, 31, 28, 9]]],
+      date: ['Date cast', 'Month and year. Outside face, top right.', [0, 262, 11, [249, 31, 26, 9]]],
+      serial: ['Serial number', 'Inside face, top right.', [1, 259, 11, [243, 31, 32, 9]]],
+      id: ['AAR ID', 'Inside face, above the center opening. The letters AAR, the steel grade and a number. This is not the casting code. Castings made before July 1980 may not have it.', [1, 160, 11, [138, 31, 44, 9], [194, 31, 34, 9, 1]]] } }
+  };
+  const SHAPE = {
+    bolster: () => '<path class="b" d="M8 32h22v-7h7v7h28v-7h7c3 7 9 9 18 9h140c9 0 15-2 18-9h7v7h28v-7h7v7h22v60h-22v7h-7v-7h-28v7h-7c-3-7-9-9-18-9H90c-9 0-15 2-18 9h-7v-7H37v7h-7v-7H8z"/><path class="h" d="M38 32h22v14H38zM38 78h22v14H38zM260 32h22v14h-22zM260 78h22v14h-22z"/><path class="l" d="M92 42h24v40H92zM200 42h24v40h-24z"/><circle class="l" cx="160" cy="62" r="25"/><circle class="h" cx="160" cy="62" r="4"/>',
+    sideframe: v => '<path class="b" d="M34 26h252c16 0 26 16 26 36 0 12-7 24-15 32l-4-34h-28v32h-14l-38 34H107L69 92H55V60H27l-4 34C15 86 8 74 8 62c0-20 10-36 26-36z"/><path class="h" d="M80 47h38c5 0 7 3 7 7v42c0 5-4 6-8 3L77 58c-5-5-3-11 3-11zM240 47h-38c-5 0-7 3-7 7v42c0 5 4 6 8 3l40-41c5-5 3-11-3-11zM136 47h48v58h-48z"/>' + (v ? '<path class="l" d="M98 92l26 17-4 7-27-17zM222 92l-26 17 4 7 27-17z"/>' : '')
+  };
+  const shape = (c, v, h, inner, label) => `<svg viewBox="0 0 320 ${h}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${SHAPE[c](v)}${inner || ''}</svg>`;
+  let spot = '', mapOpen = true;
+  function markMap(comp, open) {
+    const m = MARKS[comp], ks = Object.keys(m.spots), on = m.spots[spot] ? spot : open === 'maker' ? 'maker' : open === 'truck' && m.spots.truck ? 'truck' : 'code', [name, text] = m.spots[on];
+    const layer = v => [...ks.filter(k => k !== on), on].filter(k => m.spots[k][2][0] === v).map(k => {
+      const [, x, y, ...bars] = m.spots[k][2], b = bars[0];
+      return `<g class="mk${k === on ? ' on' : ''}" data-spot="${k}"><path d="M${x} ${y}V${y < 60 ? b[1] : b[1] + b[3]}"/>${bars.map(([bx, by, w, h, opt]) => `<rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="3"${opt ? ' class="opt"' : ''}/>`).join('')}<circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 4.5}">${ks.indexOf(k) + 1}</text></g>`;
+    }).join('');
+    return `<details class="gv-map"${mapOpen ? ' open' : ''}><summary>Where to look on the ${comp === 'bolster' ? 'bolster' : 'side frame'}</summary>
+      <div class="gv-mvs">${m.views.map(([l, h], v) => `<div class="gv-mv"><span>${l}</span>${shape(comp, v, h, layer(v), `${l}. ${ks.filter(k => m.spots[k][2][0] === v).map(k => `${ks.indexOf(k) + 1} ${m.spots[k][0]}`).join(', ')}`)}</div>`).join('')}</div>
+      <div class="gv-spots" role="group" aria-label="Markings">${ks.map((k, i) => `<button type="button" data-spot="${k}" class="${k === on ? 'on' : ''}" aria-pressed="${k === on}"><b>${i + 1}</b>${m.spots[k][0]}</button>`).join('')}</div>
+      <div class="gv-spot" aria-live="polite"><strong>${name}</strong> ${esc(text)}${m.spots[on][2].some(b => b[4]) ? ' <span class="gv-dash">Dashed: other places it can be.</span>' : ''}${on === 'code' ? `<div class="gv-cast" aria-label="Example: ${m.ex.join('')}"><b>${m.ex[0]}</b>${m.ex[1]}</div><div class="gv-rd"><button type="button" class="gv-opt" data-type="1">I can read it</button><button type="button" class="gv-opt" data-ask="1">I can't read it</button></div>` : ''}</div>
+      <div class="gv-msg">Simple drawing, not to scale. Places can vary by maker and age.</div></details>`;
+  }
   /* Code lookup: answer what the casting is, and the code builds up as you go */
   function finder() {
     const f = G.findCodes(find), one = k => { const s = new Set(f.list.map(x => x.code.slice(...k))); return s.size === 1 ? [...s][0] : ''; }, got = k => f.qs.some(x => x.k === k && x.answer !== undefined) || !f.open;
     const cells = [['Part', got('comp') && one([0, 1])], ['Bearing', got('size') && one([1, 2])], ['Designer', got('maker') && one([2, 3])], ['Design', !f.open && one([3, 5])]];
     const n = f.list.length, many = !f.open && f.groups.some(g => g.codes.length > 1);
-    return `<div class="gv-code" role="img" aria-label="Code so far: ${cells.map(c => c[1] || 'blank').join(' ')}">${cells.map(([l, v], i) => `<span class="${v ? 'on' : ''}"><b>${v || (i === 3 ? '- -' : '-')}</b>${l}</span>`).join('')}</div>`
+    return (find.comp ? markMap(find.comp, f.open) : '') + `<div class="gv-code" role="img" aria-label="Code so far: ${cells.map(c => c[1] || 'blank').join(' ')}">${cells.map(([l, v], i) => `<span class="${v ? 'on' : ''}"><b>${v || (i === 3 ? '- -' : '-')}</b>${l}</span>`).join('')}</div>`
       + f.qs.map(x => x.k === f.open
-        ? `<div class="gv-q open" role="group" aria-label="${esc(x.label)}"><div class="gv-ql">${esc(x.label)}</div><div class="gv-opts">${x.list.map(o => `<button type="button" class="gv-opt" data-find="${x.k}" data-val="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div></div>`
+        ? `<div class="gv-q open" role="group" aria-label="${esc(x.label)}"><div class="gv-ql">${esc(x.label)}</div><div class="gv-opts">${x.list.map(o => `<button type="button" class="gv-opt" data-find="${x.k}" data-val="${esc(o.id)}">${x.k === 'comp' ? shape(o.id, 0, o.id === 'bolster' ? 124 : 138) : ''}${esc(o.label)}</button>`).join('')}</div></div>`
         : `<button type="button" class="gv-q gv-ans" data-fedit="${x.k}"><span class="gv-ql">${esc(x.label)}</span><span class="gv-av">${esc(x.list.find(o => o.id === x.answer).label)}</span><span class="gv-ch">Change</span></button>`).join('')
       + (f.open ? '' : `<div class="gv-q open" role="group" aria-label="Matching codes"><div class="gv-ql">${n === 1 ? 'This is the code. Tap to use it' : `${n} codes match. Tap the one on the casting`}</div>${f.groups.map(g => `<div class="gv-cg"><div class="gv-sub">${esc(g.label)}</div><div class="gv-codes">${g.codes.map(c => `<button type="button" class="gv-opt" data-code="${c}">${c.slice(0, 3)}-${c.slice(3)}</button>`).join('')}</div>${g.codes.length > 1 ? `<button type="button" class="gv-opt gv-unread" data-code="${g.codes[0]}" data-unread="1">Can't read the last two characters</button>` : ''}</div>`).join('')}<div class="gv-msg">${many ? 'Codes listed together need the same gages. ' : ''}Check the code against the one cast on the part. Superseded and special design codes are not listed.</div></div>`);
   }
@@ -187,15 +231,17 @@ const GageUI = (() => {
     picks(); result(); focusOpen();
   }
   /* Bring the next question into view, or the result once everything is answered */
-  function focusOpen() {
+  function focusOpen(first) {
     const el = $('gvPicks').querySelector('.gv-q.open'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, behavior = calm ? 'auto' : 'smooth';
+    const map = first && mapOpen && $('gvPicks').querySelector('.gv-map');
+    if (map) { map.querySelector('summary').focus({ preventScroll: true }); if (matchMedia('(max-width: 900px)').matches) $('gvFind').scrollIntoView({ block: 'start', behavior }); return; }  /* opening the lookup starts at the drawing */
     if (el) { el.querySelector('button').focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest', behavior }); }
     else if (matchMedia('(max-width: 900px)').matches) $('gvOut').scrollIntoView({ block: 'start', behavior });
   }
   function picks() {
     const fb = $('gvFind'), big = !find && !(dec && dec.ok) && !$('gvCode').value.trim();  /* gold while the code box is empty, then a plain button */
     fb.classList.toggle('gv-big', big); fb.innerHTML = find ? 'Close lookup' : big ? `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span><b>Don't know the code?</b> Tap here and we'll find it with you</span>` : "Don't know the code? Look it up"; fb.setAttribute('aria-expanded', !!find);
-    if (find) { $('gvMsg').className = 'gv-msg'; $('gvMsg').textContent = 'Answer what you can see on the casting.'; $('gvPicks').innerHTML = finder(); return; }
+    if (find) { $('gvMsg').className = 'gv-msg'; $('gvMsg').textContent = find.comp ? 'Look for the code first. If you can\'t read it, answer the questions.' : 'Answer what you can see on the casting.'; $('gvPicks').innerHTML = finder(); return; }
     const m = $('gvMsg'), full = dec && dec.ok && !dec.partial, qs = questions(), cur = current(qs);
     m.className = 'gv-msg' + (dec ? full ? ' good' : ' warn' : '');
     m.textContent = !dec ? 'First 5 characters are enough. Example: F9S-07 or B9S-58.' : [dec.found ? 'Found by lookup. Check it against the code cast on the part.' : full ? 'Decoded. Answer what is left below.' : '', dec.alias ? `Chart redirects to ${dec.alias}.` : '', dec.msg].filter(Boolean).join(' ');
