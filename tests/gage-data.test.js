@@ -119,3 +119,15 @@ test('Every AAR chart code gives a truck and size the gage list can use', () => 
     if (r.set.bowl) assert.ok(G.BOWLS.some(b => b.id === r.set.bowl), k + mk + c);
   }
 });
+test('Code lookup: every code it offers decodes back to what was picked', () => {
+  const all = G.codeList(), ask = {}; assert.ok(all.length > 500); assert.equal(new Set(all.map(x => x.code)).size, all.length);
+  for (const x of all) { const d = G.decodeCode(x.code); assert.ok(d.ok && !d.alias && d.set.comp === x.comp && d.size === x.size && (d.set.bowl || '') === x.bowl, x.code);
+    const f = G.findCodes(x); assert.equal(f.open, '', x.code); assert.ok(f.list.some(y => y.code === x.code), x.code);
+    for (const g of f.groups) { const key = c => { const r = G.decodeCode(c); return JSON.stringify([r.set, r.pick]); }; for (const c of g.codes) assert.equal(key(c), key(g.codes[0]), c); } }
+});
+test('Code lookup: narrows one question at a time', () => {
+  assert.equal(G.findCodes({}).open, 'comp'); assert.equal(G.findCodes({ comp: 'bolster' }).open, 'size');
+  const f = G.findCodes({ comp: 'bolster', size: '100', maker: 'S', truck: 'S-2-A', land: 'reg', bowl: '16x1-3/4' }); assert.deepEqual(f.groups.map(g => g.codes), [['B9S58']]);
+  const u = G.findCodes({ comp: 'sideframe', size: '100', maker: 'S', truck: 'S-2-C', land: '' }); assert.ok(u.groups.length > 1); assert.ok(u.list.some(x => x.code === 'F9S05'));
+  assert.ok(!G.codeList().some(x => x.code === 'B9S27' || x.code === 'B9A04'));
+});

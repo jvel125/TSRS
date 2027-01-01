@@ -231,6 +231,42 @@ function decodeCode(raw) {
   return { ...out, partial: true, set: { ...out.set, family: 'other' }, msg: `Designer letter "${mk}" is not decoded here. Pick the truck type by hand.` };
 }
 
+/* ── CODE LOOKUP ── the charts above read the other way: what the casting is, to the codes it can carry.
+   Codes the charts redirect, special designs and codes with no stabilizer on the chart are left out. */
+const MAKERS = { S: 'Barber (Standard Car Truck, Wabtec)', A: 'ASF (Amsted Rail)', N: 'National', B: 'Buckeye', P: 'Pennsy' };
+let codeCache = null;
+function codeList() {
+  if (codeCache) return codeCache;
+  const out = [], put = code => {
+    const d = decodeCode(code); if (!d.ok || d.alias || (d.partial && !d.pick)) return;
+    const s = d.set, mk = code[2], abc = ['A', 'B', 'C'].includes(s.stab);
+    let truck = mk === 'S' ? STABS.find(x => x.id === s.stab).label : d.pick ? d.pick.map(f => TRUCK[f]).join(' or ') : d.truck.replace(AMSTED[mk].maker + ' ', '');
+    const v = !d.pick && s.variant && FAMILIES[s.family].variants.find(x => x.id === s.variant).label.replace(/^\d+T,? /, ''); if (v && v !== truck) truck += ', ' + v;
+    out.push({ code, comp: s.comp, size: s.size, maker: mk, truck, land: mk === 'S' && abc ? s.land : '', bowl: s.bowl || '' });
+  };
+  for (const z in SF) for (const d in SF[z]) put('F' + z + 'S' + d);
+  for (const z in BO) for (const b in BO[z]) for (const d in BO[z][b]) put('B' + z + 'S' + d);
+  for (const mk in AMSTED) for (const k in AMSTED[mk]) if (/^[FB][579G]$/.test(k)) for (const d in AMSTED[mk][k]) put(k + mk + d);
+  return codeCache = out.sort((a, b) => a.code < b.code ? -1 : 1);
+}
+/* Questions in order, each offering only what is left on the charts. ans[k] === '' means not sure. */
+const FIND = [['comp', 'Part', c => c === 'bolster' ? 'Bolster' : 'Side frame'], ['size', 'Capacity and bearing', c => SIZES.find(s => s.id === c).label], ['maker', 'Truck designer', c => MAKERS[c]],
+  ['truck', 'Truck type', c => c], ['land', 'Column land', c => LANDS.find(l => l.id === c).label], ['bowl', 'Center bowl', c => BOWLS.find(b => b.id === c).label]];
+function findCodes(ans) {
+  let list = codeList(); const qs = [];
+  for (const [k, label, name] of FIND) {
+    const order = { comp: ['bolster', 'sideframe'], size: SIZES.map(s => s.id), maker: Object.keys(MAKERS), land: LANDS.map(l => l.id), bowl: BOWLS.map(b => b.id) }[k], ids = [...new Set(list.map(x => x[k]))].filter(Boolean);
+    if (order) ids.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    if (ids.length < 2 && k !== 'comp') continue;
+    const sure = k === 'comp' || k === 'size' || k === 'maker', a = ids.includes(ans[k]) || (ans[k] === '' && !sure) ? ans[k] : undefined;
+    qs.push({ k, label: k === 'truck' && ans.maker === 'S' ? 'Stabilizer' : label, list: [...ids.map(id => ({ id, label: name(id) })), ...(sure ? [] : [{ id: '', label: 'Not sure' }])], answer: a });
+    if (a === undefined) return { qs, list, open: k };
+    if (a) list = list.filter(x => x[k] === a);
+  }
+  const groups = []; for (const x of list) { const t = [x.truck, x.land && LANDS.find(l => l.id === x.land).label + (/land|conveyance/i.test(LANDS.find(l => l.id === x.land).label) ? '' : ' land'), x.bowl && BOWLS.find(b => b.id === x.bowl).label + ' bowl'].filter(Boolean).join(', '), g = groups.find(y => y.label === t); g ? g.codes.push(x.code) : groups.push({ label: t, codes: [x.code] }); }
+  return { qs, list, open: '', groups };
+}
+
 /* ── REQUIRED GAGES ── */
 const byDate = (year, cut, after, before, label) => {
   const y = Number(year) || 0;
@@ -581,5 +617,5 @@ const COVERAGE = [
   ['TrakMaster 100T', { family: 'tk', size: '100' }], ['Buckeye XC-R 100T', { family: 'xcr', size: '100' }], ['Strato Q4 70T', { family: 'q4', size: '70' }], ['National C-1 100T', { family: 'nat', size: '100' }],
 ];
 
-return { SRC, SIZES, BOWLS, FAMILIES, STABS, LANDS, WMAP, SF, BO, ALIAS9, COVERAGE, USABLE, AMSTED, decodeCode, required, qualify, evaluate, matchGage, gageState, identify, auditTracker, buyNo, cleanDate, sheetRows, trackerFromRows };
+return { SRC, SIZES, BOWLS, FAMILIES, STABS, LANDS, WMAP, SF, BO, ALIAS9, COVERAGE, USABLE, AMSTED, decodeCode, codeList, findCodes, required, qualify, evaluate, matchGage, gageState, identify, auditTracker, buyNo, cleanDate, sheetRows, trackerFromRows };
 });
