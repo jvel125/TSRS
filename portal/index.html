@@ -99,7 +99,7 @@
     .page-title { font: 700 18px 'Barlow Condensed', sans-serif; color: var(--txt); }
     .board-seg { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
     .board-seg button { border: 0; background: none; color: var(--txt-2); border-radius: 6px; padding: 7px 16px; font: 600 14px 'Barlow', sans-serif; cursor: pointer; }
-    .board-seg button.active { background: var(--fill); color: #fff; }
+    .board-seg button:is(.active, .on) { background: var(--fill); color: #fff; }
     .pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill { border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 4px 12px; font: 500 12px 'Barlow', sans-serif; cursor: pointer; transition: all .15s; }
     .pill.active { background: var(--fill); color: #fff; border-color: var(--fill); }
@@ -383,10 +383,10 @@
 
 <main class="gv" id="gageView"></main>
 <main class="sh" id="shopArea">
-  <div class="sh-tabs" role="group" aria-label="Shop section">
+  <div class="sh-tabs"><div class="board-seg" role="group" aria-label="Shop section">
     <button id="subWip" onclick="switchBoard('shop')">Shop Work In Progress</button>
-    <button id="subRef" onclick="switchBoard('reference')">Reference Center <span class="rf-draft">DRAFT</span></button>
-  </div>
+    <button id="subRef" onclick="switchBoard('reference')">Reference Center</button>
+  </div></div>
   <div id="shopView"></div><div id="refView"></div>
 </main>
 <main class="us" id="usersView"></main>

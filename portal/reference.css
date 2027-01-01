@@ -1,7 +1,5 @@
 /* Shop sub-sections and the Reference Center */
-.sh-tabs { display: flex; gap: 4px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
-.sh-tabs button { min-height: 46px; padding: 8px 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--txt-2); font-weight: 600; font-size: 15px; cursor: pointer; }
-.sh-tabs button.on { color: var(--txt); border-bottom-color: var(--gold); }
+.sh-tabs { display: flex; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 #refView, body.ref-mode #shopView { display: none; } body.ref-mode #refView { display: block; }
 .rf-draft { display: inline-block; background: var(--gold); color: #1B1406; border-radius: 4px; padding: 1px 7px; font: 700 12px/1.5 'Barlow', sans-serif; letter-spacing: .06em; vertical-align: middle; }
 .rf-note { padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); color: var(--txt-2); }
@@ -33,7 +31,6 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rf-body { --line: #45608C; } :root:not([data-theme="light"]) .rf-body a { color: #8AB8FF; } }
 :root[data-theme="dark"] .rf-body { --line: #45608C; } :root[data-theme="dark"] .rf-body a { color: #8AB8FF; }
 @media (max-width: 1000px) {
-  .sh-tabs { padding: 0 4px; } .sh-tabs button { flex: 1; padding: 8px 4px; font-size: 14px; } .sh-tabs .rf-draft { font-size: 10px; padding: 0 5px; }
   .rf-phase ol, .rf-phase.off, .off ol, .rf-lib .rf-d > div { grid-template-columns: minmax(0, 1fr); } .rf-phase.off > .rf-before { margin-top: 16px; }
   .rf-tip { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--txt-2); }
   .rf-d summary { min-height: 44px; position: relative; cursor: pointer; } summary.rf-step { min-height: 52px; padding-right: 42px; } .rf-lib h2 { margin: 0; line-height: 44px; } .rf-d summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -42,3 +39,4 @@
   .rf-phase > ol > li:not(:last-child)::after, .rf-phase.back > ol > li:not(:last-child)::after { content: '\2193'; left: 0; right: 0; width: auto; top: auto; bottom: -27px; }
   .rf-phase.back > ol > li:first-child::before { display: none; }
 }
+@media (max-width: 640px) { .sh-tabs { padding: 8px 14px; } .sh-tabs .board-seg { width: 100%; } .sh-tabs button { flex: 1 1 auto; padding: 7px 4px; } }

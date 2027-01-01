@@ -79,7 +79,7 @@ const GageUI = (() => {
   function build() {
     $('gageView').innerHTML = `
       <div class="gv-head"><span class="page-title">Gage Verification</span>
-        <div class="gv-seg" id="gvTabs"><button data-v="check">Check a casting</button><button data-v="coverage">Coverage</button><button data-v="tracker">Tracker</button></div>
+        <div class="board-seg" id="gvTabs" role="group" aria-label="Gage section"><button data-v="check">Check a casting</button><button data-v="coverage">Coverage</button><button data-v="tracker">Tracker</button></div>
         <div class="gv-tracker"><span id="gvStamp"></span><button class="gv-btn" id="gvUp">Update from tracker</button><input type="file" id="gvFile" accept=".xlsx" hidden/></div></div>
       <div class="gv-body" id="gvBody"></div>`;
     $('gvTabs').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; render(); } };

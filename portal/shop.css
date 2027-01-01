@@ -19,12 +19,12 @@ body.shop-mode .sh { display: block; flex: 1 0 auto; font: 400 14px/1.45 'Barlow
 .sh-form label { display: block; font-weight: 600; font-size: 13px; color: var(--txt-2); margin-bottom: 5px; } .sh-form :is(select, input, textarea) { width: 100%; } .sh-form .wide { grid-column: 1 / -1; }
 .sh-jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .sh-job { text-align: left; background: var(--surface); color: var(--txt); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; display: grid; gap: 4px; font-size: 13px; }
-.sh-job.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); } .sh-job b { font-size: 15px; font-weight: 600; } .sh-job span { color: var(--txt-2); }
+.sh-job.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); } .sh-job b { font-size: 15px; font-weight: 600; } .sh-job strong { font-weight: 600; } .sh-job span { color: var(--txt-2); }
 .sh-job i { display: block; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin-top: 4px; } .sh-job u { display: block; height: 100%; background: var(--success); }
 .sh-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
 .sh-chip { min-height: 36px; border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 18px; padding: 5px 13px; font-weight: 600; font-size: 13px; cursor: pointer; }
 .sh-chip.on { background: var(--fill); border-color: var(--fill); color: #fff; }
-.sh-h { font: 700 18px 'Barlow Condensed', sans-serif; margin: 20px 0 8px; } .sh-h span { color: var(--txt-2); margin-left: 8px; }
+.sh-h { font: 700 18px 'Barlow Condensed', sans-serif; margin: 20px 0 8px; } .sh-h span { color: var(--txt-2); margin-left: 10px; font: 600 13px 'Barlow', sans-serif; }
 .sh-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .sh-item + .sh-item { border-top: 1px solid var(--border); }
 .sh-top { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }

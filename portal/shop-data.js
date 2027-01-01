@@ -26,6 +26,12 @@ const ShopRules = (() => {
     return { total: live.length, done: live.filter(i => at(i.step) >= at('ready')).length, shipped: live.filter(i => i.step === 'shipped').length,
       hold: live.filter(i => i.state === 'hold').length, scrap: items.length - live.length };
   }
+  /* Where a job stands: the steps its pieces are on, and how far along they are together. Scrapped pieces are left out. */
+  function progress(items) {
+    const on = items.filter(i => i.state !== 'scrap').map(i => at(i.step) + 1); if (!on.length) return null;
+    const lo = Math.min(...on), hi = Math.max(...on), of = STEPS.length;
+    return { text: lo === hi ? `Step ${lo} of ${of}` : `Steps ${lo} to ${hi} of ${of}`, pct: Math.round(on.reduce((a, b) => a + b, 0) / on.length / of * 100) };
+  }
   /* New pieces for a job, numbered after the ones it already has */
   function pieces({ card_id, job, comp, qty, serials = '', by_name }, items, uid) {
     const list = serials.split(/[\n,]+/).map(s => s.trim()).filter(Boolean), n = Number(qty);
@@ -35,6 +41,6 @@ const ShopRules = (() => {
     const from = items.filter(i => i.card_id === card_id && i.comp === comp).reduce((m, i) => Math.max(m, i.num), 0);
     return Array.from({ length: n }, (_, k) => ({ id: uid(), card_id, job, comp, num: from + k + 1, serial: list[k] || '', by_name }));
   }
-  return { COMPS, STEPS, step, next, prev, does, doc, days, summary, pieces };
+  return { COMPS, STEPS, step, next, prev, does, doc, days, summary, progress, pieces };
 })();
 if (typeof module !== 'undefined') module.exports = ShopRules;

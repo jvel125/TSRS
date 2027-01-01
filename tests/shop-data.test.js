@@ -20,3 +20,11 @@ test('Scrapped pieces are not counted as finished', () => {
   const i = (step, state = 'active') => ({ step, state });
   assert.deepEqual(S.summary([i('ready'), i('shipped'), i('qa', 'hold'), i('ready', 'scrap')]), { total: 3, done: 2, shipped: 1, hold: 1, scrap: 1 });
 });
+
+test('A job shows the steps its castings are on, leaving out scrap', () => {
+  const i = (step, state = 'active') => ({ step, state });
+  assert.deepEqual(S.progress([i('inspect')]), { text: 'Step 2 of 11', pct: 18 });
+  assert.equal(S.progress([i('received'), i('gage', 'hold'), i('shipped', 'scrap')]).text, 'Steps 1 to 4 of 11');
+  assert.equal(S.progress([i('shipped')]).pct, 100);
+  assert.equal(S.progress([i('qa', 'scrap')]), null);
+});

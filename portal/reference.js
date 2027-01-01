@@ -28,9 +28,9 @@ const RefUI = (() => {
       v.innerHTML = `<div class="sh-empty">${where === 'error' ? '<b>Could not load the Reference Center</b>Check your connection.<br/><button class="sh-btn" data-retry>Try again</button>' : where ? '<b>No flowcharts yet</b>The charts still need to be added.' : 'Loading…'}</div>`; return;
     }
     const c = charts.find(x => x.id === sel) || charts[0], d = c.body;
-    v.innerHTML = `<div class="rf-note">${DRAFT} Everything in the Reference Center is a draft. Check the controlled work instruction before you act on it.</div>
+    v.innerHTML = `<div class="rf-note">${DRAFT} Check the controlled work instruction before you act on anything in the Reference Center.</div>
       <div class="sh-body rf-body"><div class="sh-chips rf-pick">${charts.map(x => `<button class="sh-chip${x === c ? ' on' : ''}" aria-pressed="${x === c}" data-ref="${esc(x.id)}">${esc(x.label)}</button>`).join('')}</div>
-      <header class="rf-top"><h1>${esc(d.title)} ${DRAFT}</h1><p>${esc(d.sub)}</p></header>
+      <header class="rf-top"><h1>${esc(d.title)}</h1><p>${esc(d.sub)}</p></header>
       <div class="rf-tip"><span>Tap a step for its documents.</span><button class="sh-btn" data-all></button></div>
       ${d.phases.map((p, i) => `<section class="rf-phase${i % 2 ? ' back' : ''}"><h2>${esc(p.name)}</h2><ol>${p.steps.map(s => `<li${s.hold ? ' class="hold"' : ''}><details class="rf-d"><summary class="rf-step"><b>${s.n} ${esc(s.title)}</b>${s.note ? `<span>${esc(s.note)}</span>` : ''}</summary><div class="rf-refs">${md(s.refs)}</div></details></li>`).join('')}</ol></section>`).join('')}
       <section class="rf-phase off"><h2>${esc(d.off.name)}</h2><ol>${d.off.steps.map(s => `<li><div class="rf-step">${md(s)}</div></li>`).join('')}</ol><div class="rf-before">${md(d.before)}</div></section>

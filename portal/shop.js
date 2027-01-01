@@ -67,14 +67,14 @@ const ShopUI = (() => {
     const filters = [...S.STEPS, { id: 'hold', label: 'On hold' }, { id: 'scrap', label: 'Scrapped' }].map(s => ({ ...s, n: inJob.filter(i => is(i, s.id)).length })).filter(s => s.n);
     if (stepF && !filters.some(f => f.id === stepF)) stepF = '';
     const list = inJob.filter(i => !stepF || is(i, stepF)).sort((a, b) => a.job.localeCompare(b.job) || a.comp.localeCompare(b.comp) || a.num - b.num);
-    const sections = [...S.STEPS.map(s => [s.label, list.filter(i => i.step === s.id && i.state !== 'scrap')]), ['Scrapped', list.filter(i => i.state === 'scrap')]].filter(x => x[1].length);
+    const sections = [...S.STEPS.map((s, n) => [s.label, list.filter(i => i.step === s.id && i.state !== 'scrap'), `Step ${n + 1} of ${S.STEPS.length}`]), ['Scrapped', list.filter(i => i.state === 'scrap')]].filter(x => x[1].length);
     v.innerHTML = `${ed ? `<div class="sh-head"><label for="shWho">Working as</label><select id="shWho"><option value="">Pick your name</option>${PEOPLE.map(p => `<option${p === who ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>
         <button class="sh-btn pri" data-a="add">${adding ? 'Close' : '+ Add castings'}</button></div>` : ''}
       <div class="sh-body">${adding ? form() : ''}
-      ${live.length ? `<div class="sh-jobs">${live.map(k => { const s = S.summary(groups[k]);
-        return `<button class="sh-job${k === job ? ' on' : ''}" aria-pressed="${k === job}" data-job="${esc(k)}"><b>${esc(label(k))}</b><span>${s.done} of ${s.total} finished${s.hold ? `, ${s.hold} on hold` : ''}${s.scrap ? `, ${s.scrap} scrapped` : ''}</span><i><u style="width:${s.total ? s.done / s.total * 100 : 0}%"></u></i></button>`; }).join('')}</div>` : ''}
+      ${live.length ? `<div class="sh-jobs">${live.map(k => { const s = S.summary(groups[k]), p = S.progress(groups[k]);
+        return `<button class="sh-job${k === job ? ' on' : ''}" aria-pressed="${k === job}" data-job="${esc(k)}"><b>${esc(label(k))}</b>${p ? `<strong>${p.text}</strong>` : ''}<span>${s.done} of ${s.total} finished${s.hold ? `, ${s.hold} on hold` : ''}${s.scrap ? `, ${s.scrap} scrapped` : ''}</span><i><u style="width:${p ? p.pct : 0}%"></u></i></button>`; }).join('')}</div>` : ''}
       ${filters.length ? `<div class="sh-chips"><button class="sh-chip${stepF ? '' : ' on'}" data-step="">All ${inJob.length}</button>${filters.map(f => `<button class="sh-chip${f.id === stepF ? ' on' : ''}" data-step="${f.id}">${f.label} ${f.n}</button>`).join('')}</div>` : ''}
-      ${sections.map(([t, l]) => `<h2 class="sh-h">${t}<span>${l.length}</span></h2><div class="sh-list">${l.map(i => row(i, label(key(i)))).join('')}</div>`).join('') || (adding ? '' : `<div class="sh-empty"><b>No castings in the shop</b>${ed ? 'Tap Add castings to start a job.' : ''}</div>`)}</div>`;
+      ${sections.map(([t, l, n]) => `<h2 class="sh-h">${t}${n ? `<span>${n}</span>` : ''}<span>${l.length} ${l.length === 1 ? 'casting' : 'castings'}</span></h2><div class="sh-list">${l.map(i => row(i, label(key(i)))).join('')}</div>`).join('') || (adding ? '' : `<div class="sh-empty"><b>No castings in the shop</b>${ed ? 'Tap Add castings to start a job.' : ''}</div>`)}</div>`;
   }
   function form() {
     const j = jobs;
@@ -90,7 +90,7 @@ const ShopUI = (() => {
     return `<article class="sh-item ${i.state}"><div class="sh-top"><button class="sh-name" data-open="${esc(i.id)}" aria-expanded="${o}"><b>${name(i)}</b>${i.serial ? `<span>Serial ${esc(i.serial)}</span>` : ''}<span>${esc(jobName)}</span>
         ${i.state === 'hold' ? `<em>On hold: ${esc(i.reason)}</em>` : i.state === 'scrap' ? `<em>Scrapped at ${s.label}: ${esc(i.reason)}</em>` : i.step !== 'shipped' ? `<span>${d ? `${d} ${d === 1 ? 'day' : 'days'} at this step` : 'Here since today'}</span>` : ''}</button>
         ${!ed ? '' : act && nx ? `<button class="sh-btn pri go" data-a="next" data-id="${esc(i.id)}"><small>Done, move to</small>${nx.label}</button>` : i.state === 'hold' ? `<button class="sh-btn go" data-a="release" data-id="${esc(i.id)}">Release hold</button>` : ''}</div>
-      ${o ? `<div class="sh-more">${s.does ? `<p><b>${S.doc(i.comp)} step ${s.wi}.</b> ${S.does(i.step, i.comp)}</p>` : ''}
+      ${o ? `<div class="sh-more">${s.does ? `<p><b>Work instruction ${S.doc(i.comp)}, ${/ to /.test(s.wi) ? 'steps' : 'step'} ${s.wi}:</b> ${S.does(i.step, i.comp)}</p>` : ''}
         ${ed ? `<div class="sh-acts"><button class="sh-btn" data-a="serial" data-id="${esc(i.id)}">${i.serial ? 'Change' : 'Add'} serial</button>${act && i.step !== 'shipped' ? `<button class="sh-btn" data-a="hold" data-id="${esc(i.id)}">Hold for Quality Review</button>` : ''}
           ${act && pv ? `<button class="sh-btn" data-a="back" data-id="${esc(i.id)}">Back to ${pv.label}</button>` : ''}${i.state === 'scrap' ? `<button class="sh-btn" data-a="release" data-id="${esc(i.id)}">Undo scrap</button>` : i.step !== 'shipped' ? `<button class="sh-btn bad" data-a="scrap" data-id="${esc(i.id)}">Scrap</button>` : ''}</div>` : ''}
         <h3>History</h3>${log === 'error' ? '<p>Could not load the history.</p>' : log ? `<ul>${log.map(e => `<li><b>${S.step(e.step).label}${e.state === 'hold' ? ', on hold' : e.state === 'scrap' ? ', scrapped' : ''}</b>${e.reason ? ' ' + esc(e.reason) : ''}<span>${esc(e.by_name)}, ${new Date(e.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></li>`).join('')}</ul>` : '<p>Loading…</p>'}</div>` : ''}</article>`;

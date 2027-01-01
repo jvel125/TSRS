@@ -112,7 +112,7 @@ body.gage-mode .gv { display: block; flex: 1 0 auto; }
   body.gage-mode .gv { overflow: visible; }
   body.gage-mode .stage-nav { display: none; }
   .nav { gap: 6px; padding: 0 8px; } .nav-brand img { height: 28px; } .nav-tab { padding: 9px 16px; font-size: 13px; }
-  .gv-head { padding: 10px 14px; } .gv-head .gv-seg { width: 100%; order: 3; } .gv-tracker { width: 100%; margin-left: 0; justify-content: space-between; order: 4; }
+  .gv-head { padding: 10px 14px; } .gv-head .board-seg { width: 100%; order: 3; } .gv-head .board-seg button { flex: 1 1 auto; padding: 7px 4px; } .gv-tracker { width: 100%; margin-left: 0; justify-content: space-between; order: 4; }
   .gv-body { padding: 12px; } .gv-form input, .gv-search { font-size: 16px; }
   .gv-row { grid-template-columns: minmax(0, 1fr); gap: 3px; } .gv-stat { margin-top: 5px; } .gv-pull { grid-template-columns: minmax(0, 1fr); } .gv-no { display: flex; align-items: center; gap: 10px; } .gv-no .gv-chip { margin: 0; }
   .gv-verdict .acts { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; } .gv-verdict .acts .gv-btn { min-height: 44px; } .gv-verdict .acts #gvPdf { grid-column: 1 / -1; } .gv-tracker .gv-btn, #gvReset { min-height: 44px; }
