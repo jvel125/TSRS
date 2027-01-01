@@ -89,36 +89,42 @@
     .setup-banner.show { display: flex; }
 
     /* SUBHEADER */
-    .sub-head { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
-    .sub-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sub-head { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .filters { display: flex; align-items: center; gap: 8px; min-width: 0; margin-right: auto; }
+    .who { height: 32px; border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 0 8px; font: 500 13px 'Barlow', sans-serif; cursor: pointer; flex-shrink: 0; }
+    .who.on { border-color: var(--link); color: var(--txt); font-weight: 600; box-shadow: 0 0 0 1px var(--link); }
+    .btn-find { display: none; border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 8px; width: 44px; height: 44px; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; margin-left: auto; }
+    .btn-find[aria-expanded="true"] { border-color: var(--link); color: var(--txt); }
+    .sub-head :is(button, select):focus-visible, .kpi:focus-visible, .stage-chip:focus-visible, .col-add:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
     .page-title { font: 700 18px 'Barlow Condensed', sans-serif; color: var(--txt); }
     .board-seg { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
     .board-seg button { border: 0; background: none; color: var(--txt-2); border-radius: 6px; padding: 7px 16px; font: 600 14px 'Barlow', sans-serif; cursor: pointer; }
     .board-seg button.active { background: var(--fill); color: #fff; }
-    .page-meta { font: 400 12px 'Barlow', sans-serif; color: var(--txt-3); }
     .pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill { border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 4px 12px; font: 500 12px 'Barlow', sans-serif; cursor: pointer; transition: all .15s; }
     .pill.active { background: var(--fill); color: #fff; border-color: var(--fill); }
     .pill:hover:not(.active) { border-color: var(--link); color: var(--link); }
 
     /* BOARD SEARCH */
-    .bs-wrap { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px; padding: 0 12px; transition: border-color .15s; }
+    .bs-wrap { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 9px; padding: 0 10px; width: 240px; transition: border-color .15s; }
     .bs-wrap:focus-within { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
     .bs-wrap svg { color: var(--txt-3); flex-shrink: 0; }
-    #boardSearch { flex: 1; border: none; background: transparent; color: var(--txt); font: 400 14px 'Barlow', sans-serif; outline: none; padding: 9px 0; }
+    #boardSearch { flex: 1; min-width: 0; border: none; background: transparent; color: var(--txt); font: 400 14px 'Barlow', sans-serif; outline: none; padding: 9px 0; }
     #boardSearch::placeholder { color: var(--txt-3); }
     .btn-clear { border: none; background: none; cursor: pointer; color: var(--txt-3); padding: 2px; display: none; }
     .btn-clear:hover { color: var(--txt); }
 
     /* KPI */
     .kpi-strip { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; overflow-x: auto; }
-    .kpi { flex: 1; min-width: 88px; padding: 10px 12px; border-right: 1px solid var(--border); text-align: center; }
+    .kpi { flex: 1; min-width: 0; padding: 7px 12px; border: 0; border-right: 1px solid var(--border); background: none; text-align: center; cursor: pointer; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+    .kpi[aria-pressed="true"] { background: var(--bg); box-shadow: inset 0 -3px 0 var(--link); }
+    @media (hover: hover) { .kpi:hover { background: var(--bg); } }
     .kpi:last-child { border-right: none; }
     .kpi-val { font: 800 24px 'Barlow Condensed', sans-serif; color: var(--txt); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
     .kpi-val.accent { color: var(--gold-txt); }
     .kpi-val.green { color: var(--ok-txt); }
     .kpi-val.red { color: var(--no-txt); }
-    .kpi-lbl { font: 500 12px 'Barlow', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+    .kpi-lbl { font: 500 12px 'Barlow', sans-serif; color: var(--txt-3); text-transform: uppercase; letter-spacing: .04em; }
 
     /* PROGRESS */
     .progress-bar { height: 3px; background: var(--border); display: flex; flex-shrink: 0; }
@@ -130,6 +136,7 @@
 
     /* COLUMN */
     .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .col.is-empty { flex: 0 0 158px; }  /* nothing in it: give the room to the others */
     .col-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-lt); flex-shrink: 0; position: sticky; top: 56px; z-index: 5; background: var(--surface); border-radius: var(--radius) var(--radius) 0 0; }
     .col-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .col-label { font: 600 13px 'Barlow', sans-serif; color: var(--txt); flex: 1; }
@@ -145,12 +152,9 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; cursor: grab; position: relative; transition: box-shadow .15s; user-select: none; }
     .card:hover { box-shadow: var(--shadow-md); }
     .card.dragging { opacity: .5; }
-    .card-del { position: absolute; top: 5px; right: 4px; border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 13px; padding: 5px 8px; border-radius: 4px; opacity: 0; transition: opacity .15s; }
-    .card:hover .card-del { opacity: 1; }
-    .card-del:hover { background: var(--no-bg); color: var(--no-txt); }
-    .card-del:focus-visible { opacity: 1; }
-    @media (hover: none) { .card-del { display: none; } }  /* no hover on touch: delete from the form instead */
-    .card-co { font: 700 16px/1.2 'Barlow Condensed', sans-serif; color: var(--txt); padding-right: 20px; letter-spacing: .02em; overflow-wrap: anywhere; }
+    .card-co { font: 700 16px/1.2 'Barlow Condensed', sans-serif; color: var(--txt); padding-top: 3px; letter-spacing: .02em; overflow-wrap: anywhere; min-width: 0; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-note { font: 400 13px/1.4 'Barlow', sans-serif; color: var(--txt-3); margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-person { font: 400 13px 'Barlow', sans-serif; color: var(--txt-2); margin-top: 2px; }
     .card-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 9px; }
     .card-qty { font: 500 13px 'Barlow', sans-serif; color: var(--txt-2); font-variant-numeric: tabular-nums; }
@@ -174,8 +178,7 @@
 
     /* ACTIONS */
     .card-actions-block { margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--border-lt); }
-    .overdue-badge { background: var(--no-bg); color: var(--no-txt); border-radius: 4px; padding: 1px 6px; font: 600 12px 'Barlow', sans-serif; }
-    .more-actions { font: 500 12px 'Barlow', sans-serif; color: var(--txt-3); padding: 3px 0 0 22px; }
+    .more-actions { font: 500 12px 'Barlow', sans-serif; color: var(--txt-3); padding: 3px 0 1px; }
     .action-row { display: flex; align-items: flex-start; gap: 7px; padding: 4px 0; }
     .chk { flex-shrink: 0; display: flex; align-items: flex-start; padding: 5px 4px 5px 8px; margin: -5px -4px -5px -8px; cursor: pointer; }
     .action-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--fill); }
@@ -185,15 +188,12 @@
     .due-overdue { background: var(--no-bg); color: var(--no-txt); }
     .due-soon    { background: var(--wa-bg); color: var(--wa-txt); }
     .due-ok      { background: var(--ok-bg); color: var(--ok-txt); }
-    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-lt); }
-    .assignee-row { display: flex; align-items: center; gap: 6px; font: 500 12px 'Barlow', sans-serif; color: var(--txt-3); }
-    .avi { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 11px 'Barlow', sans-serif; color: #fff; }
+    .avi { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font: 700 11px 'Barlow', sans-serif; color: #fff; }
     .av-navy { background: var(--fill); }
     .av-gold { background: var(--gold); color: #0D2240; }
     .av-blue { background: #3A70D4; }
     .av-green { background: #1B7A43; }
     .av-plum { background: #7A3E8E; }
-    .card-date { font: 400 12px 'Barlow', sans-serif; color: var(--txt-3); }
 
     /* MODAL */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; align-items: flex-start; justify-content: center; padding: 20px 16px; overflow-y: auto; }
@@ -202,6 +202,7 @@
     .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
     .modal-stage-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
     .modal-title { font: 700 17px 'Barlow Condensed', sans-serif; color: var(--txt); flex: 1; }
+    .modal-added { font: 400 13px 'Barlow', sans-serif; color: var(--txt-3); flex-shrink: 0; }
     .modal-close { border: none; background: none; cursor: pointer; color: var(--txt-3); font-size: 18px; padding: 2px 6px; border-radius: 6px; }
     .modal-close:hover { background: var(--bg); }
     .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
@@ -253,6 +254,7 @@
 
     /* TOAST */
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a2a3a; color: #fff; border-radius: 10px; padding: 10px 18px; font: 500 13px 'Barlow', sans-serif; box-shadow: var(--shadow-lg); z-index: 999; transition: transform .25s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
+    .toast button { border: 0; background: none; color: #F0C368; font: 700 13px 'Barlow', sans-serif; margin: -10px -14px -10px 6px; padding: 12px 14px; cursor: pointer; }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
 
@@ -273,21 +275,19 @@
     .btn-signout:hover { color: #fff; border-color: rgba(255,255,255,.5); }
 
     .col-label { white-space: nowrap; }
-    @media (min-width: 901px) and (max-width: 1240px) { .col-total { display: none; } }
+    @media (min-width: 901px) and (max-width: 1240px) { .col-total { display: none; } .sub-head { gap: 8px; } .bs-wrap { width: 170px; } .kpi { gap: 6px; padding: 7px 6px; } }
 
     /* STAGE TABS (phones and small tablets) */
     .stage-nav { display: none; }
     @media (max-width: 900px) {
-      .sub-head { padding: 10px 14px; gap: 8px; }
-      .page-meta { order: 3; flex-basis: 100%; margin-top: -4px; }
+      .sub-head { padding: 6px 14px; gap: 6px 8px; flex-wrap: wrap; }
+      .btn-find { display: flex; } .bs-wrap { display: none; order: 2; width: 100%; } .bs-wrap.open { display: flex; } #boardSearch { font-size: 16px; }
+      .filters { order: 3; width: 100%; margin: 0; } .who { height: 32px; max-width: 124px; }
       .pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
       .pills::-webkit-scrollbar { display: none; }
-      .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
-      .kpi:nth-child(3n) { border-right: none; }
-      .kpi:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
-      .kpi { min-width: 0; padding: 8px 2px; }
-      .kpi-val { font-size: 18px; white-space: nowrap; }
-      .kpi-lbl { font-size: 11px; letter-spacing: 0; line-height: 1.2; }
+      .kpi { min-width: 0; min-height: 48px; padding: 5px 2px; flex-direction: column; align-items: center; gap: 0; }
+      .kpi-val { font-size: 18px; line-height: 1.15; white-space: nowrap; }
+      .kpi-lbl { font-size: 11px; letter-spacing: 0; line-height: 1.2; white-space: nowrap; }
       .stage-nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px 0; scrollbar-width: none; position: sticky; top: 56px; z-index: 50; background: var(--bg); padding-bottom: 8px; }
       .stage-nav::-webkit-scrollbar { display: none; }
       .stage-chip { flex-shrink: 0; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 6px 12px; font: 600 13px 'Barlow', sans-serif; cursor: pointer; }
@@ -297,19 +297,22 @@
       .board-wrap { flex: none; }
       .board { padding: 6px 14px 24px; display: block; }
       .col:not(.m-on) { display: none; }
-      .col-head { position: static; }
+      .col-head { display: none; }  /* the stage buttons above already name it */
     }
     @media (max-width: 600px) { .sync-label { display: none; } .nav { padding: 0 8px; gap: 6px; } .nav-brand img { height: 28px; } .nav-tabs { gap: 0; } .nav-tab { padding: 5px 7px; letter-spacing: .02em; } .btn-signout { padding: 5px 7px; white-space: nowrap; } }
     @media (max-width: 440px) { .is-admin .nav-brand { display: none; } }
+    @media (max-width: 374px) { .board-seg button { padding: 7px 11px; } .btn-new { padding: 6px 12px; } }
     /* Thumb-sized targets on touch screens. Filters stay compact: their tap area reaches past the edge. */
     @media (pointer: coarse) {
       .nav-tab, .btn-signout, .btn-install, .btn-new, .col-add, .btn-add-ai, .modal-footer .btn, .board-seg button { min-height: 44px; }
       .nav-tabs { padding: 2px; } .board-seg { padding: 2px; }
       .modal-close, .ai-del, .btn-clear { min-width: 44px; min-height: 44px; }
       .pills { padding: 6px 0; margin: -6px 0; } .pill { position: relative; padding: 6px 13px; font-size: 13px; } .pill::after { content: ''; position: absolute; inset: -7px 0; }
+      .who { height: 40px; }
       .stage-chip { min-height: 44px; } .stage-nav { padding-top: 6px; padding-bottom: 6px; }
       .action-row { padding: 0; min-height: 44px; align-items: center; } .chk { align-self: stretch; align-items: center; width: 44px; padding: 0 0 0 11px; margin: 0 -11px 0 -11px; } .action-row input[type="checkbox"] { width: 22px; height: 22px; }
-      .more-actions { padding-left: 40px; }
+      .more-actions { padding: 2px 0 5px; }
+      .pills { flex: 1; min-width: 0; }
     }
   </style>
   <link rel="stylesheet" href="/portal/gages.css"/>
@@ -353,22 +356,21 @@
 </div>
 
 <div class="sub-head">
-  <div class="sub-row">
-    <div class="board-seg" role="group" aria-label="Board">
-      <button id="tabSales" class="active" onclick="switchBoard('sales')">Sales</button>
-      <button id="tabOps" onclick="switchBoard('operations')">Operations</button>
-    </div>
-    <span class="page-meta" id="pageMeta"></span>
-    <button class="btn-new" style="margin-left:auto" onclick="openModal(null)">+ New</button>
+  <div class="board-seg" role="group" aria-label="Board">
+    <button id="tabSales" class="active" onclick="switchBoard('sales')">Sales</button>
+    <button id="tabOps" onclick="switchBoard('operations')">Operations</button>
   </div>
-  <div class="sub-row">
+  <div class="filters">
+    <select class="who" id="whoPick" aria-label="Show cards for" onchange="setWho(this.value)"></select>
     <div class="pills" id="filterPills"></div>
   </div>
-  <div class="bs-wrap">
+  <div class="bs-wrap" id="searchBox">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" id="boardSearch" aria-label="Search cards" placeholder="Search cards…" oninput="onSearch()"/>
+    <input type="text" id="boardSearch" aria-label="Search cards" placeholder="Search cards…" oninput="onSearch()" onkeydown="if(event.key==='Escape')clearSearch()"/>
     <button class="btn-clear" id="btnClear" aria-label="Clear search" onclick="clearSearch()">✕</button>
   </div>
+  <button class="btn-find" id="btnFind" aria-label="Search cards" aria-expanded="false" aria-controls="searchBox" onclick="toggleSearch()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+  <button class="btn-new" onclick="openModal(null)">+ New</button>
 </div>
 
 <div class="kpi-strip" id="kpiStrip"></div>
@@ -395,6 +397,7 @@
     <div class="modal-head">
       <div class="modal-stage-dot" id="modalStageDot"></div>
       <span class="modal-title" id="modalTitle">New Card</span>
+      <span class="modal-added" id="modalAdded"></span>
       <button class="modal-close" aria-label="Close" onclick="closeModal()">✕</button>
     </div>
     <div class="form-grid">
@@ -488,7 +491,7 @@ const BOARDS = {
       { id:'closed-won',  label:'In Process',  color:'#219653' },
       { id:'closed-lost', label:'Closed Lost', color:'#D63031' },
     ],
-    pills: [{id:'all',label:'All'},...Object.entries(SERVICES).map(([id,label])=>({id,label})),{id:'overdue',label:'Overdue'}],
+    pills: [{id:'all',label:'All'},...Object.entries(SERVICES).map(([id,label])=>({id,label}))],
   },
   operations: {
     stages: [
@@ -497,7 +500,7 @@ const BOARDS = {
       { id:'inprog',  label:'In Progress', color:'#5B8DEF' },
       { id:'done',    label:'Completed',   color:'#219653' },
     ],
-    pills: [{id:'all',label:'All'},{id:'ops',label:'Ops'},{id:'overdue',label:'Overdue'}],
+    pills: [],
   },
 };
 
@@ -515,9 +518,8 @@ function uid() { return Date.now().toString(36)+Math.random().toString(36).slice
 const SEED = [];
 
 /* ── STATE ── */
-let cards = [], activeBoard = 'sales', activeFilter = 'all', dragId = null, editId = null;
+let cards = [], activeBoard = 'sales', activeFilter = 'all', activeTile = '', activeWho = '', dragId = null, editId = null;
 let sb = null, isLive = false;
-const NOW = new Date(); NOW.setHours(0,0,0,0);
 const configured = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
 
 /* ── ACCESS: each section is none, view or edit (supabase-access.sql). The database enforces it; this only shapes the screen. ── */
@@ -637,18 +639,20 @@ async function removeCard(id) {
 /* ── HELPERS ── */
 function money(v) { return v ? '$'+Number(v).toLocaleString() : ''; }
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+/* Whole days until a due date, in local time, so something due today is not late */
+function dueDays(d) { const t = new Date(); t.setHours(0,0,0,0); return Math.round((new Date(d+'T00:00:00')-t)/86400000); }
 function dueCls(d) {
   if (!d) return 'ok';
-  const diff = (new Date(d)-NOW)/86400000;
-  return diff < 0 ? 'overdue' : diff <= 3 ? 'soon' : 'ok';
+  const n = dueDays(d);
+  return n < 0 ? 'overdue' : n <= 3 ? 'soon' : 'ok';
 }
 function dueFmt(d) {
   if (!d) return '';
-  const diff = Math.round((new Date(d)-NOW)/86400000);
-  if (diff < 0) return Math.abs(diff)+'d late';
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Tomorrow';
-  return d.slice(5).replace('-','/');
+  const n = dueDays(d);
+  if (n < 0) return -n+'d late';
+  if (n === 0) return 'Today';
+  if (n === 1) return 'Tomorrow';
+  return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
 
 /* ── RENDER ── */
@@ -660,9 +664,10 @@ function renderStageNav() {
   const stages = getStages();
   if (!stages.some(s => s.id === mobileStage)) mobileStage = stages[0]?.id;
   const vis = cards.filter(matchFilter);
-  nav.innerHTML = stages.map(s => `<button class="stage-chip${s.id===mobileStage?' on':''}" data-s="${s.id}" onclick="goStage('${s.id}')">${s.label}<span class="n">${vis.filter(c=>c.stage===s.id).length}</span></button>`).join('');
+  nav.innerHTML = stages.map(s => `<button class="stage-chip${s.id===mobileStage?' on':''}" data-s="${s.id}" onclick="goStage('${s.id}')">${s.label}<span class="n">${vis.filter(c=>c.stage===s.id).length}</span>${s.id===mobileStage?stageTotal(vis,s.id):''}</button>`).join('');
   document.querySelectorAll('.col').forEach(c => c.classList.toggle('m-on', c.dataset.s === mobileStage));
 }
+function stageTotal(list, id) { const v = list.filter(c=>c.stage===id).reduce((s,c)=>s+(Number(c.value)||0),0); return v ? `<span>${money(v)}</span>` : ''; }
 function goStage(id) {
   mobileStage = id; renderStageNav();
   const top = document.getElementById('boardWrap').offsetTop - 56 - document.getElementById('stageNav').offsetHeight;
@@ -672,14 +677,26 @@ function goStage(id) {
 
 function getStages() { return BOARDS[activeBoard].stages; }
 
-function matchFilter(c) {
-  if (c.board !== activeBoard) return false;
-  const q = document.getElementById('boardSearch').value.trim().toLowerCase();
-  if (q && !c.company.toLowerCase().includes(q) && !(c.contact||'').toLowerCase().includes(q)) return false;
-  if (activeFilter === 'all') return true;
-  if (activeFilter === 'overdue') return c.actions.some(a=>!a.done&&a.due&&dueCls(a.due)==='overdue');
-  return activeBoard === 'sales' ? c.service === activeFilter : (c.tags||[]).includes(activeFilter);
+/* The person and service filters narrow everything, the numbers included. The tile and the search narrow the cards only. */
+function inScope(c) {
+  return c.board === activeBoard && (!activeWho || c.assignee === activeWho) && (activeFilter === 'all' || c.service === activeFilter);
 }
+const isLate = a => !a.done && !!a.due && dueCls(a.due) === 'overdue';
+const TILES = {
+  value:   { l:'Pipeline', cls:'accent', is:c=>c.stage!=='closed-lost'&&Number(c.value)>0, n:list=>money(list.reduce((s,c)=>s+Number(c.value),0))||'$0' },
+  won:     { l:'In process', cls:'green', is:c=>c.stage==='closed-won', stage:'closed-won' },
+  inprog:  { l:'In progress', cls:'', is:c=>c.stage==='inprog', stage:'inprog' },
+  blocked: { l:'Blocked', cls:'red', is:c=>c.stage==='blocked', stage:'blocked' },
+  open:    { l:'Open actions', cls:'', is:c=>c.actions.some(a=>!a.done), n:list=>list.reduce((s,c)=>s+c.actions.filter(a=>!a.done).length,0) },
+  late:    { l:'Overdue', cls:'red', is:c=>c.actions.some(isLate), n:list=>list.reduce((s,c)=>s+c.actions.filter(isLate).length,0) },
+};
+function matchFilter(c) {
+  if (!inScope(c)) return false;
+  const q = document.getElementById('boardSearch').value.trim().toLowerCase();
+  if (q && ![c.company, c.contact, c.notes].some(t => (t||'').toLowerCase().includes(q))) return false;
+  return !activeTile || TILES[activeTile].is(c);
+}
+function filtering() { return !!(activeWho || activeTile || activeFilter !== 'all' || document.getElementById('boardSearch').value.trim()); }
 
 function renderBoard() {
   const board = document.getElementById('board');
@@ -689,7 +706,7 @@ function renderBoard() {
     const sl = vis.filter(c=>c.stage===stage.id);
     const sv = sl.reduce((s,c)=>s+(Number(c.value)||0),0);
     const col = document.createElement('div');
-    col.className='col'; col.dataset.s=stage.id;
+    col.className='col'+(!sl.length&&vis.length?' is-empty':''); col.dataset.s=stage.id;
     col.innerHTML=`
       <div class="col-head">
         <span class="col-dot" style="background:${stage.color}"></span>
@@ -698,7 +715,7 @@ function renderBoard() {
         ${sv?`<span class="col-total">${money(sv)}</span>`:''}
       </div>
       <div class="col-cards" id="cc-${stage.id}">
-        ${sl.length?sl.map(renderCard).join(''):`<div class="empty-col"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="11" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="16" width="13" height="3" rx="1.5" fill="currentColor"/></svg>Nothing here</div>`}
+        ${sl.length?sl.map(renderCard).join(''):`<div class="empty-col"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="11" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="16" width="13" height="3" rx="1.5" fill="currentColor"/></svg>${filtering()?'No matches':'Nothing here'}</div>`}
       </div>
       <button class="col-add" onclick="openModal('${stage.id}')">+ Add</button>`;
     col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('drag-over');});
@@ -709,56 +726,39 @@ function renderBoard() {
     });
     board.appendChild(col);
   });
-  const bc = cards.filter(c=>c.board===activeBoard);
-  const active = bc.filter(c=>!['closed-lost','done'].includes(c.stage));
-  const tv = active.reduce((s,c)=>s+(Number(c.value)||0),0);
-  document.getElementById('pageMeta').textContent=`${active.length} active`+(activeBoard==='sales'?` · ${money(tv)||'$0'} total pipeline`:tv?` · ${money(tv)} total value`:'');
 }
 
 function renderCard(c) {
   const av = AVS[c.assignee]||{i:c.assignee,c:'av-navy'};
-  const od = c.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length;
   const svc = SERVICES[c.service] ? `<span class="tag svc-${c.service}">${SERVICES[c.service]}</span>` : c.board==='sales' ? '<span class="tag svc-none">Set service</span>' : '';
   const tags = c.board==='sales' ? '' : (c.tags||[]).map(t=>`<span class="tag ${TAG_CLS[t]||'t-new'}">${esc(t)}</span>`).join('');
   const facts = svc + tags + (c.qty?`<span class="card-qty">Qty ${Number(c.qty).toLocaleString()}</span>`:'') + (c.value?`<span class="card-value">${money(c.value)}</span>`:'');
-  const list = [...c.actions].sort((a,b)=>a.done-b.done), shown = list.slice(0,3);  /* open items first */
-  const ais = list.length?`
+  const open = c.actions.filter(a=>!a.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0), shown = open.slice(0,3), all = c.actions.length, fin = all-open.length;  /* next due first */
+  const tally = [open.length>3?`+${open.length-3} more`:'', !fin?'':fin===all?(all===1?'1 action done':`All ${all} actions done`):`${fin} of ${all} done`].filter(Boolean).join(' · ');
+  const ais = all?`
     <div class="card-actions-block">
       ${shown.map(a=>`
         <div class="action-row">
-          <label class="chk" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Done: ${esc(a.text)}" ${a.done?'checked':''} ${sb&&!can('boards','edit')?'disabled':''} onchange="toggleAction('${c.id}','${a.id}',this.checked)"/></label>
-          <span class="action-txt ${a.done?'done':''}">${esc(a.text)}</span>
-          ${a.due&&!a.done?`<span class="due-badge due-${dueCls(a.due)}">${dueFmt(a.due)}</span>`:''}
+          <label class="chk" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Done: ${esc(a.text)}" ${sb&&!can('boards','edit')?'disabled':''} onchange="toggleAction('${c.id}','${a.id}',this.checked)"/></label>
+          <span class="action-txt">${esc(a.text)}</span>
+          ${a.due?`<span class="due-badge due-${dueCls(a.due)}">${dueFmt(a.due)}</span>`:''}
         </div>`).join('')}
-      ${list.length>3?`<div class="more-actions">+${list.length-3} more</div>`:''}
+      ${tally?`<div class="more-actions">${tally}</div>`:''}
     </div>`:'';
+  const who = PEOPLE()[c.assignee], note = (c.notes||'').split('\n').map(x=>x.trim()).find(Boolean);
   return `<div class="card" id="c-${c.id}" draggable="${!sb||can('boards','edit')}" ondragstart="startDrag('${c.id}')" ondragend="endDrag()" onclick="editCard('${c.id}')">
-    <button class="card-del" aria-label="Delete card" onclick="event.stopPropagation();delCard('${c.id}')">✕</button>
-    <div class="card-co">${esc(c.company)}</div>
+    <div class="card-top"><div class="card-co">${esc(c.company)}</div><div class="avi ${av.c}" title="${esc(who||c.assignee)}">${esc(av.i)}</div></div>
     ${c.contact?`<div class="card-person">${esc(c.contact)}</div>`:''}
     ${facts?`<div class="card-facts">${facts}</div>`:''}
+    ${note?`<div class="card-note">${esc(note)}</div>`:''}
     ${ais}
-    <div class="card-foot">
-      <div class="assignee-row"><div class="avi ${av.c}">${av.i}</div>${od?`<span class="overdue-badge">${od} overdue</span>`:''}</div>
-      <div class="card-date">${c.created?'Added '+new Date(c.created+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}</div>
-    </div>
   </div>`;
 }
 
 function renderKPI() {
-  const bc = cards.filter(c=>c.board===activeBoard);
-  const oa = bc.reduce((s,c)=>s+c.actions.filter(a=>!a.done).length,0);
-  const od = bc.reduce((s,c)=>s+c.actions.filter(a=>!a.done&&a.due&&dueCls(a.due)==='overdue').length,0);
-  let tiles;
-  if (activeBoard==='sales') {
-    const tv=bc.filter(c=>c.stage!=='closed-lost').reduce((s,c)=>s+(Number(c.value)||0),0);  /* matches the header */
-    const won=bc.filter(c=>c.stage==='closed-won');
-    const wv=won.reduce((s,c)=>s+(Number(c.value)||0),0);
-    tiles=[{v:bc.length,l:'Leads',cls:''},{v:money(tv)||'$0',l:'Pipeline Value',cls:'accent'},{v:won.length,l:'In Process',cls:'green'},{v:money(wv)||'$0',l:'In Process Value',cls:'accent'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
-  } else {
-    tiles=[{v:bc.length,l:'Tasks',cls:''},{v:bc.filter(c=>c.stage==='inprog').length,l:'In Progress',cls:''},{v:bc.filter(c=>c.stage==='blocked').length,l:'Blocked',cls:bc.filter(c=>c.stage==='blocked').length?'red':''},{v:bc.filter(c=>c.stage==='done').length,l:'Completed',cls:'green'},{v:oa,l:'Open Actions',cls:''},{v:od,l:'Overdue',cls:od>0?'red':''}];
-  }
-  document.getElementById('kpiStrip').innerHTML=tiles.map(t=>`<div class="kpi"><div class="kpi-val ${t.cls}">${t.v}</div><div class="kpi-lbl">${t.l}</div></div>`).join('');
+  const list = cards.filter(inScope), ids = activeBoard==='sales' ? ['value','won','open','late'] : ['inprog','blocked','open','late'];
+  document.getElementById('kpiStrip').innerHTML = ids.map(id => { const t = TILES[id], hit = list.filter(t.is), v = t.n ? t.n(hit) : hit.length;
+    return `<button class="kpi" aria-pressed="${activeTile===id}" onclick="setTile('${id}')"><span class="kpi-val ${v===0?'':t.cls}">${v}</span><span class="kpi-lbl">${t.l}</span></button>`; }).join('');
 }
 
 function renderProgress() {
@@ -774,7 +774,13 @@ function renderPills() {
   document.getElementById('filterPills').innerHTML=BOARDS[activeBoard].pills.map(p=>
     `<button class="pill${activeFilter===p.id?' active':''}" onclick="setFilter('${p.id}',this)">${p.label}</button>`
   ).join('');
+  const P = PEOPLE(), me = myInitials(), el = document.getElementById('whoPick');
+  el.innerHTML = '<option value="">Everyone</option>' + (me?`<option value="${me}">My cards</option>`:'') + Object.entries(P).filter(([k])=>k!==me).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+  el.value = activeWho; el.classList.toggle('on', !!activeWho);
 }
+/* Assignee initials and names come from the card form's list */
+function PEOPLE() { return Object.fromEntries([...document.getElementById('fAssignee').options].map(o => [o.value, o.text.replace(/^\w+ — /, '')])); }
+function myInitials() { const n = (ME&&ME.name||'').trim().toLowerCase(); return n ? (Object.entries(PEOPLE()).find(([,p]) => p.toLowerCase()===n)||[''])[0] : ''; }
 
 /* ── VIEW SWITCH: Boards (Sales or Operations), Shop, Gages and Users ── */
 /* Each view has a link (#sales, #operations, #shop, #reference, #gages, #users), and the portal reopens where this browser left off. */
@@ -796,7 +802,7 @@ function showView(view) {
   mark('tabBoards', board); mark('tabShop', shop); mark('tabGages', gages); mark('tabUsers', users);
   GageUI.show(gages); ShopUI.show(shop); RefUI.show(ref); UsersUI.show(users);
   if (!board) return;
-  activeBoard = view; activeFilter = 'all';
+  activeBoard = view; activeFilter = 'all'; activeTile = '';
   mark('tabSales', view === 'sales'); mark('tabOps', view === 'operations');
   renderPills(); renderAll();
 }
@@ -812,12 +818,28 @@ function endDrag(){if(dragId)document.getElementById('c-'+dragId)?.classList.rem
 function setFilter(f,btn){
   activeFilter=f;
   document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active'); renderAll();
+  btn.classList.add('active'); renderAll(); showMatches();
+}
+function setWho(v){activeWho=v;document.getElementById('whoPick').classList.toggle('on',!!v);renderAll();showMatches();}
+/* A number shows the cards behind it. Tap it again for all cards. */
+function setTile(id){
+  activeTile=activeTile===id?'':id; renderAll(); showMatches();
+  document.querySelector(`.kpi[onclick*="'${id}'"]`)?.focus({preventScroll:true});
+}
+/* Phones show one stage at a time: move to one that has a match */
+function showMatches(){
+  const vis=cards.filter(matchFilter); if(!filtering()||!vis.length||vis.some(c=>c.stage===mobileStage)) return;
+  goStage(getStages().find(s=>vis.some(c=>c.stage===s.id)).id);
+}
+function toggleSearch(){
+  const box=document.getElementById('searchBox'), on=!box.classList.contains('open');
+  box.classList.toggle('open',on); document.getElementById('btnFind').setAttribute('aria-expanded',on);
+  if(on) document.getElementById('boardSearch').focus(); else clearSearch();
 }
 function onSearch(){
   const q=document.getElementById('boardSearch').value;
   document.getElementById('btnClear').style.display=q?'block':'none';
-  renderAll();
+  renderAll(); showMatches();
 }
 function clearSearch(){
   document.getElementById('boardSearch').value='';
@@ -828,10 +850,9 @@ function clearSearch(){
 /* ── ACTIONS ── */
 function toggleAction(cid,aid,done){
   const c=cards.find(x=>x.id===cid);if(!c)return;
-  const a=c.actions.find(x=>x.id===aid);if(a){a.done=done;upsertCard(c);renderAll();}
+  const a=c.actions.find(x=>x.id===aid);if(a){a.done=done;upsertCard(c);renderAll();if(done)toast('Marked done',()=>toggleAction(cid,aid,false));}
 }
 function okDelete(id){const c=cards.find(x=>x.id===id);return !!c&&confirm(`Delete "${c.company}"? This cannot be undone.`);}
-async function delCard(id){if(!okDelete(id))return;await removeCard(id);renderAll();toast('Card deleted');}
 
 /* ── MODAL ── */
 function modalStages(){return BOARDS[document.getElementById('fBoard').value].stages;}
@@ -862,7 +883,7 @@ function lockForm(){const ro=!!sb&&!can('boards','edit');document.querySelectorA
 function openModal(stageId){
   if(sb&&!can('boards','edit'))return;
   editId=null;
-  document.getElementById('modalTitle').textContent='New Card';
+  document.getElementById('modalTitle').textContent='New Card'; document.getElementById('modalAdded').textContent='';
   document.getElementById('btnDelete').style.display='none';
   ['fCompany','fContact','fService','fQty','fValue','fTags','fNotes'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fAssignee').value='JV';
@@ -878,6 +899,7 @@ function editCard(id){
   const c=cards.find(x=>x.id===id);if(!c)return;
   editId=id;
   document.getElementById('modalTitle').textContent=c.company||'Edit Card';
+  document.getElementById('modalAdded').textContent=c.created?'Added '+new Date(c.created+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
   document.getElementById('btnDelete').style.display='block';
   document.getElementById('fCompany').value=c.company||'';
   document.getElementById('fContact').value=c.contact||'';
@@ -951,10 +973,10 @@ document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.targe
 
 /* ── TOAST ── */
 let _tt;
-function toast(msg){
+function toast(msg,undo){
   const el=document.getElementById('toast');
-  el.textContent=msg;el.classList.add('show');
-  clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),2200);
+  el.textContent=msg; if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{el.classList.remove('show');undo();};el.append(b);}el.classList.add('show');
+  clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),undo?5000:2200);
 }
 
 /* ── PWA ── */

@@ -5,7 +5,7 @@ body:is(.users-mode, .none-mode) .sync-row { margin-left: auto; }
 body.none-mode .nav-tabs { display: none; }
 .no-access:not([hidden]) { display: block; padding: 70px 24px; text-align: center; font: 400 15px/1.5 'Barlow', sans-serif; color: var(--txt-2); } .no-access b { display: block; font: 700 22px 'Barlow Condensed', sans-serif; color: var(--txt); }
 .nav-tab[hidden] { display: none; }
-.ro-boards :is(.btn-new, .col-add, .card-del, .btn-add-ai, .ai-del, .modal-footer .btn-primary, #btnDelete) { display: none !important; }
+.ro-boards :is(.btn-new, .col-add, .btn-add-ai, .ai-del, .modal-footer .btn-primary, #btnDelete) { display: none !important; }
 .ro-gages :is(#gvUp, #gvLoad, .gv-empty .gv-primary) { display: none; }
 body.users-mode .us { display: block; flex: 1 0 auto; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px; font: 400 14px/1.45 'Barlow', sans-serif; color: var(--txt); }
 .us h2 { font: 700 20px 'Barlow Condensed', sans-serif; margin: 20px 0 8px; } .us h2:first-child { margin-top: 0; }
