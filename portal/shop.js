@@ -1,7 +1,7 @@
 /* Shop floor view: each casting moves through the work instruction steps. Rules live in shop-data.js, data in Supabase (supabase-shop.sql). */
 const ShopUI = (() => {
   const S = ShopRules, $ = id => document.getElementById(id), LS = 'tsrs_shop_who';
-  const PEOPLE = [...document.querySelectorAll('#fAssignee option')].map(o => o.textContent.replace(/^.*?—\s*/, ''));
+  const PEOPLE = ['Jorge Velasco', 'Alejandro Velasco', 'Ryan Ramos', 'Ryan Looney', 'Ernie Guzman'];  /* everyone who works in the shop, whether or not they see the boards */
   let items = [], jobs = [], where = '', chan = null, seq = 0, job = '', stepF = '', open = '', log = null, adding = false, busy = false, who = '';
   try { who = localStorage.getItem(LS) || ''; } catch (e) {}
   if (!PEOPLE.includes(who)) who = '';

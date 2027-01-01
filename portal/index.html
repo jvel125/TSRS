@@ -415,9 +415,6 @@
         <select id="fAssignee">
           <option value="JV">JV — Jorge Velasco</option>
           <option value="AV">AV — Alejandro Velasco</option>
-          <option value="RR">RR — Ryan Ramos</option>
-          <option value="LN">LN — Ryan Looney</option>
-          <option value="ER">ER — Ernie Guzman</option>
         </select>
       </div>
       <div class="job-row">
@@ -781,7 +778,13 @@ function renderPills() {
   el.value = activeWho; el.classList.toggle('on', !!activeWho);
 }
 /* Assignee initials and names come from the card form's list */
-function PEOPLE() { return Object.fromEntries([...document.getElementById('fAssignee').options].map(o => [o.value, o.text.replace(/^\w+ — /, '')])); }
+function PEOPLE() { return Object.fromEntries([...document.getElementById('fAssignee').options].filter(o => !o.dataset.old).map(o => [o.value, o.text.replace(/^\w+ — /, '')])); }
+/* A card still held by someone off the list keeps that name until it is changed */
+function setAssignee(v) {
+  const s = document.getElementById('fAssignee'); s.querySelectorAll('[data-old]').forEach(o => o.remove());
+  if (![...s.options].some(o => o.value === v)) { const o = new Option(v, v); o.dataset.old = '1'; s.add(o); }
+  s.value = v;
+}
 function myInitials() { const n = (ME&&ME.name||'').trim().toLowerCase(); return n ? (Object.entries(PEOPLE()).find(([,p]) => p.toLowerCase()===n)||[''])[0] : ''; }
 
 /* ── VIEW SWITCH: Admin (Sales, Operations, Users) and Shop (Work In Progress, Gages, Reference Center) ── */
@@ -888,7 +891,7 @@ function openModal(stageId){
   document.getElementById('modalTitle').textContent='New Card'; document.getElementById('modalAdded').textContent='';
   document.getElementById('btnDelete').style.display='none';
   ['fCompany','fContact','fService','fQty','fValue','fTags','fNotes'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('fAssignee').value='JV';
+  setAssignee('JV');
   document.getElementById('aiList').innerHTML='';
   document.getElementById('fBoard').value=activeBoard;
   populateStageSelect(stageId||getStages()[0].id);
@@ -905,7 +908,7 @@ function editCard(id){
   document.getElementById('btnDelete').style.display='block';
   document.getElementById('fCompany').value=c.company||'';
   document.getElementById('fContact').value=c.contact||'';
-  document.getElementById('fAssignee').value=c.assignee||'JV';
+  setAssignee(c.assignee||'JV');
   document.getElementById('fService').value=c.service||'';
   document.getElementById('fQty').value=c.qty||'';
   document.getElementById('fValue').value=c.value||'';
