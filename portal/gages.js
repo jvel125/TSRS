@@ -194,7 +194,7 @@ const GageUI = (() => {
     else if (matchMedia('(max-width: 900px)').matches) $('gvOut').scrollIntoView({ block: 'start', behavior });
   }
   function picks() {
-    const fb = $('gvFind'); big = !find && !(dec && dec.ok);  /* gold until a code is in, then a plain button */
+    const fb = $('gvFind'), big = !find && !(dec && dec.ok) && !$('gvCode').value.trim();  /* gold while the code box is empty, then a plain button */
     fb.classList.toggle('gv-big', big); fb.innerHTML = find ? 'Close lookup' : big ? `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span><b>Don't know the code?</b> Tap here and we'll find it with you</span>` : "Don't know the code? Look it up"; fb.setAttribute('aria-expanded', !!find);
     if (find) { $('gvMsg').className = 'gv-msg'; $('gvMsg').textContent = 'Answer what you can see on the casting.'; $('gvPicks').innerHTML = finder(); return; }
     const m = $('gvMsg'), full = dec && dec.ok && !dec.partial, qs = questions(), cur = current(qs);
