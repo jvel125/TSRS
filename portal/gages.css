@@ -31,15 +31,13 @@ body.gage-mode .gv { display: block; flex: 1 0 auto; }
 .gv-map summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 600 14px 'Barlow', sans-serif; color: var(--txt); list-style: none; } .gv-map summary::-webkit-details-marker { display: none; }
 .gv-map summary::after { content: 'Show'; font-size: 12px; color: var(--txt-2); text-decoration: underline; text-underline-offset: 2px; } .gv-map[open] summary::after { content: 'Hide'; }
 .gv-map summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; } #gvFind { scroll-margin-top: 72px; }
-.gv-mv > span { display: block; font: 600 12px 'Barlow', sans-serif; color: var(--txt-2); margin-bottom: 4px; } .gv-mvs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 20px; } .gv-mv { max-width: 440px; }
+.gv-mv > span { display: block; font: 600 12px 'Barlow', sans-serif; color: var(--txt-2); margin-bottom: 4px; } .gv-mv { max-width: 440px; }
 .gv-mv svg, .gv-opt svg { display: block; width: 100%; height: auto; } .gv-opt svg { max-width: 220px; margin: 0 auto 6px; }
 .gv-form .b { fill: var(--bg); stroke: var(--txt-2); stroke-width: 1.5; stroke-linejoin: round; } .gv-form .h { fill: var(--surface); stroke: var(--txt-2); stroke-width: 1.2; } .gv-form .l { fill: none; stroke: var(--txt-3); stroke-width: 1.2; }
-.gv-form .mk { cursor: pointer; } .gv-form .mk path { stroke: var(--txt-2); stroke-width: 1; } .gv-form .mk rect { fill: var(--txt-2); } .gv-form .mk .opt { fill: var(--surface); stroke: var(--txt-2); stroke-width: 1.3; stroke-dasharray: 3 2; }
-.gv-form .mk circle { fill: var(--surface); stroke: var(--txt-2); stroke-width: 1.3; } .gv-form .mk text { font: 700 13px 'Barlow', sans-serif; text-anchor: middle; fill: var(--txt); }
-.gv-form .mk.on path { stroke: var(--gold); stroke-width: 2; } .gv-form .mk.on rect, .gv-form .mk.on circle { fill: var(--gold); stroke: var(--gold); } .gv-form .mk.on .opt { fill: var(--surface); stroke-width: 2; } .gv-form .mk.on text { fill: #1B1406; }
+.gv-form .mk { cursor: pointer; } .gv-form .mk rect { fill: var(--txt-2); } .gv-form .mk.on rect { fill: var(--gold); stroke: var(--gold); stroke-width: 2; } .gv-form .mk.on .opt { fill: var(--surface); stroke-dasharray: 3 2; }
 .gv-spots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
-.gv-spots button { min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 5px 9px; text-align: left; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--txt); font: 600 13px/1.15 'Barlow', sans-serif; cursor: pointer; }
-.gv-spots b { flex: 0 0 20px; line-height: 20px; border-radius: 50%; text-align: center; font-size: 12px; background: var(--bg); } .gv-spots .on { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); } .gv-spots .on b { background: var(--gold); color: #1B1406; }
+.gv-spots button { min-height: 40px; padding: 5px 9px; text-align: center; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--txt); font: 600 13px/1.15 'Barlow', sans-serif; cursor: pointer; }
+.gv-spots .on { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 .gv-spot { margin: 10px 0 8px; font: 400 14px/1.45 'Barlow', sans-serif; color: var(--txt); } .gv-dash { color: var(--txt-2); }
 .gv-cast { margin: 9px 0; padding: 8px; border-radius: 8px; text-align: center; background: #5A4A42; color: #CDBFB6; font: 800 26px/1.1 'Barlow Condensed', sans-serif; letter-spacing: 2px; } .gv-cast b { color: #FFD98A; }
 .gv-rd { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .gv-rd .gv-opt { text-align: center; font-weight: 600; background: none; }
