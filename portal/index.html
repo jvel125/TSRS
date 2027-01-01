@@ -91,8 +91,8 @@
     /* SUBHEADER */
     .sub-head { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
     .filters { display: flex; align-items: center; gap: 8px; min-width: 0; margin-right: auto; }
-    .who { height: 32px; border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 0 8px; font: 500 13px 'Barlow', sans-serif; cursor: pointer; flex-shrink: 0; }
-    .who.on { border-color: var(--link); color: var(--txt); font-weight: 600; box-shadow: 0 0 0 1px var(--link); }
+    .who-pick { height: 32px; border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 20px; padding: 0 8px; font: 500 13px 'Barlow', sans-serif; cursor: pointer; flex-shrink: 0; }
+    .who-pick.on { border-color: var(--link); color: var(--txt); font-weight: 600; box-shadow: 0 0 0 1px var(--link); }
     .btn-find { display: none; border: 1px solid var(--border); background: var(--surface); color: var(--txt-2); border-radius: 8px; width: 44px; height: 44px; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; margin-left: auto; }
     .btn-find[aria-expanded="true"] { border-color: var(--link); color: var(--txt); }
     .sub-head :is(button, select):focus-visible, .kpi:focus-visible, .stage-chip:focus-visible, .col-add:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
@@ -282,7 +282,7 @@
     @media (max-width: 900px) {
       .sub-head { padding: 6px 14px; gap: 6px 8px; flex-wrap: wrap; }
       .btn-find { display: flex; } .bs-wrap { display: none; order: 2; width: 100%; } .bs-wrap.open { display: flex; } #boardSearch { font-size: 16px; }
-      .filters { order: 3; width: 100%; margin: 0; } .who { height: 32px; max-width: 124px; }
+      .filters { order: 3; width: 100%; margin: 0; } .who-pick { height: 32px; max-width: 124px; }
       .pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
       .pills::-webkit-scrollbar { display: none; }
       .kpi { min-width: 0; min-height: 48px; padding: 5px 2px; flex-direction: column; align-items: center; gap: 0; }
@@ -308,7 +308,7 @@
       .nav-tabs { padding: 2px; } .board-seg { padding: 2px; }
       .modal-close, .ai-del, .btn-clear { min-width: 44px; min-height: 44px; }
       .pills { padding: 6px 0; margin: -6px 0; } .pill { position: relative; padding: 6px 13px; font-size: 13px; } .pill::after { content: ''; position: absolute; inset: -7px 0; }
-      .who { height: 40px; }
+      .who-pick { height: 40px; }
       .stage-chip { min-height: 44px; } .stage-nav { padding-top: 6px; padding-bottom: 6px; }
       .action-row { padding: 0; min-height: 44px; align-items: center; } .chk { align-self: stretch; align-items: center; width: 44px; padding: 0 0 0 11px; margin: 0 -11px 0 -11px; } .action-row input[type="checkbox"] { width: 22px; height: 22px; }
       .more-actions { padding: 2px 0 5px; }
@@ -361,7 +361,7 @@
     <button id="tabOps" onclick="switchBoard('operations')">Operations</button>
   </div>
   <div class="filters">
-    <select class="who" id="whoPick" aria-label="Show cards for" onchange="setWho(this.value)"></select>
+    <select class="who-pick" id="whoPick" aria-label="Show cards for" onchange="setWho(this.value)"></select>
     <div class="pills" id="filterPills"></div>
   </div>
   <div class="bs-wrap" id="searchBox">

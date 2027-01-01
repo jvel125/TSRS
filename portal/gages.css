@@ -118,6 +118,18 @@ body.gage-mode .gv { display: block; flex: 1 0 auto; }
   .gv-verdict .acts { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; } .gv-verdict .acts .gv-btn { min-height: 44px; } .gv-verdict .acts #gvPdf { grid-column: 1 / -1; } .gv-tracker .gv-btn, #gvReset { min-height: 44px; }
   .gv-bar { width: 100px; } .gv th, .gv td { padding: 9px 10px; }
 }
+.gv-rest .gv-wide, .gv-rest.all .gv-wide { display: none; }
+.gv-more { width: 100%; min-height: 44px; margin: -9px 0; display: flex; align-items: center; justify-content: space-between; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; } .gv-more span { text-decoration: underline; text-underline-offset: 2px; color: var(--txt-2); }
+@media (max-width: 700px) { /* tracker: one card per gage */
+  .gv-cards, .gv-cards tbody { display: block; } .gv-cards thead { display: none; }
+  .gv-cards tr { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+  .gv .gv-cards tr td, .gv .gv-cards tr:is(.hl, .hl.overdue, .hl.check) td:first-child { display: block; padding: 0; border: 0; box-shadow: none; background: none; } .gv .gv-cards tr.hl td { background: none; } .gv .gv-cards tr td:empty { display: none; }
+  .gv-cards td:first-child { flex: 1; font: 800 19px/1.2 'Barlow Condensed', sans-serif; } .gv-cards .gv-desc { flex: 0 0 100%; font-weight: 600; order: 1; } .gv-cards [data-l] { order: 2; } .gv-cards td[colspan] { flex: 1 0 100%; font: inherit; }
+  .gv-cards [data-l]::before { content: attr(data-l) ' '; color: var(--txt-2); }
+  .gv .gv-cards tr.hl { background: var(--wa-bg); box-shadow: inset 4px 0 0 var(--wa); } .gv .gv-cards tr:is(.hl.overdue, .hl.check) { background: var(--no-bg); box-shadow: inset 4px 0 0 var(--no); }
+  .gv-rest:not(.all) tbody tr:nth-child(n+6) { display: none; } .gv-rest:not(.all) .gv-wide { display: block; width: calc(100% - 28px); margin: 12px 14px; }
+  #gvMore:not(:empty) { padding: 12px 14px; } #gvMore .gv-btn { margin: 0; }
+}
 @media (max-width: 374px) { .nav-tab { padding: 9px 9px; } .nav { padding: 0 6px; gap: 4px; } }
 @media print {
   body.gage-mode .nav, body.gage-mode .gv-head, body.gage-mode .gv-form-panel, body.gage-mode .acts, body.gage-mode .toast { display: none !important; }
