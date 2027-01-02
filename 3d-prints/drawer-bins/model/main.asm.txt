@@ -1,0 +1,53 @@
+partdown 3
+assembly "Bathroom drawer bins" {
+  // rough: these three are estimates from a photo. Measure the drawer and set them before printing
+  param drawer_width = 12 inch in 10.5..14 inch "Drawer inside width"
+  param drawer_depth = 17 inch in 15..19.5 inch "Drawer inside depth"
+  param drawer_height = 3 inch in 2..6 inch "Drawer inside height"
+  param slack = 0.25 inch in 0.1..0.75 inch "Spare room, total"
+  param bin_height = 2 inch in 1..4 inch "Bin height"
+
+  let gap = slack / 2
+  let fit = 0.02 inch
+  let w = drawer_width - slack
+  let d = drawer_depth - slack
+  let h = min(bin_height, drawer_height - 0.25 inch)
+  // why: no bin may pass 9.75 inch, so each fits a 256 mm printer bed
+  let back_d = min(9.75 inch, d * 0.5821)
+  let front_d = d - back_d
+  let brush_w = w * 0.3617
+  let right_w = w - brush_w
+  let glasses_w = w * 0.4468
+  let wipes_w = w * 0.2766
+  let clips_w = w - glasses_w - wipes_w
+  let small_d = 1.75 inch
+  let row_d = (back_d - small_d) / 2
+  let jar_w = right_w * 0.4333
+
+  use drawer = part("drawer.part", width: drawer_width, depth: drawer_depth, height: drawer_height)
+  use glasses = part("glasses.part", width: glasses_w - fit, depth: front_d - fit, height: h)
+  frame glasses_spot = place(origin: [gap, gap, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint glasses_sits = fixed(glasses_spot, glasses.base, same_way: true)
+  use wipes = part("wipes.part", width: wipes_w - fit, depth: front_d - fit, height: h)
+  frame wipes_spot = place(origin: [gap + glasses_w, gap, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint wipes_sits = fixed(wipes_spot, wipes.base, same_way: true)
+  use clips = part("clips.part", width: clips_w - fit, depth: front_d - fit, height: h)
+  frame clips_spot = place(origin: [gap + glasses_w + wipes_w, gap, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint clips_sits = fixed(clips_spot, clips.base, same_way: true)
+  use brushes = part("brushes.part", width: brush_w - fit, depth: back_d - fit, height: h)
+  frame brushes_spot = place(origin: [gap, gap + front_d, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint brushes_sits = fixed(brushes_spot, brushes.base, same_way: true)
+  use small_bits = part("small_bits.part", width: right_w - fit, depth: small_d - fit, height: h)
+  frame small_bits_spot = place(origin: [gap + brush_w, gap + front_d, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint small_bits_sits = fixed(small_bits_spot, small_bits.base, same_way: true)
+  use fragrance = part("fragrance.part", width: right_w - jar_w - fit, depth: row_d - fit, height: h)
+  frame fragrance_spot = place(origin: [gap + brush_w, gap + front_d + small_d, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint fragrance_sits = fixed(fragrance_spot, fragrance.base, same_way: true)
+  use jar = part("jar.part", width: jar_w - fit, depth: row_d - fit, height: h)
+  frame jar_spot = place(origin: [gap + brush_w + right_w - jar_w, gap + front_d + small_d, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint jar_sits = fixed(jar_spot, jar.base, same_way: true)
+  use electronics = part("electronics.part", width: right_w - fit, depth: row_d - fit, height: h)
+  frame electronics_spot = place(origin: [gap + brush_w, gap + front_d + small_d + row_d, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint electronics_sits = fixed(electronics_spot, electronics.base, same_way: true)
+  check no_collisions()
+}

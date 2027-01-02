@@ -1,0 +1,37 @@
+partdown 3
+part "Small bits bin" {
+  material "PLA"
+  color "#205B3F"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param width = 7.5 inch in 1.5..10 inch "Width, left to right"
+  param depth = 1.75 inch in 1.25..10 inch "Depth, front to back"
+  param height = 2 inch in 1..4 inch "Height"
+  param wall = 0.065 inch in 0.045..0.12 inch "Wall thickness"
+  param floor_t = 0.063 inch in 0.045..0.12 inch "Floor thickness"
+
+  // Outside of the bin, with its front left corner at the origin
+  sketch plan on xy {
+    outline = rect(width, depth, center: [width / 2, depth / 2], corner: 0.25 inch)
+  }
+  body = extrude(plan, height)
+  // Keeps the squashed first layer from making the bin too wide
+  foot = chamfer(edges(body.bottom, body.sides), 0.02 inch)
+  // Room inside
+  sketch inside_plan on body.top {
+    room = rect(width - 2 * wall, depth - 2 * wall, center: [width / 2, depth / 2], corner: 0.25 inch - wall)
+  }
+  hollow = cut(inside_plan, depth: height - floor_t)
+  // Walls between the three compartments
+  let inner = width - 2 * wall
+  sketch divider_plan on hollow.floor {
+    left_wall = rect(wall, depth - wall, center: [width / 2 - inner / 6, depth / 2])
+    right_wall = rect(wall, depth - wall, center: [width / 2 + inner / 6, depth / 2])
+  }
+  dividers = extrude(divider_plan, height - floor_t)
+  // Rounded floor, so pins and studs slide up under a fingertip
+  easy_reach = fillet(edges(hollow.floor, hollow.walls + dividers, concave), 0.15 inch)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [width / 2, depth / 2])
+}

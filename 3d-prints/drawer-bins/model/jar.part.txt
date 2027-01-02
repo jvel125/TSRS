@@ -1,0 +1,42 @@
+partdown 3
+part "Jar bin" {
+  material "PLA"
+  color "#F4F2E9"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param width = 3.25 inch in 1.5..10 inch "Width, left to right"
+  param depth = 4 inch in 1.25..10 inch "Depth, front to back"
+  param height = 2 inch in 1..4 inch "Height"
+  param wall = 0.065 inch in 0.045..0.12 inch "Wall thickness"
+  param floor_t = 0.063 inch in 0.045..0.12 inch "Floor thickness"
+
+  // Outside of the bin, with its front left corner at the origin
+  sketch plan on xy {
+    outline = rect(width, depth, center: [width / 2, depth / 2], corner: 0.25 inch)
+  }
+  body = extrude(plan, height)
+  // Keeps the squashed first layer from making the bin too wide
+  foot = chamfer(edges(body.bottom, body.sides), 0.02 inch)
+  // Room inside
+  sketch inside_plan on body.top {
+    room = rect(width - 2 * wall, depth - 2 * wall, center: [width / 2, depth / 2], corner: 0.25 inch - wall)
+  }
+  hollow = cut(inside_plan, depth: height - floor_t)
+  // Dip in the front wall for lifting things out
+  let dip_w = min(width * 0.5, 3 inch)
+  let dip_d = height * 0.35
+  sketch dip_plan on xz {
+    dip = polygon([[width / 2 - dip_w / 2 - dip_d / 2, height + 0.2 inch], [width / 2 - dip_w / 2 - dip_d / 2, height], [width / 2 - dip_w / 2, height - dip_d], [width / 2 + dip_w / 2, height - dip_d], [width / 2 + dip_w / 2 + dip_d / 2, height], [width / 2 + dip_w / 2 + dip_d / 2, height + 0.2 inch]], corner: [0, 0, 0.3 inch, 0.3 inch, 0, 0])
+  }
+  grab_dip = cut(dip_plan, depth: wall * 3.2, from: -wall * 2)
+  // Rounded floor, easy to wipe clean
+  easy_clean = fillet(edges(hollow.floor, hollow.walls), 0.12 inch)
+  // Shows what goes back here when the bin is empty
+  sketch label_plan on hollow.floor {
+    label = text("JAR", height: 0.40 inch, font: bold, at: [width / 2, depth / 2 - 0.20 inch], align: center)
+  }
+  label = cut(label_plan, depth: 0.02 inch)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [width / 2, depth / 2])
+}

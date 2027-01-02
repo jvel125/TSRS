@@ -1,0 +1,19 @@
+partdown 3
+part "Your drawer" {
+  material "Maple" (density: 700 kg/m3)
+  color "#D9B47E"
+  bought
+  // rough: inside size estimated from the photo, by the length of a glasses case
+  param width = 12 inch in 10.5..14 inch "Inside width"
+  param depth = 17 inch in 15..19.5 inch "Inside depth"
+  param height = 3 inch in 2..6 inch "Inside height"
+  let side = 0.5 inch
+  // Box sides and floor
+  sketch plan on xy(-0.25 inch) {
+    outline = rect(width + 2 * side, depth + 2 * side, center: [width / 2, depth / 2])
+  }
+  box = extrude(plan, height + 0.25 inch)
+  sketch inside_plan on box.top { room = rect(width, depth, center: [width / 2, depth / 2]) }
+  room = cut(inside_plan, depth: height)
+  frame inside_corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
